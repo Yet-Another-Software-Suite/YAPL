@@ -30,10 +30,14 @@ public final class AutoHandoffGenerator {
     if (waypoints == null || waypoints.isEmpty()) {
       return List.of();
     }
-    double vMax = Double.isFinite(maxLinearSpeedMps) && maxLinearSpeedMps > 0.0
-        ? maxLinearSpeedMps : 4.0;
-    double aLat = Double.isFinite(maxLateralAccelMps2) && maxLateralAccelMps2 > 0.0
-        ? maxLateralAccelMps2 : 6.0;
+    double vMax = 4.0;
+    if (Double.isFinite(maxLinearSpeedMps) && maxLinearSpeedMps > 0.0) {
+      vMax = maxLinearSpeedMps;
+    }
+    double aLat = 6.0;
+    if (Double.isFinite(maxLateralAccelMps2) && maxLateralAccelMps2 > 0.0) {
+      aLat = maxLateralAccelMps2;
+    }
     double sf = Double.isFinite(safetyFactor) ? Math.clamp(safetyFactor, 0.1, 1.0) : 1.0;
 
     List<WaypointProfile> out = new ArrayList<>(waypoints.size());
