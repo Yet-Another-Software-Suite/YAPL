@@ -47,10 +47,14 @@ public final class PolarDriveToPose {
   /** Seeds the slew-rate limiter with current chassis speeds for smooth handoff transitions. */
   public void seedVelocity(ChassisVelocities currentSpeeds) {
     if (currentSpeeds != null) {
-      prevVxMps = Double.isFinite(currentSpeeds.vxMetersPerSecond) ? currentSpeeds.vxMetersPerSecond : 0.0;
-      prevVyMps = Double.isFinite(currentSpeeds.vyMetersPerSecond) ? currentSpeeds.vyMetersPerSecond : 0.0;
+      prevVxMps =
+          Double.isFinite(currentSpeeds.vxMetersPerSecond) ? currentSpeeds.vxMetersPerSecond : 0.0;
+      prevVyMps =
+          Double.isFinite(currentSpeeds.vyMetersPerSecond) ? currentSpeeds.vyMetersPerSecond : 0.0;
       prevOmegaRadPerSec =
-          Double.isFinite(currentSpeeds.omegaRadiansPerSecond) ? currentSpeeds.omegaRadiansPerSecond : 0.0;
+          Double.isFinite(currentSpeeds.omegaRadiansPerSecond)
+              ? currentSpeeds.omegaRadiansPerSecond
+              : 0.0;
       hasPrevOutput = true;
     }
   }
@@ -80,7 +84,9 @@ public final class PolarDriveToPose {
 
     double targetOmega;
     OptionalDouble override =
-        rotationOverrideRadPerSec != null ? rotationOverrideRadPerSec.get() : OptionalDouble.empty();
+        rotationOverrideRadPerSec != null
+            ? rotationOverrideRadPerSec.get()
+            : OptionalDouble.empty();
     if (override.isPresent() && Double.isFinite(override.getAsDouble())) {
       targetOmega =
           Math.clamp(
