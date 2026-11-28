@@ -6,7 +6,7 @@ icon: download
 
 **Goal:** Add YAPL `v2027.0.0-alpha1` to your WPILib `2027.0.0-alpha-8` (Java 25) robot project.
 
-## Split artifacts — pick only what you need
+## Split artifacts: pick only what you need
 
 YAPL follows the YASS split-module convention so you never pull Commands v2 into a Commands v3 project (or vice versa):
 
@@ -39,5 +39,5 @@ If you built YAPL locally with `.\gradlew publishToMavenLocal`, make sure `repos
 {% endstepper %}
 
 {% hint style="warning" %}
-**WPILib 2027 Alpha-8 Note:** GradleRIO `2027.0.0-alpha-8` expects `"wpilibYear": "2027_alpha7"` inside vendordep JSON files. YAPL's vendordeps already set this for you — do not hand-edit it to `2027_alpha8`.
+**WPILib 2027 Alpha-8 Note:** GradleRIO `2027.0.0-alpha-8` expects `"wpilibYear": "2027_alpha7"` inside vendordep JSON files. YAPL's vendordeps already set this for you, do not hand-edit it to `2027_alpha8`.
 {% endhint %}

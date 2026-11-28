@@ -42,5 +42,5 @@ NavGrid grid = NavGridJsonLoader.fromPath(gridPath);
 {% endstepper %}
 
 {% hint style="tip" %}
-You can also load inline JSON strings in JUnit 5 unit tests using `NavGridJsonLoader.fromString(jsonText)` — zero filesystem setup required!
+You can also load inline JSON strings in JUnit 5 unit tests using `NavGridJsonLoader.fromString(jsonText)`, zero filesystem setup required!
 {% endhint %}

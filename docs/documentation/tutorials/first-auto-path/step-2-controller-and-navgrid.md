@@ -70,4 +70,11 @@ MotionConstraints safeScoring = new MotionConstraints(
 {% endstep %}
 {% endstepper %}
 
-Next: [Step 3: Bind Commands (v3 & v2)](step-3-commands-and-buttons.md).
+## Check it
+
+Run `./gradlew test` (or start simulation) and confirm `controller.warmup()` completes in under 5 ms with no `IllegalArgumentException`.
+
+## If it did not work
+
+* **`IllegalArgumentException` from `addStaticRect`:** Make sure `minX <= maxX` and `minY <= maxY` and all coordinates are finite.
+* **Pathfinder returns `NO_PATH`:** Check that your start and goal poses are not inside an inflated static obstacle.

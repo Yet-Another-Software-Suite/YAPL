@@ -22,5 +22,5 @@ controller.clearRotationOverride();
 ```
 
 {% hint style="info" %}
-Returning `OptionalDouble.empty()` hands heading control right back to YAPL on the very next tick — great for toggling between "aim at target" and "face direction of travel."
+Returning `OptionalDouble.empty()` hands heading control right back to YAPL on the very next tick, great for toggling between "aim at target" and "face direction of travel."
 {% endhint %}

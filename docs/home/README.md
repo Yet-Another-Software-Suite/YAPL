@@ -20,7 +20,7 @@ layout:
 
 <h2 align="center"><mark style="color:$primary;">Yet Another Pathing Library (YAPL)</mark></h2>
 
-<p align="center">Give your FRC 2027 swerve robot deterministic pathfinding, smooth BLine-style polyline following, and live dynamic obstacle avoidance — with zero external library lock-in.</p>
+<p align="center">Give your FRC 2027 swerve robot deterministic pathfinding, smooth BLine-style polyline following, and live dynamic obstacle avoidance, with zero external library lock-in.</p>
 
 <figure><img src=".gitbook/assets/yapl-architecture.png" alt="YAPL pure-FSM architecture from Blue-origin goal through BitSet Theta*, PolylineFollower, PolarDriveToPose, and CbfObstacleFilter to DriveInterface"><figcaption><p>YAPL runs one clean state machine: plan around obstacles, cruise smoothly along the polyline, lock in with polar approach, and clamp velocities safely with CBF.</p></figcaption></figure>
 

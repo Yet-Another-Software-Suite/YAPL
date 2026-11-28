@@ -42,3 +42,66 @@ telemetry.publish(
 * **Robot slows down too early before the goal?** Increase `maxLinearAccelMps2` or tighten `terminalHandoffRadiusMeters` to `0.55 m`.
 {% endstep %}
 {% endstepper %}
+
+## Check it
+
+Open AdvantageScope, connect to the running simulation, and confirm `YAPL/GoalPose` appears on the 2D field while `YAPL/State` transitions to `ARRIVED`.
+
+## If it did not work
+
+* **No `YAPL/` topics in AdvantageScope:** Verify `telemetry.publish(...)` is called every 20 ms inside `robotPeriodic()`.
+* **Robot stalls before reaching the goal:** Increase `stallTimeoutSeconds` in `MotionConstraints` or check for an obstacle blocking the final pose.
+
+## The complete file
+
+{% code title="first/robot/AutoPathSetup.java" %}
+```java
+package first.robot;
+
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import yapl.core.AllianceFlipper;
+import yapl.core.AllianceFlipper.FlipMode;
+import yapl.core.DriveInterface;
+import yapl.core.MotionConstraints;
+import yapl.core.YaplMotionController;
+import yapl.core.control.PolarDriveToPose;
+import yapl.core.control.PolylineFollower;
+import yapl.core.nav.BitSetThetaStarPathfinder;
+import yapl.core.nav.NavGrid;
+import yapl.core.safety.CbfObstacleFilter;
+
+public final class AutoPathSetup {
+  private AutoPathSetup() {}
+
+  public static YaplMotionController createController() {
+    NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
+    grid.addStaticRect(4.2, 3.3, 5.2, 4.9, 0.45);
+    return new YaplMotionController(
+        new BitSetThetaStarPathfinder(grid),
+        PolylineFollower.defaultSwerve(),
+        PolarDriveToPose.defaultSwerve(),
+        CbfObstacleFilter.defaultFilter(),
+        new AllianceFlipper(16.54, 8.21, FlipMode.ROTATIONAL_180),
+        () -> false);
+  }
+
+  public static DriveInterface createStubDrive(Pose2d[] poseRef) {
+    return new DriveInterface(
+        () -> poseRef[0],
+        ChassisVelocities::new,
+        speeds ->
+            poseRef[0] =
+                new Pose2d(
+                    poseRef[0].getX() + speeds.vx * 0.02,
+                    poseRef[0].getY() + speeds.vy * 0.02,
+                    poseRef[0].getRotation().plus(Rotation2d.fromRadians(speeds.omega * 0.02))));
+  }
+
+  public static MotionConstraints defaultLimits() {
+    return MotionConstraints.defaultSwerve();
+  }
+}
+```
+{% endcode %}

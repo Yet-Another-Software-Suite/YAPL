@@ -4,7 +4,7 @@ icon: shield-halved
 
 # How do I avoid dynamic opponents with CBF?
 
-**Goal:** Keep your robot from plowing into a defending robot that steps into your path mid-auto — without stopping to recompute the whole path.
+**Goal:** Keep your robot from plowing into a defending robot that steps into your path mid-auto, without stopping to recompute the whole path.
 
 <figure><img src="../.gitbook/assets/yapl-cbf-obstacle-avoidance.png" alt="CbfObstacleFilter deflecting a nominal path around a dynamic opponent robot"><figcaption><p>CbfObstacleFilter leaves your velocity untouched until you approach the clearance boundary, then smoothly bends around the obstacle.</p></figcaption></figure>
 

@@ -28,4 +28,11 @@ DriveInterface driveInterface = new DriveInterface(
 **Field-relative, not robot-relative!** `DriveInterface` expects field-relative `ChassisVelocities` (positive `vx` toward the Red alliance wall, positive `vy` toward the left wall from Blue's perspective). Calling `driveInterface.stop()` immediately commands `(0, 0, 0)`.
 {% endhint %}
 
-Next: [Step 2: Build the NavGrid & Controller](step-2-controller-and-navgrid.md).
+## Check it
+
+Run `./gradlew compileJava`. The project should compile with zero errors.
+
+## If it did not work
+
+* **Cannot resolve `yapl.core.DriveInterface`:** Confirm you installed the YAPL vendordep JSON in `vendordeps/` and reloaded Gradle.
+* **Robot drives sideways or backwards later:** Verify `fieldSpeedsConsumer` accepts **field-relative** `ChassisVelocities` (positive `vx` toward the Red alliance wall), not robot-relative speeds.
