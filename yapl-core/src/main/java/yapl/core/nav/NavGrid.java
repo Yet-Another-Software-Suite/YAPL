@@ -95,6 +95,13 @@ public final class NavGrid {
     }
   }
 
+  public boolean isStaticBlocked(int col, int row) {
+    if (col < 0 || col >= cols || row < 0 || row >= rows) {
+      return true;
+    }
+    return staticBlocked.get(row * cols + col);
+  }
+
   public boolean isBlocked(int col, int row) {
     if (col < 0 || col >= cols || row < 0 || row >= rows) {
       return true;
