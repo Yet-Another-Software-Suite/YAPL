@@ -3,7 +3,7 @@
 [![CI](https://github.com/HolyArtist31656/YAPL/actions/workflows/ci.yml/badge.svg)](https://github.com/HolyArtist31656/YAPL/actions/workflows/ci.yml)
 [![WPILib](https://img.shields.io/badge/WPILib-2027.0.0--alpha--8-blue)](https://github.com/wpilibsuite/allwpilib/releases)
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.txt)
+[![License: LGPL-3.0](https://img.shields.io/badge/License-LGPL--3.0-green.svg)](LICENSE.txt)
 
 A zero-dependency geometric pathing library for **FRC 2027** combining BLine-style polyline following, any-angle BitSet Theta* navgrid pathfinding, and real-time Control Barrier Function (CBF) obstacle avoidance — driven by one deterministic finite-state machine.
 
@@ -78,7 +78,7 @@ var autoCmd = YaplCommands3.pathfindToPose(
 
 ## License
 
-YAPL is licensed under the **MIT License**. See [LICENSE.txt](LICENSE.txt) for details.
+YAPL is licensed under the **GNU Lesser General Public License v3.0 (LGPL-3.0-or-later)**. See [LICENSE.txt](LICENSE.txt) for details.
 
 ## Contributing
 
