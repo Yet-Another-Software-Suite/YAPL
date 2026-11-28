@@ -60,7 +60,7 @@ public final class CbfObstacleFilter {
         double dy = robotPos.getY() - obs.center().getY();
         double dist = Math.hypot(dx, dy);
         if (dist < MIN_NORM) {
-          continue;
+          return new ChassisVelocities(0.0, 0.0, desired.omega);
         }
         double nx = dx / dist;
         double ny = dy / dist;
@@ -79,14 +79,22 @@ public final class CbfObstacleFilter {
       }
     }
 
-    // Fail closed if multi-obstacle pinch remains infeasible after bounded alternating projection.
+    double speed = Math.hypot(vx, vy);
+    if (speed > maxLinearMps && speed > MIN_NORM) {
+      double scale = maxLinearMps / speed;
+      vx *= scale;
+      vy *= scale;
+      modified = true;
+    }
+
+    // Fail closed if multi-obstacle pinch or speed-clamped escape remains infeasible.
     for (int i = 0; i < obstacles.size(); i++) {
       CircularObstacle obs = obstacles.get(i);
       double dx = robotPos.getX() - obs.center().getX();
       double dy = robotPos.getY() - obs.center().getY();
       double dist = Math.hypot(dx, dy);
       if (dist < MIN_NORM) {
-        continue;
+        return new ChassisVelocities(0.0, 0.0, desired.omega);
       }
       double nx = dx / dist;
       double ny = dy / dist;
@@ -95,14 +103,6 @@ public final class CbfObstacleFilter {
       if (psi < -VIOLATION_EPSILON) {
         return new ChassisVelocities(0.0, 0.0, desired.omega);
       }
-    }
-
-    double speed = Math.hypot(vx, vy);
-    if (speed > maxLinearMps && speed > MIN_NORM) {
-      double scale = maxLinearMps / speed;
-      vx *= scale;
-      vy *= scale;
-      modified = true;
     }
     return modified ? new ChassisVelocities(vx, vy, desired.omega) : desired;
   }

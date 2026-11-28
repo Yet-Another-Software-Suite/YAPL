@@ -64,9 +64,16 @@ public final class PolarDriveToPose {
     double dist = error.getNorm();
     double headingErr = goalPose.getRotation().minus(currentPose.getRotation()).getRadians();
 
+    OptionalDouble override =
+        rotationOverrideRadPerSec != null
+            ? rotationOverrideRadPerSec.get()
+            : OptionalDouble.empty();
+    boolean hasRotationOverride = override.isPresent() && Double.isFinite(override.getAsDouble());
+
     boolean inTol =
         dist <= constraints.positionToleranceMeters()
-            && Math.abs(headingErr) <= constraints.headingToleranceRad();
+            && (hasRotationOverride
+                || Math.abs(headingErr) <= constraints.headingToleranceRad());
     if (inTol) {
       withinToleranceSeconds += Math.max(0.0, dtSeconds);
     } else {
@@ -78,11 +85,7 @@ public final class PolarDriveToPose {
     double targetVy = dist > MIN_DIST_METERS ? (error.getY() / dist) * speed : 0.0;
 
     double targetOmega;
-    OptionalDouble override =
-        rotationOverrideRadPerSec != null
-            ? rotationOverrideRadPerSec.get()
-            : OptionalDouble.empty();
-    if (override.isPresent() && Double.isFinite(override.getAsDouble())) {
+    if (hasRotationOverride) {
       targetOmega =
           Math.clamp(
               override.getAsDouble(),
