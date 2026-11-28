@@ -8,9 +8,14 @@ import java.util.Objects;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
-/** Zero-solver closed-form Control Barrier Function (CBF) safety filter (Singletary &amp; Ames). */
+/**
+ * Zero-solver Control Barrier Function (CBF) safety filter (Singletary &amp; Ames) using bounded
+ * alternating half-space projection with fail-closed stop on infeasible multi-obstacle pinches.
+ */
 public final class CbfObstacleFilter {
   private static final double MIN_NORM = 1e-6;
+  private static final int MAX_PROJECTION_PASSES = 8;
+  private static final double VIOLATION_EPSILON = 1e-4;
 
   public record CircularObstacle(Translation2d center, double clearanceRadiusMeters) {
     public CircularObstacle {
@@ -39,13 +44,44 @@ public final class CbfObstacleFilter {
       ChassisVelocities desired,
       List<CircularObstacle> obstacles,
       double maxLinearMps) {
-    double vx = desired.vx;
-    double vy = desired.vy;
     if (obstacles == null || obstacles.isEmpty()) {
       return desired;
     }
 
-    for (CircularObstacle obs : obstacles) {
+    double vx = desired.vxMetersPerSecond;
+    double vy = desired.vyMetersPerSecond;
+    boolean modified = false;
+
+    for (int pass = 0; pass < MAX_PROJECTION_PASSES; pass++) {
+      boolean violatedThisPass = false;
+      for (int i = 0; i < obstacles.size(); i++) {
+        CircularObstacle obs = obstacles.get(i);
+        double dx = robotPos.getX() - obs.center().getX();
+        double dy = robotPos.getY() - obs.center().getY();
+        double dist = Math.hypot(dx, dy);
+        if (dist < MIN_NORM) {
+          continue;
+        }
+        double nx = dx / dist;
+        double ny = dy / dist;
+        double h = dist - obs.clearanceRadiusMeters();
+        double hDot = nx * vx + ny * vy;
+        double psi = hDot + alpha * h;
+        if (psi < 0.0) {
+          vx -= psi * nx;
+          vy -= psi * ny;
+          violatedThisPass = true;
+          modified = true;
+        }
+      }
+      if (!violatedThisPass) {
+        break;
+      }
+    }
+
+    // Fail closed if multi-obstacle pinch remains infeasible after bounded alternating projection.
+    for (int i = 0; i < obstacles.size(); i++) {
+      CircularObstacle obs = obstacles.get(i);
       double dx = robotPos.getX() - obs.center().getX();
       double dy = robotPos.getY() - obs.center().getY();
       double dist = Math.hypot(dx, dy);
@@ -55,11 +91,9 @@ public final class CbfObstacleFilter {
       double nx = dx / dist;
       double ny = dy / dist;
       double h = dist - obs.clearanceRadiusMeters();
-      double hDot = nx * vx + ny * vy;
-      double psi = hDot + alpha * h;
-      if (psi < 0.0) {
-        vx -= psi * nx;
-        vy -= psi * ny;
+      double psi = (nx * vx + ny * vy) + alpha * h;
+      if (psi < -VIOLATION_EPSILON) {
+        return new ChassisVelocities(0.0, 0.0, desired.omegaRadiansPerSecond);
       }
     }
 
@@ -68,7 +102,8 @@ public final class CbfObstacleFilter {
       double scale = maxLinearMps / speed;
       vx *= scale;
       vy *= scale;
+      modified = true;
     }
-    return new ChassisVelocities(vx, vy, desired.omega);
+    return modified ? new ChassisVelocities(vx, vy, desired.omegaRadiansPerSecond) : desired;
   }
 }

@@ -11,7 +11,12 @@ import java.util.Objects;
 import java.util.Optional;
 import org.wpilib.math.geometry.Translation2d;
 
-/** Any-angle Theta* pathfinder backed by reusable primitive arrays over a flat {@link NavGrid}. */
+/**
+ * Any-angle Theta* pathfinder backed by reusable primitive arrays over a flat {@link NavGrid}.
+ *
+ * <p>Thread safety: instances are single-threaded and must not be called concurrently with each
+ * other or with concurrent mutations to the backing {@link NavGrid}.
+ */
 public final class BitSetThetaStarPathfinder implements Pathfinder {
   private static final int[] DX = {-1, 0, 1, -1, 1, -1, 0, 1};
   private static final int[] DY = {-1, -1, -1, 0, 0, 1, 1, 1};
@@ -21,8 +26,8 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
   private final double[] gScore;
   private final int[] parent;
   private final int[] closedStamp;
-  private final int[] heapNodes;
-  private final double[] heapPriority;
+  private int[] heapNodes;
+  private double[] heapPriority;
   private int searchStamp = 1;
 
   public BitSetThetaStarPathfinder(NavGrid grid) {
@@ -31,8 +36,9 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
     this.gScore = new double[totalCells];
     this.parent = new int[totalCells];
     this.closedStamp = new int[totalCells];
-    this.heapNodes = new int[totalCells * 4 + 16];
-    this.heapPriority = new double[totalCells * 4 + 16];
+    int initialHeapCapacity = Math.max(16, totalCells * 4 + 16);
+    this.heapNodes = new int[initialHeapCapacity];
+    this.heapPriority = new double[initialHeapCapacity];
   }
 
   @Override
@@ -128,9 +134,7 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
           gScore[nIdx] = candidateG;
           parent[nIdx] = candidateParent;
           double f = candidateG + hypot(goalCol - nc, goalRow - nr);
-          if (heapSize < heapNodes.length) {
-            heapSize = heapPush(heapSize, nIdx, f);
-          }
+          heapSize = heapPush(heapSize, nIdx, f);
         }
       }
     }
@@ -186,7 +190,17 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
     return Math.sqrt((double) dx * dx + (double) dy * dy);
   }
 
+  private void ensureHeapCapacity(int needed) {
+    if (needed <= heapNodes.length) {
+      return;
+    }
+    int newCap = Math.max(needed, heapNodes.length * 2);
+    heapNodes = Arrays.copyOf(heapNodes, newCap);
+    heapPriority = Arrays.copyOf(heapPriority, newCap);
+  }
+
   private int heapPush(int size, int node, double priority) {
+    ensureHeapCapacity(size + 1);
     int i = size;
     while (i > 0) {
       int p = (i - 1) >>> 1;
@@ -203,27 +217,26 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
   }
 
   private int heapPop(int size) {
-    int newSize = size - 1;
-    if (newSize <= 0) {
-      return 0;
-    }
-    int node = heapNodes[newSize];
-    double priority = heapPriority[newSize];
+    int last = size - 1;
+    int node = heapNodes[last];
+    double priority = heapPriority[last];
     int i = 0;
-    int half = newSize >>> 1;
+    int half = last >>> 1;
     while (i < half) {
-      int left = (i << 1) + 1;
-      int right = left + 1;
-      int smallest = (right < newSize && heapPriority[right] < heapPriority[left]) ? right : left;
-      if (priority <= heapPriority[smallest]) {
+      int child = (i << 1) + 1;
+      int right = child + 1;
+      if (right < last && heapPriority[right] < heapPriority[child]) {
+        child = right;
+      }
+      if (priority <= heapPriority[child]) {
         break;
       }
-      heapNodes[i] = heapNodes[smallest];
-      heapPriority[i] = heapPriority[smallest];
-      i = smallest;
+      heapNodes[i] = heapNodes[child];
+      heapPriority[i] = heapPriority[child];
+      i = child;
     }
     heapNodes[i] = node;
     heapPriority[i] = priority;
-    return newSize;
+    return last;
   }
 }
