@@ -26,8 +26,8 @@ class CbfObstacleFilterTest {
         filter.filter(robot, new ChassisVelocities(2.0, 1.0, 0.0), obstacles, 4.0);
 
     // Both obstacles are at h = 0 along +X and -X, so safe vx must be ~0 while vy stays free.
-    assertTrue(Math.abs(safe.vxMetersPerSecond) <= 1e-3, "vx must satisfy both +X and -X barriers");
-    assertEquals(1.0, safe.vyMetersPerSecond, 1e-3);
+    assertTrue(Math.abs(safe.vx) <= 1e-3, "vx must satisfy both +X and -X barriers");
+    assertEquals(1.0, safe.vy, 1e-3);
   }
 
   @Test
@@ -43,8 +43,8 @@ class CbfObstacleFilterTest {
     ChassisVelocities safe =
         filter.filter(robot, new ChassisVelocities(2.0, 0.5, 1.0), obstacles, 4.0);
 
-    assertEquals(0.0, safe.vxMetersPerSecond, 1e-9);
-    assertEquals(0.0, safe.vyMetersPerSecond, 1e-9);
-    assertEquals(1.0, safe.omegaRadiansPerSecond, 1e-9);
+    assertEquals(0.0, safe.vx, 1e-9);
+    assertEquals(0.0, safe.vy, 1e-9);
+    assertEquals(1.0, safe.omega, 1e-9);
   }
 }

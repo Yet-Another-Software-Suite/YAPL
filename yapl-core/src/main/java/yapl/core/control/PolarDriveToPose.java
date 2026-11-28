@@ -47,14 +47,9 @@ public final class PolarDriveToPose {
   /** Seeds the slew-rate limiter with current chassis speeds for smooth handoff transitions. */
   public void seedVelocity(ChassisVelocities currentSpeeds) {
     if (currentSpeeds != null) {
-      prevVxMps =
-          Double.isFinite(currentSpeeds.vxMetersPerSecond) ? currentSpeeds.vxMetersPerSecond : 0.0;
-      prevVyMps =
-          Double.isFinite(currentSpeeds.vyMetersPerSecond) ? currentSpeeds.vyMetersPerSecond : 0.0;
-      prevOmegaRadPerSec =
-          Double.isFinite(currentSpeeds.omegaRadiansPerSecond)
-              ? currentSpeeds.omegaRadiansPerSecond
-              : 0.0;
+      prevVxMps = Double.isFinite(currentSpeeds.vx) ? currentSpeeds.vx : 0.0;
+      prevVyMps = Double.isFinite(currentSpeeds.vy) ? currentSpeeds.vy : 0.0;
+      prevOmegaRadPerSec = Double.isFinite(currentSpeeds.omega) ? currentSpeeds.omega : 0.0;
       hasPrevOutput = true;
     }
   }

@@ -29,12 +29,12 @@ class PolarDriveToPoseTest {
             dt,
             OptionalDouble::empty);
 
-    double linearSpeed = Math.hypot(first.vxMetersPerSecond, first.vyMetersPerSecond);
+    double linearSpeed = Math.hypot(first.vx, first.vy);
     assertTrue(
         linearSpeed <= limits.maxLinearAccelMps2() * dt + 1e-9,
         "Linear speed step must respect maxLinearAccelMps2 * dt");
     assertTrue(
-        Math.abs(first.omegaRadiansPerSecond) <= limits.maxAngularAccelRadPerSec2() * dt + 1e-9,
+        Math.abs(first.omega) <= limits.maxAngularAccelRadPerSec2() * dt + 1e-9,
         "Angular speed step must respect maxAngularAccelRadPerSec2 * dt");
   }
 

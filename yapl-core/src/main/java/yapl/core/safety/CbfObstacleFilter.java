@@ -48,8 +48,8 @@ public final class CbfObstacleFilter {
       return desired;
     }
 
-    double vx = desired.vxMetersPerSecond;
-    double vy = desired.vyMetersPerSecond;
+    double vx = desired.vx;
+    double vy = desired.vy;
     boolean modified = false;
 
     for (int pass = 0; pass < MAX_PROJECTION_PASSES; pass++) {
@@ -93,7 +93,7 @@ public final class CbfObstacleFilter {
       double h = dist - obs.clearanceRadiusMeters();
       double psi = (nx * vx + ny * vy) + alpha * h;
       if (psi < -VIOLATION_EPSILON) {
-        return new ChassisVelocities(0.0, 0.0, desired.omegaRadiansPerSecond);
+        return new ChassisVelocities(0.0, 0.0, desired.omega);
       }
     }
 
@@ -104,6 +104,6 @@ public final class CbfObstacleFilter {
       vy *= scale;
       modified = true;
     }
-    return modified ? new ChassisVelocities(vx, vy, desired.omegaRadiansPerSecond) : desired;
+    return modified ? new ChassisVelocities(vx, vy, desired.omega) : desired;
   }
 }
