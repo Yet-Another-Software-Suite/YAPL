@@ -141,6 +141,7 @@ public final class ExternalTrajectoryAdapters {
     return switch (mode) {
       case ROTATIONAL_180 -> new ChassisVelocities(-v.vx, -v.vy, v.omega);
       case MIRROR_X -> new ChassisVelocities(-v.vx, v.vy, -v.omega);
+      case MIRROR_Y -> new ChassisVelocities(v.vx, -v.vy, -v.omega);
       case NONE -> v;
     };
   }
