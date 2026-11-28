@@ -52,9 +52,7 @@ final class YaplEliteFeaturesTest {
   void autoHandoffGeneratorSlowsSharpCornerAndEnforcesMinRadius() {
     List<Translation2d> pts =
         List.of(
-            new Translation2d(0.0, 0.0),
-            new Translation2d(2.0, 0.0),
-            new Translation2d(2.0, 2.0));
+            new Translation2d(0.0, 0.0), new Translation2d(2.0, 0.0), new Translation2d(2.0, 2.0));
     List<WaypointProfile> profiles = AutoHandoffGenerator.generate(pts, 4.5, 6.0, 0.9);
     assertEquals(3, profiles.size());
     WaypointProfile corner = profiles.get(1);
