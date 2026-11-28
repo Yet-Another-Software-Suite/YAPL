@@ -12,11 +12,10 @@ import org.wpilib.system.Timer;
 import yapl.core.DriveInterface;
 import yapl.core.MotionConstraints;
 import yapl.core.YaplMotionController;
+import yapl.core.trajectory.TrajectorySource;
 
 /** Thin WPILib Commands v2 wrapper around {@link YaplMotionController}. */
 public final class YaplCommands2 {
-  private static final double DEFAULT_DT_SECONDS = 0.02;
-
   private YaplCommands2() {}
 
   public static Command pathfindToPose(
@@ -41,14 +40,14 @@ public final class YaplCommands2 {
         },
         () -> {
           double now = Timer.getTimestamp();
-          double dt = Math.max(1e-3, now - lastTime[0]);
+          double dt = Math.clamp(now - lastTime[0], 1e-3, 0.1);
           lastTime[0] = now;
-          drive
-              .fieldSpeedsConsumer()
-              .accept(controller.update(drive.poseSupplier().get(), Math.min(dt, 0.1)));
+          drive.fieldSpeedsConsumer().accept(controller.update(drive.poseSupplier().get(), dt));
         },
         interrupted -> {
-          controller.cancel();
+          if (interrupted) {
+            controller.cancel();
+          }
           drive.stop();
         },
         controller::isFinished,
@@ -65,14 +64,55 @@ public final class YaplCommands2 {
     Objects.requireNonNull(drive, "drive must not be null");
     Objects.requireNonNull(driveSubsystem, "driveSubsystem must not be null");
 
+    double[] lastTime = new double[1];
     return new FunctionalCommand(
-        () -> controller.startDriveToPose(drive.poseSupplier().get(), blueOriginGoal, constraints),
-        () ->
-            drive
-                .fieldSpeedsConsumer()
-                .accept(controller.update(drive.poseSupplier().get(), DEFAULT_DT_SECONDS)),
+        () -> {
+          lastTime[0] = Timer.getTimestamp();
+          controller.startDriveToPose(drive.poseSupplier().get(), blueOriginGoal, constraints);
+        },
+        () -> {
+          double now = Timer.getTimestamp();
+          double dt = Math.clamp(now - lastTime[0], 1e-3, 0.1);
+          lastTime[0] = now;
+          drive.fieldSpeedsConsumer().accept(controller.update(drive.poseSupplier().get(), dt));
+        },
         interrupted -> {
-          controller.cancel();
+          if (interrupted) {
+            controller.cancel();
+          }
+          drive.stop();
+        },
+        controller::isFinished,
+        driveSubsystem);
+  }
+
+  public static Command followTrajectory(
+      YaplMotionController controller,
+      DriveInterface drive,
+      Subsystem driveSubsystem,
+      TrajectorySource trajectory,
+      MotionConstraints constraints) {
+    Objects.requireNonNull(controller, "controller must not be null");
+    Objects.requireNonNull(drive, "drive must not be null");
+    Objects.requireNonNull(driveSubsystem, "driveSubsystem must not be null");
+    Objects.requireNonNull(trajectory, "trajectory must not be null");
+
+    double[] lastTime = new double[1];
+    return new FunctionalCommand(
+        () -> {
+          lastTime[0] = Timer.getTimestamp();
+          controller.startFollowTrajectory(drive.poseSupplier().get(), trajectory, constraints);
+        },
+        () -> {
+          double now = Timer.getTimestamp();
+          double dt = Math.clamp(now - lastTime[0], 1e-3, 0.1);
+          lastTime[0] = now;
+          drive.fieldSpeedsConsumer().accept(controller.update(drive.poseSupplier().get(), dt));
+        },
+        interrupted -> {
+          if (interrupted) {
+            controller.cancel();
+          }
           drive.stop();
         },
         controller::isFinished,

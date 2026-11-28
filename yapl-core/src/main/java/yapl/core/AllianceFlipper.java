@@ -8,12 +8,16 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 
-/** Symmetric field-coordinate alliance flipper supporting 180-degree rotational and X-mirror symmetry. */
+/**
+ * Symmetric field-coordinate alliance flipper supporting 180-degree rotational, X-mirror, and
+ * Y-mirror symmetry.
+ */
 public final class AllianceFlipper {
   public enum FlipMode {
     NONE,
     ROTATIONAL_180,
-    MIRROR_X
+    MIRROR_X,
+    MIRROR_Y
   }
 
   private final double fieldLengthMeters;
@@ -39,6 +43,7 @@ public final class AllianceFlipper {
       case ROTATIONAL_180 ->
           new Translation2d(fieldLengthMeters - point.getX(), fieldWidthMeters - point.getY());
       case MIRROR_X -> new Translation2d(fieldLengthMeters - point.getX(), point.getY());
+      case MIRROR_Y -> new Translation2d(point.getX(), fieldWidthMeters - point.getY());
     };
   }
 
@@ -48,6 +53,7 @@ public final class AllianceFlipper {
       case NONE -> heading;
       case ROTATIONAL_180 -> heading.plus(Rotation2d.fromRadians(Math.PI));
       case MIRROR_X -> new Rotation2d(-heading.getCos(), heading.getSin());
+      case MIRROR_Y -> new Rotation2d(heading.getCos(), -heading.getSin());
     };
   }
 

@@ -7,7 +7,10 @@ import java.util.BitSet;
 import java.util.Objects;
 import org.wpilib.math.geometry.Translation2d;
 
-/** Compact flat-BitSet 2D occupancy grid with static field obstacles and fast dynamic circle stamping. */
+/**
+ * Compact flat-BitSet 2D occupancy grid with static field obstacles and fast dynamic circle
+ * stamping.
+ */
 public final class NavGrid {
   private final double fieldLengthMeters;
   private final double fieldWidthMeters;
@@ -43,15 +46,18 @@ public final class NavGrid {
     staticBlocked.set(row * cols + col, blocked);
   }
 
-  public boolean isStaticBlocked(int col, int row) {
-    if (col < 0 || col >= cols || row < 0 || row >= rows) {
-      return true;
-    }
-    return staticBlocked.get(row * cols + col);
-  }
-
   public void addStaticRect(
       double minX, double minY, double maxX, double maxY, double inflationMeters) {
+    if (!Double.isFinite(minX)
+        || !Double.isFinite(minY)
+        || !Double.isFinite(maxX)
+        || !Double.isFinite(maxY)
+        || !Double.isFinite(inflationMeters)) {
+      throw new IllegalArgumentException("Rectangle coordinates and inflation must be finite");
+    }
+    if (minX > maxX || minY > maxY) {
+      throw new IllegalArgumentException("Rectangle requires minX <= maxX and minY <= maxY");
+    }
     double pad = Math.max(0.0, inflationMeters);
     int c0 = clampCol(worldToCol(minX - pad));
     int c1 = clampCol(worldToCol(maxX + pad));

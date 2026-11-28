@@ -17,16 +17,19 @@ import yapl.core.control.PolylineFollower;
 import yapl.core.nav.Pathfinder;
 import yapl.core.safety.CbfObstacleFilter;
 import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
+import yapl.core.trajectory.TrajectorySample;
+import yapl.core.trajectory.TrajectorySource;
 
 /**
  * Pure state-machine 3-layer motion controller (Global Pathfinder -> Geometric Polyline Follower ->
- * Polar Close-In Aligner) with CBF obstacle filtering, cross-backend rotation overrides, alliance
- * flipping, and stall timeouts.
+ * Polar Close-In Aligner) plus external {@link TrajectorySource} tracking, CBF obstacle filtering,
+ * cross-backend rotation overrides, alliance flipping, and stall timeouts.
  */
 public final class YaplMotionController {
   public enum MotionState {
     IDLE,
     FOLLOWING_POLYLINE,
+    FOLLOWING_TRAJECTORY,
     CLOSE_IN_ALIGN,
     ARRIVED,
     STALLED,
@@ -34,6 +37,8 @@ public final class YaplMotionController {
   }
 
   private static final double STALL_PROGRESS_EPSILON_METERS = 0.02;
+  private static final double TRAJECTORY_POS_KP = 3.0;
+  private static final double TRAJECTORY_HEADING_KP = 5.0;
 
   private final Pathfinder pathfinder;
   private final PolylineFollower polylineFollower;
@@ -48,6 +53,8 @@ public final class YaplMotionController {
   private Supplier<OptionalDouble> rotationOverride = OptionalDouble::empty;
   private List<CircularObstacle> dynamicObstacles = List.of();
 
+  private TrajectorySource activeTrajectory;
+  private double trajectoryElapsedSeconds;
   private double bestDistanceMeters = Double.POSITIVE_INFINITY;
   private double stallTimerSeconds;
 
@@ -61,7 +68,8 @@ public final class YaplMotionController {
     this.pathfinder = Objects.requireNonNull(pathfinder, "pathfinder must not be null");
     this.polylineFollower =
         Objects.requireNonNull(polylineFollower, "polylineFollower must not be null");
-    this.closeInAligner = Objects.requireNonNull(closeInAligner, "closeInAligner must not be null");
+    this.closeInAligner =
+        Objects.requireNonNull(closeInAligner, "closeInAligner must not be null");
     this.cbfFilter = Objects.requireNonNull(cbfFilter, "cbfFilter must not be null");
     this.allianceFlipper =
         Objects.requireNonNull(allianceFlipper, "allianceFlipper must not be null");
@@ -95,12 +103,14 @@ public final class YaplMotionController {
     Objects.requireNonNull(currentFieldSpeeds, "currentFieldSpeeds must not be null");
     Objects.requireNonNull(blueOriginGoal, "blueOriginGoal must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
+    this.activeTrajectory = null;
     this.activeGoal =
         shouldFlipAlliance.getAsBoolean() ? allianceFlipper.flip(blueOriginGoal) : blueOriginGoal;
     resetTracking(currentPose);
 
     double directDist = currentPose.getTranslation().getDistance(activeGoal.getTranslation());
     if (directDist <= activeConstraints.terminalHandoffRadiusMeters()) {
+      closeInAligner.seedVelocity(currentFieldSpeeds);
       state = MotionState.CLOSE_IN_ALIGN;
       return state;
     }
@@ -122,6 +132,7 @@ public final class YaplMotionController {
     Objects.requireNonNull(currentPose, "currentPose must not be null");
     Objects.requireNonNull(blueOriginGoal, "blueOriginGoal must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
+    this.activeTrajectory = null;
     this.activeGoal =
         shouldFlipAlliance.getAsBoolean() ? allianceFlipper.flip(blueOriginGoal) : blueOriginGoal;
     resetTracking(currentPose);
@@ -129,8 +140,28 @@ public final class YaplMotionController {
     return state;
   }
 
+  public MotionState startFollowTrajectory(
+      Pose2d currentPose, TrajectorySource trajectory, MotionConstraints constraints) {
+    Objects.requireNonNull(currentPose, "currentPose must not be null");
+    Objects.requireNonNull(trajectory, "trajectory must not be null");
+    this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
+    this.activeTrajectory = trajectory;
+    this.trajectoryElapsedSeconds = 0.0;
+    boolean flip = shouldFlipAlliance.getAsBoolean();
+    this.activeGoal = trajectory.finalPose(flip).orElse(currentPose);
+    resetTracking(currentPose);
+    if (trajectory.totalTimeSeconds() <= 0.0) {
+      state = MotionState.ARRIVED;
+      return state;
+    }
+    state = MotionState.FOLLOWING_TRAJECTORY;
+    return state;
+  }
+
   public void cancel() {
     state = MotionState.IDLE;
+    activeTrajectory = null;
+    trajectoryElapsedSeconds = 0.0;
     closeInAligner.reset();
     stallTimerSeconds = 0.0;
   }
@@ -159,6 +190,7 @@ public final class YaplMotionController {
         yield cbfFilter.filter(
             currentPose.getTranslation(), raw, dynamicObstacles, activeConstraints.maxLinearMps());
       }
+      case FOLLOWING_TRAJECTORY -> stepTrajectory(currentPose, dtSeconds);
       case CLOSE_IN_ALIGN -> stepCloseIn(currentPose, dtSeconds);
     };
   }
@@ -170,7 +202,7 @@ public final class YaplMotionController {
   public boolean isFinished() {
     return switch (state) {
       case ARRIVED, STALLED, NO_PATH, IDLE -> true;
-      case FOLLOWING_POLYLINE, CLOSE_IN_ALIGN -> false;
+      case FOLLOWING_POLYLINE, FOLLOWING_TRAJECTORY, CLOSE_IN_ALIGN -> false;
     };
   }
 
@@ -180,6 +212,58 @@ public final class YaplMotionController {
 
   public double getLastCrossTrackErrorMeters() {
     return polylineFollower.getLastCrossTrackErrorMeters();
+  }
+
+  private ChassisVelocities stepTrajectory(Pose2d currentPose, double dtSeconds) {
+    if (activeTrajectory == null) {
+      state = MotionState.IDLE;
+      return new ChassisVelocities(0.0, 0.0, 0.0);
+    }
+    trajectoryElapsedSeconds += dtSeconds;
+    boolean flip = shouldFlipAlliance.getAsBoolean();
+    double totalTime = activeTrajectory.totalTimeSeconds();
+    double sampleTime = Math.min(trajectoryElapsedSeconds, totalTime);
+    Optional<TrajectorySample> sampleOpt = activeTrajectory.sampleAt(sampleTime, flip);
+    if (sampleOpt.isEmpty()) {
+      state = MotionState.ARRIVED;
+      return new ChassisVelocities(0.0, 0.0, 0.0);
+    }
+
+    TrajectorySample s = sampleOpt.get();
+    double vx = s.fieldVelocities().vx + TRAJECTORY_POS_KP * (s.pose().getX() - currentPose.getX());
+    double vy = s.fieldVelocities().vy + TRAJECTORY_POS_KP * (s.pose().getY() - currentPose.getY());
+    double speed = Math.hypot(vx, vy);
+    if (speed > activeConstraints.maxLinearMps() && speed > 1e-6) {
+      double scale = activeConstraints.maxLinearMps() / speed;
+      vx *= scale;
+      vy *= scale;
+    }
+
+    double omega;
+    OptionalDouble override = rotationOverride.get();
+    if (override.isPresent() && Double.isFinite(override.getAsDouble())) {
+      omega =
+          Math.clamp(
+              override.getAsDouble(),
+              -activeConstraints.maxAngularRadPerSec(),
+              activeConstraints.maxAngularRadPerSec());
+    } else {
+      double headingErr = s.pose().getRotation().minus(currentPose.getRotation()).getRadians();
+      omega =
+          Math.clamp(
+              s.fieldVelocities().omega + TRAJECTORY_HEADING_KP * headingErr,
+              -activeConstraints.maxAngularRadPerSec(),
+              activeConstraints.maxAngularRadPerSec());
+    }
+
+    if (trajectoryElapsedSeconds >= totalTime) {
+      state = MotionState.ARRIVED;
+      return new ChassisVelocities(0.0, 0.0, 0.0);
+    }
+
+    ChassisVelocities raw = new ChassisVelocities(vx, vy, omega);
+    return cbfFilter.filter(
+        currentPose.getTranslation(), raw, dynamicObstacles, activeConstraints.maxLinearMps());
   }
 
   private ChassisVelocities stepCloseIn(Pose2d currentPose, double dtSeconds) {
