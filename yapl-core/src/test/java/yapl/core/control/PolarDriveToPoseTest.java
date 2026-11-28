@@ -23,7 +23,7 @@ class PolarDriveToPoseTest {
 
     ChassisVelocities first =
         aligner.calculate(
-            new Pose2d(0.0, 0.0, Rotation2d.kZero),
+            new Pose2d(0.0, 0.0, new Rotation2d()),
             new Pose2d(3.0, 0.0, Rotation2d.fromDegrees(90.0)),
             limits,
             dt,
@@ -42,7 +42,7 @@ class PolarDriveToPoseTest {
   void reachesArrivalOnlyAfterConvergenceHoldDuration() {
     PolarDriveToPose aligner = new PolarDriveToPose(3.5, 6.0, 0.06);
     MotionConstraints limits = MotionConstraints.defaultSwerve();
-    Pose2d goal = new Pose2d(1.0, 1.0, Rotation2d.kZero);
+    Pose2d goal = new Pose2d(1.0, 1.0, new Rotation2d());
 
     aligner.calculate(goal, goal, limits, 0.02, OptionalDouble::empty);
     assertFalse(aligner.isArrived());
