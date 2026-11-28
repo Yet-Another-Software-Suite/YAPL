@@ -72,8 +72,7 @@ public final class PolarDriveToPose {
 
     boolean inTol =
         dist <= constraints.positionToleranceMeters()
-            && (hasRotationOverride
-                || Math.abs(headingErr) <= constraints.headingToleranceRad());
+            && (hasRotationOverride || Math.abs(headingErr) <= constraints.headingToleranceRad());
     if (inTol) {
       withinToleranceSeconds += Math.max(0.0, dtSeconds);
     } else {

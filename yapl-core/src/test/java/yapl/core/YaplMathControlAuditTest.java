@@ -25,10 +25,7 @@ final class YaplMathControlAuditTest {
     CircularObstacle obs = new CircularObstacle(new Translation2d(2.0, 2.0), 0.75);
     ChassisVelocities out =
         filter.filter(
-            new Translation2d(2.0, 2.0),
-            new ChassisVelocities(2.0, 0.0, 0.5),
-            List.of(obs),
-            4.0);
+            new Translation2d(2.0, 2.0), new ChassisVelocities(2.0, 0.0, 0.5), List.of(obs), 4.0);
     assertEquals(0.0, out.vx, 1e-9);
     assertEquals(0.0, out.vy, 1e-9);
     assertEquals(0.5, out.omega, 1e-9);
