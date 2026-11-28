@@ -1,29 +1,9 @@
 # Table of contents
 
 * [Welcome to YAPL](README.md)
-* [Why YAPL?](why-yapl.md)
-
-## Tutorials
-
-* [Install YAPL](tutorials/install-yapl.md)
-* [Your First Auto Path](tutorials/first-auto-path/README.md)
-  * [Step 1: Wire Your DriveInterface](tutorials/first-auto-path/step-1-drive-interface.md)
-  * [Step 2: Build the NavGrid & Controller](tutorials/first-auto-path/step-2-controller-and-navgrid.md)
-  * [Step 3: Bind Commands (v3 & v2)](tutorials/first-auto-path/step-3-commands-and-buttons.md)
-  * [Step 4: Simulate & View in AdvantageScope](tutorials/first-auto-path/step-4-simulate-and-advantagescope.md)
-
-## How-To Guides
-
-* [How do I load a field NavGrid from JSON?](how-to/load-navgrid-json.md)
-* [How do I adapt Choreo or external trajectories?](how-to/adapt-choreo-and-pathplanner.md)
-* [How do I avoid dynamic opponents with CBF?](how-to/avoid-dynamic-obstacles-cbf.md)
-* [How do I aim while driving with rotation overrides?](how-to/override-heading-while-driving.md)
-
-## Understanding
-
-* [How the Pure-FSM & Polyline Follower Work](understanding/pure-fsm-and-polyline-following.md)
-* [Alliance Flipping & NavGrid Inflation](understanding/alliance-flipping-and-inflation.md)
-
-## Reference
-
-* [Configuration, Telemetry & Troubleshooting](reference/configuration-and-telemetry.md)
+* [Installation & Vendordeps](getting-started/installation.md)
+* [Quickstart (Pure FSM, Commands v2 & v3)](getting-started/quickstart.md)
+* [NavGrid & JSON Loading](guides/navgrid-and-json.md)
+* [Trajectory Adapters (Choreo, PathPlanner & BLine)](guides/trajectory-adapters.md)
+* [Coupled Accel Limiter, Path Cache & Auto Handoff](guides/coupled-accel-and-path-cache.md)
+* [Telemetry & WPILib DataLog](guides/telemetry-and-datalog.md)
