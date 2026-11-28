@@ -68,8 +68,7 @@ public final class YaplMotionController {
     this.pathfinder = Objects.requireNonNull(pathfinder, "pathfinder must not be null");
     this.polylineFollower =
         Objects.requireNonNull(polylineFollower, "polylineFollower must not be null");
-    this.closeInAligner =
-        Objects.requireNonNull(closeInAligner, "closeInAligner must not be null");
+    this.closeInAligner = Objects.requireNonNull(closeInAligner, "closeInAligner must not be null");
     this.cbfFilter = Objects.requireNonNull(cbfFilter, "cbfFilter must not be null");
     this.allianceFlipper =
         Objects.requireNonNull(allianceFlipper, "allianceFlipper must not be null");

@@ -36,8 +36,7 @@ class YaplP1HardeningTest {
   void navGridRejectsInvertedOrNonFiniteStaticRect() {
     NavGrid grid = new NavGrid(16.5, 8.2, 0.25);
     assertThrows(IllegalArgumentException.class, () -> grid.addStaticRect(5.0, 1.0, 2.0, 3.0, 0.0));
-    assertThrows(
-        IllegalArgumentException.class, () -> grid.addStaticRect(1.0, 4.0, 2.0, 1.0, 0.0));
+    assertThrows(IllegalArgumentException.class, () -> grid.addStaticRect(1.0, 4.0, 2.0, 1.0, 0.0));
     assertThrows(
         IllegalArgumentException.class, () -> grid.addStaticRect(Double.NaN, 1.0, 2.0, 3.0, 0.0));
   }
