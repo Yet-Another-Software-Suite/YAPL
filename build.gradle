@@ -93,3 +93,9 @@ spotless {
         endWithNewline()
     }
 }
+
+tasks.register('checkYaplConfigSync') {
+    group = 'verification'
+    description = 'Verifies PathPlanner and Choreo single-source physical config parity.'
+    dependsOn ':yapl-core:test'
+}

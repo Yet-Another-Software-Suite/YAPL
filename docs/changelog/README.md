@@ -1,5 +1,10 @@
 # Changelog
 
+## v2027.0.0-alpha8 (2026-11-29)
+- Added single-source PathPlanner and Choreo config sync (YaplRobotPhysicalSpec, PathPlannerConfigSync, ChoreoConfigSync), YaplConfigDriftChecker, and checkYaplConfigSync Gradle verification task.
+- Added DisabledRobotObstaclePromoter for live disabled-robot inflation in NavGrid and AttcCbfSafetyFilter for velocity-bounded adversarial reachability tubes.
+- Resolved Nov 29 8-repo line audit defects (A29-03, A29-04, A29-06 to A29-10) and added yapl.core.config GitBook API reference.
+
 ## v2027.0.0-alpha7 (2026-11-28)
 - Added `YaplConcurrencyAndLatencyBudgetTest` verifying sub-500 us/op warm-JVM hot-path execution across 50,000 iterations of `CoupledSwerveAccelLimiter` and `BoundedPathCache`.
 - Added root `AGENTS.md` + `CLAUDE.md`, full per-package GitBook API reference (`docs/api-reference/packages/`), and CI invariant verification guide.
