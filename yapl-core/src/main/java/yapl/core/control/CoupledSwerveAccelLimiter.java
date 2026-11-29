@@ -149,8 +149,7 @@ public final class CoupledSwerveAccelLimiter {
     // constant-speed turns (dv . v == 0) remain bounded by motor/lateral traction.
     double dot = dvx * prevVxMps + dvy * prevVyMps;
     boolean isBraking = curSpeed > MIN_NORM && dot < -MIN_NORM * curSpeed;
-    double driveCap =
-        isBraking ? config.maxBrakeDecelMps2() : maxMotorForwardAccelMps2(curSpeed);
+    double driveCap = isBraking ? config.maxBrakeDecelMps2() : maxMotorForwardAccelMps2(curSpeed);
     double allowedAccel = Math.min(physicalCap, driveCap);
     double maxDelta = allowedAccel * dtSeconds;
 

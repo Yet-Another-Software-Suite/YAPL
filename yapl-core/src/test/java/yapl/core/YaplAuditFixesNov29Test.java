@@ -46,7 +46,8 @@ class YaplAuditFixesNov29Test {
     // Access 'a' so 'b' becomes least-recently-used
     assertTrue(cache.lookup(a, g, 1L).isPresent());
     cache.put(c, g, List.of(c, g), 1L);
-    assertTrue(cache.lookup(a, g, 1L).isPresent(), "Recently accessed entry 'a' must remain cached");
+    assertTrue(
+        cache.lookup(a, g, 1L).isPresent(), "Recently accessed entry 'a' must remain cached");
     assertFalse(cache.lookup(b, g, 1L).isPresent(), "Stale entry 'b' must be evicted");
   }
 
@@ -55,7 +56,8 @@ class YaplAuditFixesNov29Test {
     CbfObstacleFilter cbf = CbfObstacleFilter.defaultFilter();
     var obs = List.of(new CbfObstacleFilter.CircularObstacle(new Translation2d(2.0, 0.0), 0.5));
     ChassisVelocities safe =
-        cbf.filter(new Translation2d(0.0, 0.0), new ChassisVelocities(Double.NaN, 1.0, 0.0), obs, 4.0);
+        cbf.filter(
+            new Translation2d(0.0, 0.0), new ChassisVelocities(Double.NaN, 1.0, 0.0), obs, 4.0);
     assertEquals(0.0, safe.vx, 1e-9);
     assertEquals(0.0, safe.vy, 1e-9);
     assertEquals(0.0, safe.omega, 1e-9);
