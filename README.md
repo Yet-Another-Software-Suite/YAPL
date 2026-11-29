@@ -1,11 +1,11 @@
-# YAPL — Yet Another Pathing Library
+# YAPL - Yet Another Pathing Library
 
 [![CI](https://github.com/HolyArtist31656/YAPL/actions/workflows/ci.yml/badge.svg)](https://github.com/HolyArtist31656/YAPL/actions/workflows/ci.yml)
 [![WPILib](https://img.shields.io/badge/WPILib-2027.0.0--alpha--8-blue)](https://github.com/wpilibsuite/allwpilib/releases)
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
 [![License: LGPL-3.0](https://img.shields.io/badge/License-LGPL--3.0-green.svg)](LICENSE.txt)
 
-A zero-dependency geometric pathing library for **FRC 2027** combining BLine-style polyline following, any-angle BitSet Theta* navgrid pathfinding, and real-time Control Barrier Function (CBF) obstacle avoidance — driven by one deterministic finite-state machine.
+A zero-dependency geometric pathing library for **FRC 2027** combining BLine-style polyline following, any-angle BitSet Theta* navgrid pathfinding, and real-time Control Barrier Function (CBF) obstacle avoidance - driven by one deterministic finite-state machine.
 
 <p align="center">
   <img src="docs/documentation/.gitbook/assets/yapl-architecture.png" alt="YAPL Pure-FSM Architecture" width="900">
@@ -22,9 +22,9 @@ A zero-dependency geometric pathing library for **FRC 2027** combining BLine-sty
 
 ## Key Features
 
-* **Zero external dependencies:** `yapl-core` depends only on WPILib 2027 — works with **YAMS**, **YAGSL**, CTRE Phoenix 6, or custom swerve kinematics via a 3-lambda `DriveInterface`.
+* **Zero external dependencies:** `yapl-core` depends only on WPILib 2027 - works with **YAMS**, **YAGSL**, CTRE Phoenix 6, or custom swerve kinematics via a 3-lambda `DriveInterface`.
 * **Any-angle `BitSetThetaStarPathfinder`:** Bit-packed `NavGrid` fits in SystemCore CM5 L1 cache and removes jagged grid-A* staircases.
-* **BLine-style `PolylineFollower`:** Geometric `t`-ratio projection handoff (`proj >= clamp(1 - r/L, 0, 1)`) and cross-track PID — never chases a ticking stopwatch after a defense bump.
+* **BLine-style `PolylineFollower`:** Geometric `t`-ratio projection handoff (`proj >= clamp(1 - r/L, 0, 1)`) and cross-track PID - never chases a ticking stopwatch after a defense bump.
 * **Live `CbfObstacleFilter`:** Smoothly deflects around dynamic opponents without full replanning stutter.
 * **Split vendordeps (`yapl-core`, `yapl-commands2`, `yapl-commands3`):** Commands v3 wrapper enforces `.whenCanceled(...)` safety so canceled continuations always stop the drivetrain.
 * **Built-in `YaplTelemetry`:** Logs `MotionState`, `GoalPose` structs, remaining distance, and cross-track error straight to WPILib `DataLog` / AdvantageScope.

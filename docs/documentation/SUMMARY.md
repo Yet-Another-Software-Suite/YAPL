@@ -18,6 +18,8 @@
 * [How do I adapt Choreo or external trajectories?](how-to/adapt-choreo-and-pathplanner.md)
 * [How do I avoid dynamic opponents with CBF?](how-to/avoid-dynamic-obstacles-cbf.md)
 * [How do I aim while driving with rotation overrides?](how-to/override-heading-while-driving.md)
+* [How do I limit coupled swerve acceleration, cache paths, and auto-generate corner handoffs?](how-to/coupled-accel-and-path-cache.md)
+* [How do I verify alliance-flip symmetry, swept clearance, and loop budgets in CI?](how-to/testing-and-ci-invariants.md)
 
 ## Understanding
 
@@ -27,5 +29,3 @@
 ## Reference
 
 * [Configuration, Telemetry & Troubleshooting](reference/configuration-and-telemetry.md)
-
-* [Coupled Accel Limiter, Path Cache & Auto Handoff](guides/coupled-accel-and-path-cache.md)

@@ -27,6 +27,6 @@ icon: table
 
 ## Common troubleshooting
 
-* **First path in auto takes 15–30 ms?** Call `controller.warmup()` once in `robotInit()`.
+* **First path in auto takes 15-30 ms?** Call `controller.warmup()` once in `robotInit()`.
 * **Pathfinder returns empty path?** Check whether your start or goal pose sits *inside* an inflated static obstacle rectangle.
 * **Robot keeps moving after button release in Commands v3?** Always use `YaplCommands3.pathfindToPose(...)` so `.whenCanceled(...)` calls `drive.stop()`.

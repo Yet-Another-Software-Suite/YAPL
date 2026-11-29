@@ -29,6 +29,6 @@ controller.setDynamicObstacles(defenders);
 {% step %}
 ### Pick a realistic `clearanceRadiusMeters`
 
-Use `ourBumperHalfDiagonal + opponentBumperHalfDiagonal + 0.15 m`. For two standard 35-inch (~0.89 m) swerve robots, `1.15 m–1.25 m` gives crisp, contact-free detours.
+Use `ourBumperHalfDiagonal + opponentBumperHalfDiagonal + 0.15 m`. For two standard 35-inch (~0.89 m) swerve robots, `1.15 m-1.25 m` gives crisp, contact-free detours.
 {% endstep %}
 {% endstepper %}
