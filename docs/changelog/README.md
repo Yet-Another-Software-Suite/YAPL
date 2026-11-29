@@ -1,5 +1,8 @@
 # Changelog
 
+## v2027.0.0-alpha6 (2026-11-28)
+- Added `PathingSafetyInvariantsTest` verifying 1,000-trial `AllianceFlipper` involution and distance preservation across all `FlipMode`s, `0.02 m` swept obstacle clearance in `BitSetThetaStarPathfinder`, and 500-trial `CoupledSwerveAccelLimiter` + `AutoHandoffGenerator` fuzz bounds.
+
 ## v2027.0.0-alpha5 (2026-11-28)
 - Added `CoupledSwerveAccelLimiter` (motor back-EMF taper, CG tilt-over cap, circular carpet skid limit, and X-lock defense gate).
 - Added `BoundedPathCache` (120-entry LRU pathfinder cache with obstacle-epoch invalidation) and `AutoHandoffGenerator` (joint corner handoff radius and lateral-accel velocity cap generator).
