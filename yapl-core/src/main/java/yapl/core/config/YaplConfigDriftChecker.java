@@ -39,11 +39,9 @@ public final class YaplConfigDriftChecker {
       if (inSync) {
         return "YAPL config sync OK (0 violations).";
       }
-      StringBuilder sb = new StringBuilder("YAPL config drift detected:
-");
+      StringBuilder sb = new StringBuilder("YAPL config drift detected:\n");
       for (String v : violations) {
-        sb.append(" - ").append(v).append('
-');
+        sb.append(" - ").append(v).append('\n');
       }
       return sb.toString();
     }
