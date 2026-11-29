@@ -27,8 +27,8 @@ class YaplAuditFixesNov29Test {
   void thetaStarDoesNotCutThroughTouchingDiagonalObstacleCorners() {
     NavGrid grid = new NavGrid(4.0, 4.0, 1.0);
     // Block (1, 0) and (0, 1) so (0, 0) and (1, 1) share only a touching corner seam
-    grid.setBlocked(1, 0, true);
-    grid.setBlocked(0, 1, true);
+    grid.setStaticCell(1, 0, true);
+    grid.setStaticCell(0, 1, true);
     BitSetThetaStarPathfinder pf = new BitSetThetaStarPathfinder(grid);
     var path = pf.findPath(new Translation2d(0.5, 0.5), new Translation2d(1.5, 1.5));
     assertTrue(path.isEmpty(), "Path must not cut diagonally through touching obstacle corners");
