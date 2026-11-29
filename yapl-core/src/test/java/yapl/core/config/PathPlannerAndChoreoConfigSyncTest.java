@@ -158,7 +158,7 @@ class PathPlannerAndChoreoConfigSyncTest {
   @Test
   void navGridExportRoundTripsThroughNavGridJsonLoader() {
     NavGrid grid = new NavGrid(4.0, 2.0, 0.5);
-    grid.addStaticRect(1.0, 0.5, 2.0, 1.5);
+    grid.addStaticRect(1.0, 0.5, 2.0, 1.5, 0.0);
     String json = PathPlannerConfigSync.exportNavGridJson(grid);
     NavGrid loaded = NavGridJsonLoader.fromString(json);
     assertEquals(grid.getCols(), loaded.getCols());
