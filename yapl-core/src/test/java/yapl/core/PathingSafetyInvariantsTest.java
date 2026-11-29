@@ -60,8 +60,9 @@ final class PathingSafetyInvariantsTest {
     grid.addDynamicCircle(new Translation2d(7.5, 4.0), 0.60);
 
     BitSetThetaStarPathfinder pathfinder = new BitSetThetaStarPathfinder(grid);
-    List<Translation2d> path =
-        pathfinder.findPath(new Translation2d(1.5, 4.0), new Translation2d(10.5, 4.0));
+    Translation2d start = new Translation2d(1.5, 4.0);
+    Translation2d goal = new Translation2d(10.5, 4.0);
+    List<Translation2d> path = pathfinder.findPath(start, goal).orElseThrow();
     assertFalse(path.isEmpty());
 
     // Sample every 0.02 m along each segment and verify path stays outside obstacle interiors.
