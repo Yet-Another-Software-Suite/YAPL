@@ -56,6 +56,7 @@ public final class YaplMotionController {
   private TrajectorySource activeTrajectory;
   private double trajectoryElapsedSeconds;
   private double bestDistanceMeters = Double.POSITIVE_INFINITY;
+  private double bestHeadingErrorRad = Double.POSITIVE_INFINITY;
   private double stallTimerSeconds;
 
   public YaplMotionController(
@@ -174,13 +175,17 @@ public final class YaplMotionController {
     return switch (state) {
       case IDLE, ARRIVED, STALLED, NO_PATH -> new ChassisVelocities(0.0, 0.0, 0.0);
       case FOLLOWING_POLYLINE -> {
-        double distToGoal = currentPose.getTranslation().getDistance(activeGoal.getTranslation());
-        if (checkStall(distToGoal, dtSeconds)) {
+        double remainingPathDist =
+            polylineFollower.getRemainingDistanceMeters(currentPose.getTranslation());
+        double headingErrRad =
+            Math.abs(activeGoal.getRotation().minus(currentPose.getRotation()).getRadians());
+        if (checkStall(remainingPathDist, headingErrRad, dtSeconds)) {
           state = MotionState.STALLED;
           yield new ChassisVelocities(0.0, 0.0, 0.0);
         }
-        if (distToGoal <= activeConstraints.terminalHandoffRadiusMeters()) {
+        if (remainingPathDist <= activeConstraints.terminalHandoffRadiusMeters()) {
           closeInAligner.reset();
+          closeInAligner.seedVelocity(polylineFollower.getLastCommandedVelocities());
           state = MotionState.CLOSE_IN_ALIGN;
           yield stepCloseIn(currentPose, dtSeconds);
         }
@@ -267,7 +272,9 @@ public final class YaplMotionController {
 
   private ChassisVelocities stepCloseIn(Pose2d currentPose, double dtSeconds) {
     double distToGoal = currentPose.getTranslation().getDistance(activeGoal.getTranslation());
-    if (checkStall(distToGoal, dtSeconds)) {
+    double headingErrRad =
+        Math.abs(activeGoal.getRotation().minus(currentPose.getRotation()).getRadians());
+    if (checkStall(distToGoal, headingErrRad, dtSeconds)) {
       state = MotionState.STALLED;
       return new ChassisVelocities(0.0, 0.0, 0.0);
     }
@@ -282,16 +289,28 @@ public final class YaplMotionController {
         currentPose.getTranslation(), raw, dynamicObstacles, activeConstraints.maxLinearMps());
   }
 
-  private boolean checkStall(double currentDistance, double dtSeconds) {
+  private boolean checkStall(
+      double currentDistance, double currentHeadingErrorRad, double dtSeconds) {
     if (activeConstraints.stallTimeoutSeconds() <= 0.0) {
       return false;
     }
-    if (currentDistance + STALL_PROGRESS_EPSILON_METERS < bestDistanceMeters) {
+    boolean madeLinearProgress =
+        currentDistance + STALL_PROGRESS_EPSILON_METERS < bestDistanceMeters;
+    boolean inPosTol = currentDistance <= activeConstraints.positionToleranceMeters();
+    boolean inHeadingTol = currentHeadingErrorRad <= activeConstraints.headingToleranceRad();
+    boolean madeHeadingProgress =
+        inPosTol && (currentHeadingErrorRad + Math.toRadians(1.0) < bestHeadingErrorRad);
+    if (madeLinearProgress) {
       bestDistanceMeters = currentDistance;
       stallTimerSeconds = 0.0;
       return false;
     }
-    if (currentDistance <= activeConstraints.positionToleranceMeters()) {
+    if (madeHeadingProgress) {
+      bestHeadingErrorRad = currentHeadingErrorRad;
+      stallTimerSeconds = 0.0;
+      return false;
+    }
+    if (inPosTol && inHeadingTol) {
       stallTimerSeconds = 0.0;
       return false;
     }
@@ -302,6 +321,8 @@ public final class YaplMotionController {
   private void resetTracking(Pose2d currentPose) {
     closeInAligner.reset();
     bestDistanceMeters = currentPose.getTranslation().getDistance(activeGoal.getTranslation());
+    bestHeadingErrorRad =
+        Math.abs(activeGoal.getRotation().minus(currentPose.getRotation()).getRadians());
     stallTimerSeconds = 0.0;
   }
 }

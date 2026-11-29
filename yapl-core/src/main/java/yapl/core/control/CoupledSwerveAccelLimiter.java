@@ -61,21 +61,38 @@ public final class CoupledSwerveAccelLimiter {
     }
   }
 
+  private static final double DEFAULT_MAX_ANGULAR_ACCEL_RAD_PER_SEC2 = 20.0;
+
   private final Config config;
+  private final double maxAngularAccelRadPerSec2;
   private double prevVxMps;
   private double prevVyMps;
+  private double prevOmegaRadPerSec;
   private boolean xLockDefenseActive;
 
   public CoupledSwerveAccelLimiter(Config config) {
+    this(config, DEFAULT_MAX_ANGULAR_ACCEL_RAD_PER_SEC2);
+  }
+
+  public CoupledSwerveAccelLimiter(Config config, double maxAngularAccelRadPerSec2) {
     if (config == null) {
       throw new IllegalArgumentException("config must not be null");
     }
+    if (!Double.isFinite(maxAngularAccelRadPerSec2) || maxAngularAccelRadPerSec2 <= 0.0) {
+      throw new IllegalArgumentException("maxAngularAccelRadPerSec2 must be positive");
+    }
     this.config = config;
+    this.maxAngularAccelRadPerSec2 = maxAngularAccelRadPerSec2;
   }
 
   public void reset(double vxMps, double vyMps) {
+    reset(vxMps, vyMps, 0.0);
+  }
+
+  public void reset(double vxMps, double vyMps, double omegaRadPerSec) {
     prevVxMps = Double.isFinite(vxMps) ? vxMps : 0.0;
     prevVyMps = Double.isFinite(vyMps) ? vyMps : 0.0;
+    prevOmegaRadPerSec = Double.isFinite(omegaRadPerSec) ? omegaRadPerSec : 0.0;
     xLockDefenseActive = false;
   }
 
@@ -113,23 +130,27 @@ public final class CoupledSwerveAccelLimiter {
     if (xLockDefenseActive) {
       prevVxMps = 0.0;
       prevVyMps = 0.0;
+      prevOmegaRadPerSec = 0.0;
       return new ChassisVelocities(0.0, 0.0, 0.0);
     }
     double targetVx = Double.isFinite(desired.vx) ? desired.vx : 0.0;
     double targetVy = Double.isFinite(desired.vy) ? desired.vy : 0.0;
     if (!Double.isFinite(dtSeconds) || dtSeconds <= 0.0) {
-      return new ChassisVelocities(prevVxMps, prevVyMps, omega);
+      return new ChassisVelocities(prevVxMps, prevVyMps, prevOmegaRadPerSec);
     }
 
     double dvx = targetVx - prevVxMps;
     double dvy = targetVy - prevVyMps;
     double dvNorm = Math.hypot(dvx, dvy);
     double curSpeed = Math.hypot(prevVxMps, prevVyMps);
-    double targetSpeed = Math.hypot(targetVx, targetVy);
 
     double physicalCap = Math.min(maxTiltAccelMps2(), maxSkidAccelMps2());
+    // Only grant braking authority when dv opposes current motion (dv . v < 0);
+    // constant-speed turns (dv . v == 0) remain bounded by motor/lateral traction.
+    double dot = dvx * prevVxMps + dvy * prevVyMps;
+    boolean isBraking = curSpeed > MIN_NORM && dot < -MIN_NORM * curSpeed;
     double driveCap =
-        targetSpeed > curSpeed ? maxMotorForwardAccelMps2(curSpeed) : config.maxBrakeDecelMps2();
+        isBraking ? config.maxBrakeDecelMps2() : maxMotorForwardAccelMps2(curSpeed);
     double allowedAccel = Math.min(physicalCap, driveCap);
     double maxDelta = allowedAccel * dtSeconds;
 
@@ -141,6 +162,9 @@ public final class CoupledSwerveAccelLimiter {
       prevVxMps = targetVx;
       prevVyMps = targetVy;
     }
-    return new ChassisVelocities(prevVxMps, prevVyMps, omega);
+
+    double maxOmegaDelta = maxAngularAccelRadPerSec2 * dtSeconds;
+    prevOmegaRadPerSec += Math.clamp(omega - prevOmegaRadPerSec, -maxOmegaDelta, maxOmegaDelta);
+    return new ChassisVelocities(prevVxMps, prevVyMps, prevOmegaRadPerSec);
   }
 }

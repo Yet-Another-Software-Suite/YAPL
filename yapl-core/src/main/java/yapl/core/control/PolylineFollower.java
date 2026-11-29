@@ -152,6 +152,10 @@ public final class PolylineFollower {
     return lastCrossTrackErrorMeters;
   }
 
+  public ChassisVelocities getLastCommandedVelocities() {
+    return new ChassisVelocities(lastVx, lastVy, lastOmega);
+  }
+
   public List<Translation2d> getWaypoints() {
     return waypoints;
   }

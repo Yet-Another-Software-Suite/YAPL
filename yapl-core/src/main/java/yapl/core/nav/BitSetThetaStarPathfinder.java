@@ -175,11 +175,19 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
         return true;
       }
       int e2 = 2 * err;
-      if (e2 > -dy) {
+      boolean stepX = e2 > -dy;
+      boolean stepY = e2 < dx;
+      if (stepX && stepY) {
+        // Prevent cutting diagonally between two touching blocked orthogonal cells.
+        if (grid.isBlocked(cx + sx, cy) || grid.isBlocked(cx, cy + sy)) {
+          return false;
+        }
+      }
+      if (stepX) {
         err -= dy;
         cx += sx;
       }
-      if (e2 < dx) {
+      if (stepY) {
         err += dx;
         cy += sy;
       }

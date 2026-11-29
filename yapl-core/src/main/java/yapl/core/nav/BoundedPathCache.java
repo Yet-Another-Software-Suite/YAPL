@@ -57,12 +57,19 @@ public final class BoundedPathCache {
       return Optional.empty();
     }
     setObstacleEpoch(obstacleEpoch);
+    Long matchedKey = null;
     for (Map.Entry<Long, Entry> e : entries.entrySet()) {
       Entry val = e.getValue();
       if (val.start().getDistance(start) <= toleranceMeters
           && val.goal().getDistance(goal) <= toleranceMeters) {
-        return Optional.of(val.path());
+        matchedKey = e.getKey();
+        break;
       }
+    }
+    if (matchedKey != null) {
+      // Calling get() refreshes access-order LRU position (entrySet iteration does not).
+      Entry hit = entries.get(matchedKey);
+      return hit != null ? Optional.of(hit.path()) : Optional.empty();
     }
     return Optional.empty();
   }

@@ -44,6 +44,17 @@ public final class CbfObstacleFilter {
       ChassisVelocities desired,
       List<CircularObstacle> obstacles,
       double maxLinearMps) {
+    if (robotPos == null
+        || desired == null
+        || !Double.isFinite(robotPos.getX())
+        || !Double.isFinite(robotPos.getY())
+        || !Double.isFinite(desired.vx)
+        || !Double.isFinite(desired.vy)
+        || !Double.isFinite(desired.omega)
+        || !Double.isFinite(maxLinearMps)
+        || maxLinearMps <= 0.0) {
+      return new ChassisVelocities(0.0, 0.0, 0.0);
+    }
     if (obstacles == null || obstacles.isEmpty()) {
       return desired;
     }
