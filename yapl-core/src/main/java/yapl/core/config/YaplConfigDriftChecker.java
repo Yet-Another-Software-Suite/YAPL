@@ -29,8 +29,7 @@ public final class YaplConfigDriftChecker {
         throw new IllegalArgumentException("inSync cannot be true when violations are present");
       }
       if (!inSync && violations.isEmpty()) {
-        throw new IllegalArgumentException(
-            "inSync cannot be false without at least one violation");
+        throw new IllegalArgumentException("inSync cannot be false without at least one violation");
       }
     }
 
