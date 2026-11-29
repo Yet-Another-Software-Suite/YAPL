@@ -117,8 +117,7 @@ public final class PathPlannerConfigSync {
     return SimpleJsonCodec.toPrettyJson(root);
   }
 
-  private static void applySpecToSettingsMap(
-      Map<String, Object> root, YaplRobotPhysicalSpec spec) {
+  private static void applySpecToSettingsMap(Map<String, Object> root, YaplRobotPhysicalSpec spec) {
     root.put("holonomicMode", spec.holonomicMode());
     root.put("robotWidth", spec.robotWidthMeters());
     root.put("robotLength", spec.robotLengthMeters());
