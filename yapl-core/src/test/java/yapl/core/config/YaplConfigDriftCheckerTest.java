@@ -43,6 +43,7 @@ class YaplConfigDriftCheckerTest {
     assertThrows(
         NullPointerException.class, () -> YaplConfigDriftChecker.verifyFiles(null, null, null));
     assertThrows(
-        NullPointerException.class, () -> YaplConfigDriftChecker.verifyDeployDirectory(null, null));
+        NullPointerException.class,
+        () -> YaplConfigDriftChecker.verifyDeployDirectory((YaplRobotPhysicalSpec) null, null));
   }
 }

@@ -28,7 +28,7 @@ class YaplUnifiedSetupTest {
 
     List<String> configured = new ArrayList<>();
     YaplUnifiedSetup setup =
-        new YaplUnifiedSetup(binding, null)
+        new YaplUnifiedSetup(binding, (YaplRobotPhysicalSpec) null)
             .configurePathPlanner(s -> configured.add("PathPlanner"))
             .configureBLine(s -> configured.add("BLine"))
             .configureChoreo(s -> configured.add("Choreo"))
@@ -47,7 +47,7 @@ class YaplUnifiedSetupTest {
             () -> new ChassisVelocities(0, 0, 0),
             speeds -> {},
             () -> false);
-    YaplUnifiedSetup setup = new YaplUnifiedSetup(binding, null);
+    YaplUnifiedSetup setup = new YaplUnifiedSetup(binding, (YaplRobotPhysicalSpec) null);
     assertThrows(IllegalStateException.class, () -> setup.syncDeployConfigs(Path.of(".")));
     assertThrows(IllegalStateException.class, () -> setup.verifyDeployConfigs(Path.of(".")));
     assertTrue(setup.swerve().poseSupplier().get() != null);
