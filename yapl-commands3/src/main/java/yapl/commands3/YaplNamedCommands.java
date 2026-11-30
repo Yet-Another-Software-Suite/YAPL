@@ -3,24 +3,22 @@
 
 package yapl.commands3;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.wpilib.command3.Command;
 import org.wpilib.math.geometry.Pose2d;
-import yapl.core.YaplMotionController;
 import yapl.core.events.YaplEventRegistry;
 import yapl.core.events.YaplEventTracker;
-import yapl.core.events.YaplPathEvent;
 
 /**
  * Unified WPILib 2027 Commands v3 registry for named mechanism commands.
  *
  * <p>Register each mechanism action once via {@link #register(String, Supplier)}, then bind all
- * registered commands to PathPlanner, BLine, Choreo, or YAPL's own {@link
- * #pathfindWithEvents(YaplMotionController, Pose2d, List)} helper.
+ * registered commands to PathPlanner, BLine, Choreo, or YAPL's {@link YaplEventTracker} via {@link
+ * #fireTriggered(YaplEventTracker, double, double, double, Pose2d, Consumer)}.
  */
 public final class YaplNamedCommands {
 
@@ -59,43 +57,33 @@ public final class YaplNamedCommands {
   }
 
   /**
-   * Drives to {@code blueGoalPose} with YAPL while firing any {@link YaplPathEvent} markers whose
-   * names are registered in {@link YaplNamedCommands}.
+   * Evaluates {@code tracker} for the current tick and passes every newly triggered registered
+   * command to {@code runner} (for example {@code coroutine::fork} or a scheduler).
+   *
+   * @return number of newly triggered commands dispatched
    */
-  public static Command pathfindWithEvents(
-      YaplMotionController controller, Pose2d blueGoalPose, List<YaplPathEvent> events) {
-    Objects.requireNonNull(controller, "controller must not be null");
-    Objects.requireNonNull(blueGoalPose, "blueGoalPose must not be null");
-    YaplEventTracker tracker = new YaplEventTracker(events);
-
-    return Command.noRequirements()
-        .executing(
-            coroutine -> {
-              tracker.reset();
-              double startDist =
-                  Math.max(
-                      1e-6,
-                      controller
-                          .getPose()
-                          .getTranslation()
-                          .getDistance(blueGoalPose.getTranslation()));
-              double elapsedSec = 0.0;
-              var driveHandle =
-                  coroutine.fork(YaplCommands3.pathfindToPose(controller, blueGoalPose));
-              while (!driveHandle.isDone()) {
-                Pose2d pose = controller.getPose();
-                double remaining = pose.getTranslation().getDistance(blueGoalPose.getTranslation());
-                double progress = Math.clamp(1.0 - (remaining / startDist), 0.0, 1.0);
-                tracker.update(
-                    progress,
-                    remaining,
-                    elapsedSec,
-                    pose,
-                    name -> create(name).ifPresent(coroutine::fork));
-                elapsedSec += 0.02;
-                coroutine.yield();
-              }
-            })
-        .named("YaplPathfindWithEvents");
+  public static int fireTriggered(
+      YaplEventTracker tracker,
+      double progressRatio,
+      double remainingDistanceMeters,
+      double elapsedSeconds,
+      Pose2d currentPose,
+      Consumer<Command> runner) {
+    Objects.requireNonNull(tracker, "tracker must not be null");
+    Objects.requireNonNull(runner, "runner must not be null");
+    int[] dispatched = new int[1];
+    tracker.update(
+        progressRatio,
+        remainingDistanceMeters,
+        elapsedSeconds,
+        currentPose,
+        name ->
+            create(name)
+                .ifPresent(
+                    cmd -> {
+                      runner.accept(cmd);
+                      dispatched[0]++;
+                    }));
+    return dispatched[0];
   }
 }
