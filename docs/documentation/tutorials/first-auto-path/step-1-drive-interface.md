@@ -1,38 +1,68 @@
 ---
 icon: plug
+description: >-
+  Wrap your swerve drivetrain in YAPL's 4-method DriveInterface using robot-relative speeds.
 ---
 
 # Step 1: Wire Your DriveInterface
 
-**Goal:** Teach YAPL how to read your robot's pose and send field-relative chassis velocities.
+YAPL does not care whether your swerve uses YAMS, YAGSL, Phoenix 6, or custom WPILib code. Instead, you connect your drivetrain through a single Java record called **[`DriveInterface`](../../../api-reference/packages/yapl-core.md)**.
 
-YAPL never asks you to extend a base class or swap out your swerve library. Instead, you wrap your drivetrain in one `DriveInterface` record that supplies three lambdas:
+## Key Terms on This Page
 
-1. `poseSupplier`: your current field-relative `Pose2d` (from YAMS, YAGSL, or WPILib `SwerveDrivePoseEstimator`).
-2. `fieldSpeedsSupplier`: your current field-relative `ChassisVelocities`.
-3. `fieldSpeedsConsumer`: a consumer that drives your swerve at the requested field-relative `ChassisVelocities`.
+* **`Pose2d`:** Your robot's 2D field position `(xMeters, yMeters)` and heading (`Rotation2d`), measured from the Blue alliance origin corner.
+* **`ChassisVelocities`:** WPILib 2027's velocity container holding forward speed (`.vx` in m/s), left speed (`.vy` in m/s), and counterclockwise spin rate (`.omega` in rad/s).
+* **Robot-relative vs. field-relative:** Robot-relative speeds are measured forward/left from the robot's own front bumper; field-relative speeds are measured along the field's X and Y axes.
+* **Odometry:** Your robot's live estimated `Pose2d` computed from wheel encoders, gyro, and vision.
 
-{% code title="DriveSubsystem.java" %}
+{% stepper %}
+{% step %}
+### Confirm your swerve methods
+
+Check that your swerve drivetrain class has these three methods (names may vary slightly in your project):
+
+* `Pose2d getPose()` returning Blue-origin field odometry.
+* `ChassisVelocities getRobotRelativeVelocities()` returning measured **robot-relative** speeds.
+* `void driveRobotRelative(ChassisVelocities speeds)` commanding **robot-relative** speeds to the swerve modules.
+
+**Check it:** Confirm that passing `(vx = 1.0, vy = 0.0, omega = 0.0)` into `driveRobotRelative` drives the robot straight forward along its own nose, regardless of which way the robot is facing on the field.
+{% endstep %}
+
+{% step %}
+### Create your `DriveInterface`
+
+Instantiate `DriveInterface` once when setting up your robot in `first.robot`:
+
 ```java
+package first.robot;
+
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.DriveInterface;
 
-DriveInterface driveInterface = new DriveInterface(
-    swerve::getPose,                // Supplier<Pose2d>
-    swerve::getFieldVelocities,     // Supplier<ChassisVelocities>
-    swerve::driveFieldRelative      // Consumer<ChassisVelocities>
-);
-```
-{% endcode %}
+public final class YaplDriveFactory {
+  private YaplDriveFactory() {}
 
-{% hint style="tip" %}
-**Field-relative, not robot-relative!** `DriveInterface` expects field-relative `ChassisVelocities` (positive `vx` toward the Red alliance wall, positive `vy` toward the left wall from Blue's perspective). Calling `driveInterface.stop()` immediately commands `(0, 0, 0)`.
+  public static DriveInterface wrap(SwerveDrive swerve) {
+    return new DriveInterface(
+        swerve::getPose,
+        swerve::getRobotRelativeVelocities,
+        swerve::driveRobotRelative);
+  }
+}
+```
+
+{% hint style="info" %}
+`DriveInterface.stop()` automatically sends `new ChassisVelocities(0.0, 0.0, 0.0)` to your `driveRobotRelative` consumer whenever a YAPL command finishes or is canceled.
 {% endhint %}
 
-## Check it
+**Check it:** Run `./gradlew compileJava`. The project compiles with zero errors and calling `driveInterface.stop()` zeroes all swerve module speeds in simulation.
+{% endstep %}
+{% endstepper %}
 
-Run `./gradlew compileJava`. The project should compile with zero errors.
+## Troubleshooting
 
-## If it did not work
-
-* **Cannot resolve `yapl.core.DriveInterface`:** Confirm you installed the YAPL vendordep JSON in `vendordeps/` and reloaded Gradle.
-* **Robot drives sideways or backwards later:** Verify `fieldSpeedsConsumer` accepts **field-relative** `ChassisVelocities` (positive `vx` toward the Red alliance wall), not robot-relative speeds.
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| Robot drives in circles or wrong heading when commanded straight | Passed a field-relative drive method instead of robot-relative | Wire `driveRobotRelative` (convert field-relative speeds to robot-relative inside your swerve class only for driver joystick control). |
+| `NullPointerException` when creating `DriveInterface` | One of the three method references is `null` | Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`. |

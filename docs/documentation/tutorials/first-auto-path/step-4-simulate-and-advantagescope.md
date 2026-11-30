@@ -1,107 +1,83 @@
 ---
 icon: chart-line
+description: >-
+  Run your first YAPL autonomous path in desktop simulation and verify Pose2d, polyline
+  waypoints, cross-track error, and MotionState in AdvantageScope.
 ---
 
 # Step 4: Simulate & View in AdvantageScope
 
-**Goal:** Watch your robot follow the planned polyline in simulation and log every tick to WPILib DataLog for AdvantageScope replay.
+Before touching a real robot battery, verify your entire YAPL path in desktop simulation and inspect every signal in **AdvantageScope**.
+
+## Key Terms on This Page
+
+* **[`YaplTelemetry`](../../../api-reference/packages/yapl-core-telemetry.md):** YAPL's built-in logger that publishes robot state, active goal, cross-track error, and `MotionState` to **NT4** (NetworkTables 4) and optionally to a WPILib **DataLog** (`.wpilog`) file.
+* **Cross-track error:** Perpendicular distance (in meters) between the robot's current position and the planned polyline segment.
+* **`MotionState`:** The current state of `YaplMotionController`'s finite state machine (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, `FAULT`).
 
 {% stepper %}
 {% step %}
-### Attach `YaplTelemetry`
+### Publish YAPL telemetry every 20 ms
 
-Create one `YaplTelemetry` instance and call `publish(...)` inside your periodic loop:
+Create one `YaplTelemetry` instance at robot startup and call `telemetry.publish(...)` inside your periodic loop:
 
-```java
-import yapl.core.telemetry.YaplTelemetry;
-
-YaplTelemetry telemetry = new YaplTelemetry(DataLogManager.getLog(), "YAPL");
-
-// Inside drivePeriodic():
-telemetry.publish(
-    controller.getState(),
-    currentGoalPose,
-    remainingDistanceMeters,
-    polylineFollower.getLastCrossTrackErrorMeters()
-);
-```
-{% endstep %}
-
-{% step %}
-### Open the `.wpilog` or live NT4 stream in AdvantageScope
-
-1. Launch your simulation with `.\gradlew.bat simulateJava`.
-2. Open **AdvantageScope** and add a **2D Field** (or **3D Field**) tab.
-3. Drag your robot's `Pose2d` and `YAPL/GoalPose` onto the field, and plot `YAPL/CrossTrackErrorMeters` and `YAPL/DistanceToGoalMeters` on a Line Graph.
-{% endstep %}
-
-{% step %}
-### Check your tuning
-
-* **Robot oscillates side-to-side on straightaways?** Lower the cross-track PID `kP` or increase `terminalHandoffRadiusMeters` slightly (e.g. `0.80 m`).
-* **Robot slows down too early before the goal?** Increase `maxLinearAccelMps2` or tighten `terminalHandoffRadiusMeters` to `0.55 m`.
-{% endstep %}
-{% endstepper %}
-
-## Check it
-
-Open AdvantageScope, connect to the running simulation, and confirm `YAPL/GoalPose` appears on the 2D field while `YAPL/State` transitions to `ARRIVED`.
-
-## If it did not work
-
-* **No `YAPL/` topics in AdvantageScope:** Verify `telemetry.publish(...)` is called every 20 ms inside `robotPeriodic()`.
-* **Robot stalls before reaching the goal:** Increase `stallTimeoutSeconds` in `MotionConstraints` or check for an obstacle blocking the final pose.
-
-## The complete file
-
-{% code title="first/robot/AutoPathSetup.java" %}
 ```java
 package first.robot;
 
 import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
-import yapl.core.AllianceFlipper;
-import yapl.core.AllianceFlipper.FlipMode;
-import yapl.core.DriveInterface;
-import yapl.core.MotionConstraints;
 import yapl.core.YaplMotionController;
-import yapl.core.control.PolarDriveToPose;
-import yapl.core.control.PolylineFollower;
-import yapl.core.nav.BitSetThetaStarPathfinder;
-import yapl.core.nav.NavGrid;
-import yapl.core.safety.CbfObstacleFilter;
+import yapl.core.telemetry.YaplTelemetry;
 
-public final class AutoPathSetup {
-  private AutoPathSetup() {}
+public final class YaplTelemetryLoop implements AutoCloseable {
+  private final YaplTelemetry telemetry = new YaplTelemetry("YAPL");
 
-  public static YaplMotionController createController() {
-    NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
-    grid.addStaticRect(4.2, 3.3, 5.2, 4.9, 0.45);
-    return new YaplMotionController(
-        new BitSetThetaStarPathfinder(grid),
-        PolylineFollower.defaultSwerve(),
-        PolarDriveToPose.defaultSwerve(),
-        CbfObstacleFilter.defaultFilter(),
-        new AllianceFlipper(16.54, 8.21, FlipMode.ROTATIONAL_180),
-        () -> false);
+  public void update(YaplMotionController controller, Pose2d currentPose) {
+    telemetry.publish(
+        currentPose,
+        controller.getActiveGoal(),
+        controller.getState(),
+        controller.getLastCrossTrackErrorMeters());
   }
 
-  public static DriveInterface createStubDrive(Pose2d[] poseRef) {
-    return new DriveInterface(
-        () -> poseRef[0],
-        ChassisVelocities::new,
-        speeds ->
-            poseRef[0] =
-                new Pose2d(
-                    poseRef[0].getX() + speeds.vx * 0.02,
-                    poseRef[0].getY() + speeds.vy * 0.02,
-                    poseRef[0].getRotation().plus(Rotation2d.fromRadians(speeds.omega * 0.02))));
-  }
-
-  public static MotionConstraints defaultLimits() {
-    return MotionConstraints.defaultSwerve();
+  @Override
+  public void close() {
+    telemetry.close();
   }
 }
 ```
-{% endcode %}
+
+**Check it:** Launch desktop simulation (`./gradlew simulateJava`), switch Driver Station to **Autonomous -> Enable**, and confirm the `YAPL` table appears in NetworkTables.
+{% endstep %}
+
+{% step %}
+### Inspect the run in AdvantageScope
+
+Open **AdvantageScope**, connect to `localhost` (NT4), open the **2D Field** (or **3D Field**) tab, and drag:
+
+* Your swerve's `Pose2d` onto the field.
+* `YAPL/ActiveGoal` onto the field as a ghost robot.
+* `YAPL/CrossTrackErrorMeters` and `YAPL/State` onto a **Line Graph** tab.
+
+**Check it:** Confirm all four behaviors:
+1. The robot steers cleanly around the static obstacle you added in Step 2.
+2. `YAPL/State` transitions smoothly from `FOLLOWING_POLYLINE` -> `CLOSE_IN_ALIGN` -> `FINISHED`.
+3. `YAPL/CrossTrackErrorMeters` stays small (typically `< 0.10 m` in desktop sim).
+4. Switching Driver Station from **Blue 1** to **Red 1** automatically flips the path to the Red side of the field.
+{% endstep %}
+{% endstepper %}
+
+## Troubleshooting
+
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| AdvantageScope shows no `YAPL` table | `telemetry.publish(...)` is not called in `robotPeriodic()` or NT4 server is not connected | Call `telemetryLoop.update(...)` every 20 ms and connect AdvantageScope to `127.0.0.1` (NT4). |
+| Robot oscillates near the goal pose | `PolarDriveToPose` gain is too aggressive or tolerances are too tight | Start with `PolarDriveToPose.defaultSwerve()` and `0.05 m` / `3 deg` tolerances before tightening. |
+| Path stays on the Blue side when Red alliance is selected | `DriverStation.getAlliance()` was not set to Red before starting the command | Switch the Sim GUI Driver Station dropdown to **Red 1** before enabling Autonomous. |
+
+## Read More
+
+Now that your first simulated auto path works end-to-end, explore:
+
+* [How do I use PathPlanner, BLine, or Choreo with YAPL?](../../how-to/adapt-choreo-and-pathplanner.md)
+* [How do I avoid dynamic opponents with CBF?](../../how-to/avoid-dynamic-obstacles-cbf.md)
+* [How the Pure-FSM & Polyline Follower Work](../../understanding/pure-fsm-and-polyline-following.md)

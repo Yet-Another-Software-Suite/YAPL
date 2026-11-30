@@ -1,23 +1,33 @@
 ---
-description: Go from zero to a working, simulated autonomous path with YAPL in four steps.
-icon: route
+icon: rocket
+description: >-
+  Four-step tutorial taking you from a fresh WPILib 2027 SystemCore project to a simulated
+  swerve robot navigating around obstacles with YAPL.
 ---
 
 # Your First Auto Path
 
-By the end of this tutorial, your swerve robot will plan around a field obstacle, cruise smoothly to a scoring pose, automatically flip for the Red alliance, and stream live telemetry into AdvantageScope, all in both simulation and real life with the exact same code.
+In this tutorial you will wire a swerve drivetrain to YAPL, build a static field obstacle map, bind a WPILib 2027 **Commands v3** autonomous path, and inspect the live path in **AdvantageScope**.
 
-<figure><img src="../../.gitbook/assets/yapl-tratio-and-thetastar.png" alt="BitSet Theta* line-of-sight pathfinding and PolylineFollower t-ratio handoff"><figcaption><p>What you will build: smooth any-angle routing around obstacles paired with cross-track error correction.</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/yapl-tutorial-learning-path.png" alt="Four-step YAPL tutorial learning path: Step 1 DriveInterface, Step 2 NavGrid and FSM, Step 3 Commands v3, Step 4 Sim and AdvantageScope"><figcaption><p>Follow the four steps in order. Every step ends with a Check it verification so you know everything works before moving on.</p></figcaption></figure>
 
-## The four steps
+## Before you start (Key Terms)
 
-| Step | What you will do |
-| --- | --- |
-| [Step 1: Wire Your DriveInterface](step-1-drive-interface.md) | Connect YAPL to your existing swerve subsystem in 5 lines of Java. |
-| [Step 2: Build the NavGrid & Controller](step-2-controller-and-navgrid.md) | Define field obstacles, motion constraints, and warm up the pathfinder. |
-| [Step 3: Bind Commands (v3 & v2)](step-3-commands-and-buttons.md) | Trigger `pathfindToPose(...)` and `driveToPose(...)` safely from buttons or auto routines. |
-| [Step 4: Simulate & View in AdvantageScope](step-4-simulate-and-advantagescope.md) | Run the robot in desktop simulation and inspect live struct telemetry. |
+If you are landing on this tutorial directly, here are the four core terms you will use:
 
-{% hint style="info" %}
-**Before you start:** You should know basic Java (classes, methods, and lambdas) and have a WPILib 2027 robot project. If you are new to command-based programming, read the [WPILib Command-Based Programming guide](https://docs.wpilib.org/en/stable/docs/software/commandbased/index.html) first.
-{% endhint %}
+* **[`DriveInterface`](step-1-drive-interface.md):** YAPL's 4-method adapter wrapping your swerve subsystem so YAPL stays independent of your motor controllers.
+* **[`NavGrid`](../../how-to/load-navgrid-json.md):** A 2D grid of blocked cells representing static field walls, inflated by your robot's bumper radius.
+* **[`YaplMotionController`](../../understanding/pure-fsm-and-polyline-following.md):** YAPL's **FSM** (Finite State Machine) that plans a path around obstacles, cruises along straight polyline segments, and locks onto the final pose.
+* **AdvantageScope:** WPILib's log and live-field viewer for checking robot pose, planned paths, and tracking error in simulation and after matches.
+
+## Prerequisites
+
+* YAPL installed in a WPILib 2027 Java 25 project (see [Install YAPL](../install-yapl.md)).
+* A swerve drivetrain class that exposes robot pose (`Pose2d`), robot-relative speeds (`ChassisVelocities`), and a robot-relative drive method.
+
+## What You Will Build
+
+1. **Step 1:** Wrap your swerve subsystem in a `DriveInterface`.
+2. **Step 2:** Create an inflated `NavGrid`, `AllianceFlipper`, and `YaplMotionController` with startup `warmup()`.
+3. **Step 3:** Bind `YaplCommands3.pathfindToPose(...)` and `YaplNamedCommands` in `first.robot.Robot` (with a legacy Commands v2 tab included).
+4. **Step 4:** Simulate a Blue and Red autonomous run and verify the path and cross-track error in AdvantageScope.
