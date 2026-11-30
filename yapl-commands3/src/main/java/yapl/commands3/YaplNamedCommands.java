@@ -84,8 +84,7 @@ public final class YaplNamedCommands {
                   coroutine.fork(YaplCommands3.pathfindToPose(controller, blueGoalPose));
               while (!driveHandle.isDone()) {
                 Pose2d pose = controller.getPose();
-                double remaining =
-                    pose.getTranslation().getDistance(blueGoalPose.getTranslation());
+                double remaining = pose.getTranslation().getDistance(blueGoalPose.getTranslation());
                 double progress = Math.clamp(1.0 - (remaining / startDist), 0.0, 1.0);
                 tracker.update(
                     progress,

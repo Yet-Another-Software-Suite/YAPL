@@ -72,8 +72,7 @@ public record YaplPathEvent(
 
   /** Fires once robot translation enters {@code radiusMeters} of {@code triggerPose}. */
   public static YaplPathEvent atPose(Pose2d triggerPose, double radiusMeters, String eventName) {
-    return new YaplPathEvent(
-        eventName, TriggerType.POSE_RADIUS, 0.0, triggerPose, radiusMeters);
+    return new YaplPathEvent(eventName, TriggerType.POSE_RADIUS, 0.0, triggerPose, radiusMeters);
   }
 
   /** Evaluates whether this event's trigger condition is satisfied on the current tick. */

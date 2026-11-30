@@ -61,7 +61,6 @@ class YaplPathEventsAndRegistryTest {
     tracker.update(0.99, 0.1, 1.95, new Pose2d(4.9, 4.0, new Rotation2d()), fired::add);
     assertEquals(List.of("deployIntake", "spinUpShooter", "raiseArm", "releasePiece"), fired);
 
-    // Second tick at goal does not re-fire already triggered events.
     assertEquals(0, tracker.update(1.0, 0.0, 2.0, scoreZone, fired::add));
 
     tracker.reset();
@@ -75,7 +74,6 @@ class YaplPathEventsAndRegistryTest {
         IllegalArgumentException.class, () -> YaplPathEvent.atRemainingDistance(-0.1, "bad"));
     assertThrows(IllegalArgumentException.class, () -> YaplPathEvent.atTime(-1.0, "bad"));
     assertThrows(
-        IllegalArgumentException.class,
-        () -> YaplPathEvent.atPose(new Pose2d(), 0.0, "bad"));
+        IllegalArgumentException.class, () -> YaplPathEvent.atPose(new Pose2d(), 0.0, "bad"));
   }
 }

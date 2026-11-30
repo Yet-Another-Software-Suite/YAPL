@@ -27,7 +27,8 @@ Every technical term used on this page is summarized below with a link to its fu
 * **[CBF & aTTC-CBF](avoid-dynamic-obstacles-cbf.md):** A **CBF** (Control Barrier Function) is a real-time velocity safety filter that smoothly deflects the robot around obstacles without stopping dead. **aTTC-CBF** (adversarial Time-to-Collision CBF) predicts a moving opponent's reachable area so your robot steers clear early.
 * **[`TrajectorySource`](../../api-reference/packages/yapl-core-trajectory.md):** A thin interface that lets YAPL follow any time-parameterized trajectory (Choreo, PathPlanner, or custom waypoints) without adding third-party runtime JARs to `yapl-core`.
 * **[`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md):** One shared Java record (your single source of truth) storing your robot's mass, **MOI** (Moment of Inertia, resistance to spinning), wheel radius, gearing, **COF** (Coefficient of Friction, wheel grip on carpet), and bumper dimensions so PathPlanner and Choreo never drift out of sync in **CI** (Continuous Integration, automated GitHub build checks).
-* **`YaplNamedCommands` & `YaplPathEvent`:** YAPL's unified command registry and built-in path event markers. Register each mechanism command once and reuse it in YAPL, PathPlanner, BLine, and Choreo.
+* **[`YaplUnifiedSetup`](../../api-reference/packages/yapl-core-config.md):** YAPL's universal initialization helper. Define your swerve callbacks (`SwerveBinding`) and robot physics once, then bind PathPlanner, BLine, Choreo, and YAPL together and sync deploy configs in one call.
+* **[`YaplNamedCommands`](../../api-reference/packages/yapl-commands3.md) & [`YaplPathEvent`](../../api-reference/packages/yapl-core-events.md):** YAPL's unified command registry and built-in path event markers. Register each mechanism command once and reuse it across PathPlanner, BLine, Choreo, and YAPL.
 
 <figure><img src="../.gitbook/assets/yapl-three-modes-comparison.png" alt="Side-by-side architecture comparing Native PathPlanner/BLine/Choreo setup, YAPL-only setup, and Hybrid setup routing external trajectories through YAPL safety filters"><figcaption><p>Pick Native for simple fixed autos, YAPL-Only for zero-dependency dynamic pathfinding, or Hybrid to keep your favorite visual editor while adding live CBF opponent avoidance.</p></figcaption></figure>
 
@@ -40,6 +41,35 @@ Every technical term used on this page is summarized below with a link to its fu
 | **Hybrid (Both Together)** | Yes (keep existing GUI) | Yes (blend GUI autos + live YAPL goals) | Yes | Yes (`./gradlew checkYaplConfigSync`) |
 
 <figure><img src="../.gitbook/assets/yapl-polyline-vs-spline-handoff.png" alt="Field plot comparing a static pre-baked spline colliding with a moving opponent against YAPL polyline t-ratio handoff and aTTC-CBF live deflection arriving cleanly at the goal pose"><figcaption><p>Why teams pair external editors with YAPL: a static spline drives blindly through a moving defender, while YAPL deflects around the opponent's aTTC-CBF safety bubble and locks onto the goal pose.</p></figcaption></figure>
+
+---
+
+## Universal Config & Swerve Initialization (`YaplUnifiedSetup`)
+
+If your team mixes more than one tool (for example, Choreo for open-field autos and YAPL for live obstacle avoidance), [`YaplUnifiedSetup`](../../api-reference/packages/yapl-core-config.md) lets you define your five swerve callbacks and robot physics **once**, sync all deploy config files in one call, and wire PathPlanner, BLine, Choreo, and YAPL from the same `SwerveBinding`:
+
+```java
+import java.nio.file.Path;
+import yapl.core.config.YaplUnifiedSetup;
+
+YaplUnifiedSetup.SwerveBinding swerveBinding =
+    new YaplUnifiedSetup.SwerveBinding(
+        swerve::getPose,
+        swerve::resetPose,
+        swerve::getRobotRelativeVelocities,
+        swerve::driveRobotRelative,
+        shouldFlipForRed);
+
+YaplUnifiedSetup setup =
+    new YaplUnifiedSetup(swerveBinding, myRobotSpec)
+        .configurePathPlanner(s -> configureAutoBuilder(s))
+        .configureBLine(s -> configureFollowPath(s))
+        .configureChoreo(s -> configureAutoFactory(s))
+        .configureYapl(s -> configureYaplController(s));
+
+// Sync settings.json and *.chor from myRobotSpec in one call:
+setup.syncDeployConfigs(Path.of("src/main/deploy"));
+```
 
 ---
 
@@ -444,49 +474,6 @@ Autonomous routines rarely just drive; they deploy an intake, spin up a flywheel
 | **YAPL Built-In** | `YaplNamedCommands.register(name, factory)` | Built into `YaplNamedCommands.pathfindWithEvents(...)` | `atProgress`, `atRemainingDistance`, `atTime`, or `atPose` |
 
 {% tabs %}
-{% tab title="Unified YAPL Setup (Works with All 4)" %}
-Register your mechanism commands once during robot startup, export them to whichever external pathers your team uses, and attach `YaplPathEvent` markers directly to YAPL paths:
-
-```java
-package first.robot;
-
-import java.util.List;
-import org.wpilib.command3.Command;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import yapl.commands3.YaplNamedCommands;
-import yapl.core.YaplMotionController;
-import yapl.core.events.YaplPathEvent;
-
-public final class AutoEventsSetup {
-  private AutoEventsSetup() {}
-
-  public static void registerAllMechanisms(Intake intake, Shooter shooter, Arm arm) {
-    YaplNamedCommands.register("deployIntake", intake::deployAndRun);
-    YaplNamedCommands.register("spinUpShooter", shooter::spinUp);
-    YaplNamedCommands.register("raiseArm", arm::raiseToScore);
-
-    // Export the exact same registry to any external pather you also use:
-    // YaplNamedCommands.bindAllToPathPlanner(NamedCommands::registerCommand);
-    // YaplNamedCommands.bindAllToBLine(FollowPath::registerEventTrigger);
-    // YaplNamedCommands.bindAllToChoreo(autoFactory::bind);
-  }
-
-  public static Command scoreWithEvents(YaplMotionController controller) {
-    Pose2d scoringPose = new Pose2d(5.2, 4.0, new Rotation2d());
-    List<YaplPathEvent> events =
-        List.of(
-            YaplPathEvent.atTime(0.0, "deployIntake"),
-            YaplPathEvent.atProgress(0.4, "spinUpShooter"),
-            YaplPathEvent.atRemainingDistance(1.5, "raiseArm"));
-    return YaplNamedCommands.pathfindWithEvents(controller, scoringPose, events);
-  }
-}
-```
-
-**Check it:** Slow the robot down mid-path in simulation. Confirm `"raiseArm"` waits until the robot is actually within `1.5 m` of `scoringPose` instead of firing early on a fixed timer.
-{% endtab %}
-
 {% tab title="PathPlanner Event Markers" %}
 Register every named command **before** calling `AutoBuilder.configure(...)` or constructing any `PathPlannerAuto` (see [PathPlanner Named Commands](https://pathplanner.dev/pplib-named-commands.html)):
 
@@ -519,6 +506,49 @@ AutoTrajectory toScore = routine.trajectory("StartToScore");
 toScore.atTime("spinUpShooter").onTrue(shooter.spinUp());
 toScore.atPose("raiseArm", 0.30, 0.15).onTrue(arm.raiseToScore());
 ```
+{% endtab %}
+
+{% tab title="YAPL Unified Setup" %}
+[`YaplNamedCommands`](../../api-reference/packages/yapl-commands3.md) provides **universal binding**: register each mechanism command once during robot startup, automatically export it to PathPlanner, BLine, and Choreo, and attach [`YaplPathEvent`](../../api-reference/packages/yapl-core-events.md) markers directly to YAPL paths:
+
+```java
+package first.robot;
+
+import java.util.List;
+import org.wpilib.command3.Command;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import yapl.commands3.YaplNamedCommands;
+import yapl.core.YaplMotionController;
+import yapl.core.events.YaplPathEvent;
+
+public final class AutoEventsSetup {
+  private AutoEventsSetup() {}
+
+  public static void registerAllMechanisms(Intake intake, Shooter shooter, Arm arm) {
+    YaplNamedCommands.register("deployIntake", intake::deployAndRun);
+    YaplNamedCommands.register("spinUpShooter", shooter::spinUp);
+    YaplNamedCommands.register("raiseArm", arm::raiseToScore);
+
+    // Universal binding: export the exact same registry to any external pather you use:
+    // YaplNamedCommands.bindAllToPathPlanner(NamedCommands::registerCommand);
+    // YaplNamedCommands.bindAllToBLine(FollowPath::registerEventTrigger);
+    // YaplNamedCommands.bindAllToChoreo(autoFactory::bind);
+  }
+
+  public static Command scoreWithEvents(YaplMotionController controller) {
+    Pose2d scoringPose = new Pose2d(5.2, 4.0, new Rotation2d());
+    List<YaplPathEvent> events =
+        List.of(
+            YaplPathEvent.atTime(0.0, "deployIntake"),
+            YaplPathEvent.atProgress(0.4, "spinUpShooter"),
+            YaplPathEvent.atRemainingDistance(1.5, "raiseArm"));
+    return YaplNamedCommands.pathfindWithEvents(controller, scoringPose, events);
+  }
+}
+```
+
+**Check it:** Slow the robot down mid-path in simulation. Confirm `"raiseArm"` waits until the robot is actually within `1.5 m` of `scoringPose` instead of firing early on a fixed timer.
 {% endtab %}
 {% endtabs %}
 
