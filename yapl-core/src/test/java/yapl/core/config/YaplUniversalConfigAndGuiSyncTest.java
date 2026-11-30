@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
@@ -379,17 +378,19 @@ class YaplUniversalConfigAndGuiSyncTest {
   }
 
   /** Stub matching YAMS SwerveDriveConfig public getter signatures. */
+  public record FakePid(double getP, double getI, double getD) {}
+
   public static final class FakeYamsDriveConfig {
     public Optional<LinearVelocity> getMaximumChassisSpeed() {
       return Optional.of(Units.MetersPerSecond.of(4.7));
     }
 
-    public Optional<PIDController> getTranslationController() {
-      return Optional.of(new PIDController(5.5, 0.0, 0.0));
+    public Optional<FakePid> getTranslationController() {
+      return Optional.of(new FakePid(5.5, 0.0, 0.0));
     }
 
-    public Optional<PIDController> getRotationController() {
-      return Optional.of(new PIDController(4.2, 0.0, 0.05));
+    public Optional<FakePid> getRotationController() {
+      return Optional.of(new FakePid(4.2, 0.0, 0.05));
     }
 
     public List<FakeYamsModuleConfig> getModules() {

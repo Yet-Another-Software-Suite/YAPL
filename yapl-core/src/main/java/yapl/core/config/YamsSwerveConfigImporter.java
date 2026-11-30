@@ -8,7 +8,6 @@ import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
-import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Current;
@@ -48,17 +47,16 @@ public final class YamsSwerveConfigImporter {
       builder.importMaxDriveSpeedMps(maxSpeedMps);
     }
 
-    PIDController transPid =
-        asPidController(unwrap(invokeFirst(yamsSwerveDriveConfig, "getTranslationController")));
+    YaplPidGains transPid =
+        extractPid(unwrap(invokeFirst(yamsSwerveDriveConfig, "getTranslationController")));
     if (transPid != null) {
-      builder.importTranslationPid(
-          new YaplPidGains(transPid.getP(), transPid.getI(), transPid.getD()));
+      builder.importTranslationPid(transPid);
     }
 
-    PIDController rotPid =
-        asPidController(unwrap(invokeFirst(yamsSwerveDriveConfig, "getRotationController")));
+    YaplPidGains rotPid =
+        extractPid(unwrap(invokeFirst(yamsSwerveDriveConfig, "getRotationController")));
     if (rotPid != null) {
-      builder.importRotationPid(new YaplPidGains(rotPid.getP(), rotPid.getI(), rotPid.getD()));
+      builder.importRotationPid(rotPid);
     }
 
     Object rawModules =
@@ -124,6 +122,19 @@ public final class YamsSwerveConfigImporter {
     }
   }
 
+  private static YaplPidGains extractPid(Object pidObj) {
+    if (pidObj == null) {
+      return null;
+    }
+    Object rawP = invokeFirst(pidObj, "getP", "kP");
+    Object rawI = invokeFirst(pidObj, "getI", "kI");
+    Object rawD = invokeFirst(pidObj, "getD", "kD");
+    if (rawP instanceof Number p && rawI instanceof Number i && rawD instanceof Number d) {
+      return new YaplPidGains(p.doubleValue(), i.doubleValue(), d.doubleValue());
+    }
+    return null;
+  }
+
   private static Object invokeFirst(Object target, String... methodNames) {
     for (String name : methodNames) {
       try {
@@ -141,10 +152,6 @@ public final class YamsSwerveConfigImporter {
       return opt.orElse(null);
     }
     return value;
-  }
-
-  private static PIDController asPidController(Object obj) {
-    return obj instanceof PIDController pid ? pid : null;
   }
 
   private static Object[] toObjectArray(Object raw) {
