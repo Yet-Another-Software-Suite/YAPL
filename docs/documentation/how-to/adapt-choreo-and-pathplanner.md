@@ -554,6 +554,150 @@ public final class AutoEventsSetup {
 
 ---
 
+## Pull Your Swerve Config Once & Apply Per-Library Overrides
+
+Instead of re-typing wheel radius, gear ratio, module locations, and limits into **PathPlanner**, **BLine**, and **Choreo**, start from [`YaplUniversalConfig`](../../api-reference/packages/yapl-core-config.md). Every builder's IDE Javadoc hover lists what it imports automatically, what you still need to supply, and which fields each tool needs - and calling `inspectCompleteness()` prints the exact checklist at runtime or in JUnit.
+
+{% tabs %}
+{% tab title="Hardcoded Java (Standalone)" %}
+```java
+YaplUniversalConfig config =
+    YaplUniversalConfig.builder()
+        .robotMassKg(58.0)
+        .robotMoiKgM2(6.2)
+        .driveWheelRadiusMeters(0.0508)
+        .driveGearing(6.12)
+        .maxDriveSpeedMps(4.8)
+        .wheelCof(1.2)
+        .driveMotorType("krakenX60FOC")
+        .driveCurrentLimitAmps(60.0)
+        .motorMaxAngularVelocityRadPerSec(500.0)
+        .motorMaxTorqueNm(7.09)
+        .symmetricModuleLocations(0.28, 0.28)
+        .bumperSizeMeters(0.88, 0.88)
+        .maxLinearVelocityMps(4.5)
+        .maxLinearAccelerationMps2(10.0)
+        .maxAngularVelocityDegPerSec(540.0)
+        .maxAngularAccelerationDegPerSec2(720.0)
+        .translationPid(5.0, 0.0, 0.0)
+        .rotationPid(4.0, 0.0, 0.05)
+        .crossTrackPid(0.25, 0.0, 0.0)
+        .build();
+```
+{% endtab %}
+
+{% tab title="Pull from YAGSL (deploy/swerve/)" %}
+```java
+Path deployDir = Filesystem.getDeployDirectory().toPath();
+YaplUniversalConfig.Builder builder =
+    YaplUniversalConfig.builderFromYagsl(deployDir.resolve("swerve"));
+
+// Optional: print which fields were imported and what is still missing per tool
+System.out.println(builder.inspectCompleteness().formatSummary());
+
+YaplUniversalConfig config =
+    builder
+        .robotMassKg(58.0)
+        .robotMoiKgM2(6.2)
+        .maxDriveSpeedMps(4.8)
+        .wheelCof(1.2)
+        .motorMaxAngularVelocityRadPerSec(500.0)
+        .motorMaxTorqueNm(7.09)
+        .bumperSizeMeters(0.88, 0.88)
+        .maxLinearVelocityMps(4.5)
+        .maxLinearAccelerationMps2(10.0)
+        .maxAngularVelocityDegPerSec(540.0)
+        .maxAngularAccelerationDegPerSec2(720.0)
+        .translationPid(5.0, 0.0, 0.0)
+        .rotationPid(4.0, 0.0, 0.05)
+        .crossTrackPid(0.25, 0.0, 0.0)
+        .build();
+```
+{% endtab %}
+
+{% tab title="Pull from YAMS Swerve" %}
+```java
+YaplUniversalConfig.Builder builder = YaplUniversalConfig.builderFromYams(yamsSwerveDriveConfig);
+System.out.println(builder.inspectCompleteness().formatSummary());
+
+YaplUniversalConfig config =
+    builder
+        .robotMassKg(58.0)
+        .robotMoiKgM2(6.2)
+        .wheelCof(1.2)
+        .driveMotorType("vortex")
+        .motorMaxAngularVelocityRadPerSec(560.0)
+        .motorMaxTorqueNm(3.6)
+        .bumperSizeMeters(0.88, 0.88)
+        .maxLinearVelocityMps(4.5)
+        .maxLinearAccelerationMps2(10.0)
+        .maxAngularVelocityDegPerSec(540.0)
+        .maxAngularAccelerationDegPerSec2(720.0)
+        .crossTrackPid(0.25, 0.0, 0.0)
+        .build();
+```
+{% endtab %}
+
+{% tab title="Pull from CTRE TunerConstants" %}
+```java
+YaplUniversalConfig.Builder builder =
+    YaplUniversalConfig.builderFromCtre(
+        TunerConstants.FrontLeft,
+        TunerConstants.FrontRight,
+        TunerConstants.BackLeft,
+        TunerConstants.BackRight);
+System.out.println(builder.inspectCompleteness().formatSummary());
+
+YaplUniversalConfig config =
+    builder
+        .robotMassKg(60.0)
+        .robotMoiKgM2(6.5)
+        .wheelCof(1.2)
+        .driveMotorType("krakenX60FOC")
+        .motorMaxAngularVelocityRadPerSec(500.0)
+        .motorMaxTorqueNm(7.09)
+        .bumperSizeMeters(0.90, 0.90)
+        .maxLinearVelocityMps(4.6)
+        .maxLinearAccelerationMps2(10.0)
+        .maxAngularVelocityDegPerSec(540.0)
+        .maxAngularAccelerationDegPerSec2(720.0)
+        .translationPid(5.0, 0.0, 0.0)
+        .rotationPid(4.0, 0.0, 0.05)
+        .crossTrackPid(0.25, 0.0, 0.0)
+        .build();
+```
+{% endtab %}
+{% endtabs %}
+
+### Apply Per-Library Overrides & Auto-Fix All 3 GUIs
+
+Attach [`YaplConfigOverride`](../../api-reference/packages/yapl-core-config.md) modifiers whenever one library needs different velocity limits, acceleration caps, tolerances, or PID gains from your base robot config. [`YaplUnifiedSetup`](../../api-reference/packages/yapl-core-config.md) hands each tool its resolved [`YaplLibraryConfig`](../../api-reference/packages/yapl-core-config.md) and [`YaplConfigDriftChecker`](../../api-reference/packages/yapl-core-config.md) verifies or auto-fixes **PathPlanner** (`settings.json`), **BLine** (`autos/config.json` and `autos/project.json`), and **Choreo** (`*.chor`) against each tool's effective settings without wiping user folders, Path Groups, or variables.
+
+```java
+YaplUniversalConfig tuned =
+    config
+        .withPathPlannerOverride(
+            YaplConfigOverride.builder()
+                .scaleMaxLinearVelocity(0.80)
+                .maxLinearAccelerationMps2(3.5)
+                .translationPid(6.5, 0.0, 0.1)
+                .build())
+        .withBLineOverride(
+            YaplConfigOverride.builder()
+                .maxLinearVelocityMps(3.2)
+                .crossTrackPid(0.4, 0.0, 0.0)
+                .build());
+
+YaplUnifiedSetup setup = new YaplUnifiedSetup(swerveBinding, tuned);
+setup.configurePathPlanner((swerve, ppCfg) -> { /* ppCfg has 80% speed & kP=6.5 */ });
+setup.configureBLine((swerve, blineCfg) -> { /* blineCfg has 3.2 m/s & cross-track kP=0.4 */ });
+
+// In a local sync task or JUnit test: auto-fix any drifted GUI files in src/main/deploy
+int fixedFiles = setup.syncDeployConfigs(Path.of("src/main/deploy"));
+// In CI or on robot boot: verify zero drift across PathPlanner, BLine, and Choreo
+YaplConfigDriftChecker.DriftReport report = setup.verifyDeployConfigs(Path.of("src/main/deploy"));
+```
+
 ## Troubleshooting
 
 | Symptom | Likely Cause | Fix |

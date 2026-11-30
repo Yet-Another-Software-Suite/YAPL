@@ -1,26 +1,41 @@
 # Changelog
 
+## Unreleased (`main` post-alpha8, 2026-11-30)
+
+* Added [`YaplUniversalConfig`](../api-reference/packages/yapl-core-config.md) supporting standalone hardcoded Java setup (`builder()`) plus zero-dependency swerve config importers for **YAGSL** ([`YagslConfigImporter`](../api-reference/packages/yapl-core-config.md), 2027 and pre-2026.8.05 legacy schemas), **YAMS Swerve** ([`YamsSwerveConfigImporter`](../api-reference/packages/yapl-core-config.md)), and **CTRE Phoenix 6 `TunerConstants`** ([`CtreSwerveConfigImporter`](../api-reference/packages/yapl-core-config.md)).
+* Added `ConfigCompletenessReport` (`builder.inspectCompleteness()`) and IDE hover Javadoc on every builder so teams immediately see what was imported, what is still missing, and per-tool readiness across PathPlanner, BLine, Choreo, and YAPL.
+* Added composable per-library override modifiers ([`YaplConfigOverride`](../api-reference/packages/yapl-core-config.md), [`YaplLibraryConfig`](../api-reference/packages/yapl-core-config.md), [`YaplMotionProfile`](../api-reference/packages/yapl-core-config.md), [`YaplPidGains`](../api-reference/packages/yapl-core-config.md)) for absolute overrides and relative velocity/acceleration scaling.
+* Added [`BLineConfigSync`](../api-reference/packages/yapl-core-config.md) for read-modify-write verification and auto-fix of `deploy/autos/config.json` (all 7 `kinematic_constraints` defaults) and `deploy/autos/project.json` bumper length/width, alongside upgraded [`PathPlannerConfigSync`](../api-reference/packages/yapl-core-config.md), [`ChoreoConfigSync`](../api-reference/packages/yapl-core-config.md), [`YaplConfigDriftChecker`](../api-reference/packages/yapl-core-config.md), and [`YaplUnifiedSetup`](../api-reference/packages/yapl-core-config.md).
+* Added [`YaplPathEvent`](../api-reference/packages/yapl-core-events.md), [`YaplEventRegistry`](../api-reference/packages/yapl-core-events.md), [`YaplEventTracker`](../api-reference/packages/yapl-core-events.md), and [`YaplNamedCommands`](../api-reference/packages/yapl-commands3.md) for mid-path mechanism triggers.
+* Overhauled all four GitBook spaces (`home`, `documentation`, `api-reference`, `changelog`) and root GitHub documentation (`README.md`, `CONTRIBUTING.md`) to the YAMS Diataxis standard with custom diagrams and full API linking.
+
 ## v2027.0.0-alpha8 (2026-11-29)
-- Added single-source PathPlanner and Choreo config sync (YaplRobotPhysicalSpec, PathPlannerConfigSync, ChoreoConfigSync), YaplConfigDriftChecker, and checkYaplConfigSync Gradle verification task.
-- Added DisabledRobotObstaclePromoter for live disabled-robot inflation in NavGrid and AttcCbfSafetyFilter for velocity-bounded adversarial reachability tubes.
-- Resolved Nov 29 8-repo line audit defects (A29-03, A29-04, A29-06 to A29-10) and added yapl.core.config GitBook API reference.
+
+* Added single-source PathPlanner and Choreo config sync ([`YaplRobotPhysicalSpec`](../api-reference/packages/yapl-core-config.md), [`PathPlannerConfigSync`](../api-reference/packages/yapl-core-config.md), [`ChoreoConfigSync`](../api-reference/packages/yapl-core-config.md)), [`YaplConfigDriftChecker`](../api-reference/packages/yapl-core-config.md), and `checkYaplConfigSync` Gradle verification task.
+* Added [`DisabledRobotObstaclePromoter`](../api-reference/packages/yapl-core-nav.md) for live disabled-robot inflation in [`NavGrid`](../api-reference/packages/yapl-core-nav.md) and [`AttcCbfSafetyFilter`](../api-reference/packages/yapl-core-safety.md) for velocity-bounded adversarial reachability tubes.
+* Resolved Nov 29 8-repo line audit defects (A29-03, A29-04, A29-06 to A29-10) and added `yapl.core.config` GitBook API reference.
 
 ## v2027.0.0-alpha7 (2026-11-28)
-- Added `YaplConcurrencyAndLatencyBudgetTest` verifying sub-500 us/op warm-JVM hot-path execution across 50,000 iterations of `CoupledSwerveAccelLimiter` and `BoundedPathCache`.
-- Added root `AGENTS.md` + `CLAUDE.md`, full per-package GitBook API reference (`docs/api-reference/packages/`), and CI invariant verification guide.
+
+* Added `YaplConcurrencyAndLatencyBudgetTest` verifying sub-500 us/op warm-JVM hot-path execution across 50,000 iterations of [`CoupledSwerveAccelLimiter`](../api-reference/packages/yapl-core-control.md) and [`BoundedPathCache`](../api-reference/packages/yapl-core-nav.md).
+* Added root `AGENTS.md` + `CLAUDE.md`, full per-package GitBook API reference (`docs/api-reference/packages/`), and CI invariant verification guide.
 
 ## v2027.0.0-alpha6 (2026-11-28)
-- Added `PathingSafetyInvariantsTest` verifying 1,000-trial `AllianceFlipper` involution and distance preservation across all `FlipMode`s, `0.02 m` swept obstacle clearance in `BitSetThetaStarPathfinder`, and 500-trial `CoupledSwerveAccelLimiter` + `AutoHandoffGenerator` fuzz bounds.
+
+* Added `PathingSafetyInvariantsTest` verifying 1,000-trial [`AllianceFlipper`](../api-reference/packages/yapl-core.md) involution and distance preservation across all `FlipMode`s, `0.02 m` swept obstacle clearance in [`BitSetThetaStarPathfinder`](../api-reference/packages/yapl-core-nav.md), and 500-trial [`CoupledSwerveAccelLimiter`](../api-reference/packages/yapl-core-control.md) + [`AutoHandoffGenerator`](../api-reference/packages/yapl-core-control.md) fuzz bounds.
 
 ## v2027.0.0-alpha5 (2026-11-28)
-- Added `CoupledSwerveAccelLimiter` (motor back-EMF taper, CG tilt-over cap, circular carpet skid limit, and X-lock defense gate).
-- Added `BoundedPathCache` (120-entry LRU pathfinder cache with obstacle-epoch invalidation) and `AutoHandoffGenerator` (joint corner handoff radius and lateral-accel velocity cap generator).
-- Added `YaplEliteFeaturesTest` and GitBook how-to documentation.
+
+* Added [`CoupledSwerveAccelLimiter`](../api-reference/packages/yapl-core-control.md) (motor back-EMF taper, CG tilt-over cap, circular carpet skid limit, and X-lock defense gate).
+* Added [`BoundedPathCache`](../api-reference/packages/yapl-core-nav.md) (120-entry LRU pathfinder cache with obstacle-epoch invalidation) and [`AutoHandoffGenerator`](../api-reference/packages/yapl-core-control.md) (joint corner handoff radius and lateral-accel velocity cap generator).
+* Added `YaplEliteFeaturesTest` and GitBook how-to documentation.
 
 ## v2027.0.0-alpha4 (2026-11-28)
-- Hardened `CbfObstacleFilter` with fail-closed center-overlap handling (`dist < 1e-6`) and post-clamp CBF verification.
-- Updated `PolarDriveToPose.isArrived()` to respect active `rotationOverride` targets and added `YaplMathControlAuditTest`.
+
+* Hardened [`CbfObstacleFilter`](../api-reference/packages/yapl-core-safety.md) with fail-closed center-overlap handling (`dist < 1e-6`) and post-clamp CBF verification.
+* Updated [`PolarDriveToPose`](../api-reference/packages/yapl-core-control.md) `isArrived()` to respect active `rotationOverride` targets and added `YaplMathControlAuditTest`.
 
 ## v2027.0.0-alpha1 (2026-11-27)
-- Initial 3-module YASS-style architecture (`yapl-core`, `yapl-commands2`, `yapl-commands3`) targeting WPILib `2027.0.0-alpha-8` and Java 25.
-- Added `NavGridJsonLoader`, `TrajectorySource` & `ExternalTrajectoryAdapters`, optional WPILib `DataLog` struct logging on `YaplTelemetry`, split vendordep manifests with v2/v3 `conflictsWith`, and `.whenCanceled(...)` coroutine safety in `YaplCommands3`.
+
+* Initial 3-module YASS-style architecture (`yapl-core`, `yapl-commands2`, `yapl-commands3`) targeting WPILib `2027.0.0-alpha-8` and Java 25.
+* Added [`NavGridJsonLoader`](../api-reference/packages/yapl-core-nav.md), [`TrajectorySource`](../api-reference/packages/yapl-core-trajectory.md) and [`ExternalTrajectoryAdapters`](../api-reference/packages/yapl-core-trajectory.md), optional WPILib `DataLog` struct logging on [`YaplTelemetry`](../api-reference/packages/yapl-core-telemetry.md), split vendordep manifests with v2/v3 `conflictsWith`, and `.whenCanceled(...)` coroutine safety in [`YaplCommands3`](../api-reference/packages/yapl-commands3.md).
