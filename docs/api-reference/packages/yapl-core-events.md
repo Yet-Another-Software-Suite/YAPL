@@ -1,14 +1,30 @@
 # `yapl.core.events`
 
-Zero-dependency path event markers and a unified command registry that exports to PathPlanner, BLine, Choreo, and YAPL's built-in event runner.
+Zero-dependency path event markers and unified command registry exporting to PathPlanner, BLine, Choreo, and YAPL's built-in event tracker. See [Running Mechanism Commands Along a Path](../../documentation/how-to/adapt-choreo-and-pathplanner.md#running-mechanism-commands-along-a-path-unified-yaplnamedcommands).
 
-## Core Types
+## `YaplPathEvent`
 
-- **`YaplPathEvent`**: Immutable event marker supporting four trigger modes:
-  - `YaplPathEvent.atProgress(double tRatio, String eventName)` (normalized segment progress from `0.0` to `1.0`).
-  - `YaplPathEvent.atRemainingDistance(double metersFromGoal, String eventName)` (distance left to the goal pose).
-  - `YaplPathEvent.atTime(double elapsedSeconds, String eventName)` (elapsed seconds along the path).
-  - `YaplPathEvent.atPose(Pose2d triggerPose, double radiusMeters, String eventName)` (enters a field radius around a pose).
-- **`YaplEventRegistry<C>`**: Thread-safe registry (`register`, `create`, `bindAllTo`) that exports every registered command to any external pather via a method reference (`NamedCommands::registerCommand`, `FollowPath::registerEventTrigger`, `autoFactory::bind`).
-- **`YaplEventTracker`**: Per-path runtime tracker (`update`, `reset`, `firedEventNames`) ensuring each marker fires at most once per run.
-- **`YaplNamedCommands`** (in [`yapl.commands3`](yapl-commands3.md)): Ready-to-use WPILib 2027 Commands v3 wrapper with `register`, `bindAllToPathPlanner`, `bindAllToBLine`, `bindAllToChoreo`, and `pathfindWithEvents`.
+Immutable event marker supporting four trigger conditions (`TriggerType`):
+
+| Factory Method | Trigger Type | Fires When |
+| --- | --- | --- |
+| `YaplPathEvent.atProgress(double tRatio, String eventName)` | `PROGRESS_RATIO` | Normalized path progress (`0.0` to `1.0`) reaches `tRatio` |
+| `YaplPathEvent.atRemainingDistance(double metersFromGoal, String eventName)` | `REMAINING_DISTANCE_METERS` | Distance left to goal drops to `<= metersFromGoal` |
+| `YaplPathEvent.atTime(double elapsedSeconds, String eventName)` | `ELAPSED_TIME` | Path elapsed seconds reaches `>= elapsedSeconds` |
+| `YaplPathEvent.atPose(Pose2d triggerPose, double radiusMeters, String eventName)` | `POSE_RADIUS` | Robot enters `radiusMeters` of `triggerPose` |
+
+* `isTriggered(double progressRatio, double remainingDistanceMeters, double elapsedSeconds, Pose2d pose)`: Pure boolean predicate.
+
+## `YaplEventRegistry<C>`
+
+Thread-safe generic registry (`C` is typically WPILib Commands v3 `Command`):
+
+* `register(String name, Supplier<C> commandFactory)`: Registers a named factory (fluent).
+* `create(String name)` / `contains(String name)` / `snapshot()` / `clear()`.
+* `bindAllTo(BiConsumer<String, C> externalRegistrar)`: Exports every registered action to PathPlanner (`NamedCommands::registerCommand`), BLine (`FollowPath::registerEventTrigger`), or Choreo (`autoFactory::bind`).
+
+## `YaplEventTracker`
+
+* `YaplEventTracker(List<YaplPathEvent> events)`
+* `update(progressRatio, remainingDistanceMeters, elapsedSeconds, currentPose, Consumer<String> onTriggered)`: Fires each event at most once per run and returns the count fired on this tick.
+* `reset()` / `firedEventNames()`.

@@ -1,53 +1,37 @@
 # `yapl.core.control`
 
-Public API types in `yapl.core.control` (4 types).
+Geometric polyline following, polar close-in alignment, coupled swerve acceleration limiting, and automatic corner handoff generation. See [How do I limit coupled swerve acceleration, cache paths, and auto-generate corner handoffs?](../../documentation/how-to/coupled-accel-and-path-cache.md).
 
-## `AutoHandoffGenerator` (`class`)
+## `PolylineFollower`
 
-BLine 2027-inspired joint automatic corner handoff-radius and velocity-cap generator. Computes safe intermediate waypoint handoff radii (minimum `0.05 m`) and lateral acceleration-bounded corner speeds from segment geometry and chassis acceleration limits.
+Geometric polyline follower using **t-ratio** (normalized segment progress from `0.0` to `1.0`) corner handoffs:
 
-**Key constructors and methods:**
+* `PolylineFollower.defaultSwerve()`: Baseline tuned swerve gains.
+* `setPath(...)`: Loads a new waypoint polyline.
+* `calculate(...)`: Computes robot-relative `ChassisVelocities` for the current tick.
+* `getRemainingDistanceMeters(Translation2d currentPos)`: Exact remaining path length along the polyline (used to gate close-in alignment).
+* `getLastCrossTrackErrorMeters()` / `getLastCommandedVelocities()` / `getWaypoints()`.
 
-- `List<WaypointProfile> generate( List<Translation2d> waypoints, double maxLinearSpeedMps, double maxLateralAccelMps2, ...`
+## `PolarDriveToPose`
 
-## `CoupledSwerveAccelLimiter` (`class`)
+Precision close-in arrival controller with velocity seeding (zero braking jerk on handoff from `PolylineFollower`):
 
-Orbit 1690-inspired 3-axis coupled swerve acceleration limiter combining: Motor back-EMF forward acceleration taper `a_max * (1 - v / v_max)`, CG tilt-over acceleration cap `g * min(L / (2*h), W / (2*h)) * safetyFactor`, and Circular carpet friction-skid...
+* `PolarDriveToPose(double distanceKp, double headingKp, double convergenceHoldSeconds)` / `PolarDriveToPose.defaultSwerve()`.
+* `seedVelocity(ChassisVelocities currentSpeeds)`: Seeds the internal slew limiter on handoff.
+* `calculate(...)` / `isArrived()` / `reset()`.
 
-**Key constructors and methods:**
+## `CoupledSwerveAccelLimiter`
 
-- `CoupledSwerveAccelLimiter(Config config)`
-- `void reset(double vxMps, double vyMps)`
-- `void setXLockDefenseActive(boolean active)`
-- `boolean isXLockDefenseActive()`
-- `double maxTiltAccelMps2()`
-- `double maxSkidAccelMps2()`
-- `double maxMotorForwardAccelMps2(double currentSpeedMps)`
-- `ChassisVelocities limit(ChassisVelocities desired, double dtSeconds)`
+Caps commanded acceleration against motor back-EMF torque taper, carpet skid (`mu * g`), center-of-gravity tilt-over, and angular acceleration limits (`GRAVITY_MPS2 = 9.80665`):
 
-## `PolarDriveToPose` (`class`)
+* `Config.defaultSwerve()`
+* `CoupledSwerveAccelLimiter(Config config)` / `CoupledSwerveAccelLimiter(Config config, double maxAngularAccelRadPerSec2)`
+* `limit(ChassisVelocities desired, double dtSeconds)`
+* `reset(vx, vy)` / `reset(vx, vy, omega)`
+* `setXLockDefenseActive(boolean)` / `isXLockDefenseActive()`
+* `maxTiltAccelMps2()` / `maxSkidAccelMps2()` / `maxMotorForwardAccelMps2(double currentSpeedMps)`
 
-6328/4146-inspired polar close-in aligner with continuous convergence hold timer and slew-rate linear/angular acceleration limiting.
+## `AutoHandoffGenerator`
 
-**Key constructors and methods:**
-
-- `PolarDriveToPose(double distanceKp, double headingKp, double convergenceHoldSeconds)`
-- `PolarDriveToPose defaultSwerve()`
-- `void reset()`
-- `void seedVelocity(ChassisVelocities currentSpeeds)`
-- `ChassisVelocities calculate( Pose2d currentPose, Pose2d goalPose, MotionConstraints constraints, double dtSeconds, Su...`
-- `boolean isArrived()`
-
-## `PolylineFollower` (`class`)
-
-BLine-inspired geometric polyline follower with projection-based `t_ratio` handoff.
-
-**Key constructors and methods:**
-
-- `PolylineFollower( double translationKp, double crossTrackKp, double headingKp, double handoffRadiusMeters)`
-- `PolylineFollower defaultSwerve()`
-- `void setPath( List<Translation2d> waypoints, Rotation2d goalHeading, ChassisVelocities initialSpeeds)`
-- `ChassisVelocities calculate( Pose2d currentPose, MotionConstraints constraints, double dtSeconds, Supplier<OptionalDo...`
-- `double getRemainingDistanceMeters(Translation2d currentPos)`
-- `double getLastCrossTrackErrorMeters()`
-- `List<Translation2d> getWaypoints()`
+* `MIN_AUTO_RADIUS_METERS = 0.05`
+* `WaypointProfile` record + `AutoHandoffGenerator.generate(...)` computing per-corner handoff radii and safe lateral corner speeds automatically.

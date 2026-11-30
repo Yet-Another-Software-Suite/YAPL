@@ -1,65 +1,40 @@
 # `yapl.core.nav`
 
-Public API types in `yapl.core.nav` (5 types).
+2D obstacle grids, BitSet Theta* any-angle pathfinding, LRU path caching, and live disabled-robot obstacle promotion. See [How do I load a field NavGrid from JSON?](../../documentation/how-to/load-navgrid-json.md).
 
-## `BitSetThetaStarPathfinder` (`class`)
+## `NavGrid`
 
-Any-angle Theta* pathfinder backed by reusable primitive arrays over a flat `NavGrid`. Thread safety: instances are single-threaded and must not be called concurrently with each other or with concurrent mutations to the backing `NavGrid`.
+2D boolean occupancy grid separating permanent static walls from temporary dynamic obstacles:
 
-**Key constructors and methods:**
+* `NavGrid(double fieldLengthMeters, double fieldWidthMeters, double cellSizeMeters)`
+* `setStaticCell(int col, int row, boolean blocked)` / `addStaticRect(...)`
+* `clearDynamicObstacles()` / `addDynamicCircle(Translation2d center, double radiusMeters)`
+* `isStaticBlocked(col, row)` / `isBlocked(col, row)`
+* Coordinate helpers: `worldToCol(x)`, `worldToRow(y)`, `clampCol(col)`, `clampRow(row)`, `colToWorldX(col)`, `rowToWorldY(row)`
+* Dimensions: `getCols()`, `getRows()`, `getCellSizeMeters()`, `getFieldLengthMeters()`, `getFieldWidthMeters()`.
 
-- `BitSetThetaStarPathfinder(NavGrid grid)`
-- `void warmup()`
-- `Optional<List<Translation2d>> findPath(Translation2d start, Translation2d goal)`
+## `NavGridJsonLoader`
 
-## `BoundedPathCache` (`class`)
+* `NavGridJsonLoader.fromPath(Path path)` / `NavGridJsonLoader.fromString(String json)`: Zero-dependency JSON loader supporting PathPlanner and YAPL `navgrid.json` files.
 
-FRC 254-inspired bounded LRU pathfinder query cache (default 120 entries, 0.8 m tolerance) with automatic obstacle-epoch invalidation.
+## `Pathfinder` & `BitSetThetaStarPathfinder`
 
-**Key constructors and methods:**
+* `BitSetThetaStarPathfinder(NavGrid grid)` implementing `Pathfinder`.
+* `warmup()`: Pre-warms JIT compilation at startup.
+* `findPath(Translation2d start, Translation2d goal)`: Returns `Optional<List<Translation2d>>` using corner-safe Bresenham line-of-sight smoothing (checks both orthogonal cells on diagonal steps).
 
-- `BoundedPathCache()`
-- `BoundedPathCache(int maxEntries, double toleranceMeters)`
-- `void setObstacleEpoch(long epoch)`
-- `Optional<List<Translation2d>> lookup( Translation2d start, Translation2d goal, long obstacleEpoch)`
-- `void put( Translation2d start, Translation2d goal, List<Translation2d> path, long obstacleEpoch)`
-- `int size()`
-- `void clear()`
+## `BoundedPathCache`
 
-## `NavGrid` (`class`)
+Access-order **LRU** (Least Recently Used) path cache (`DEFAULT_MAX_ENTRIES = 120`, `DEFAULT_TOLERANCE_METERS = 0.8`):
 
-Compact flat-BitSet 2D occupancy grid with static field obstacles and fast dynamic circle stamping.
+* `BoundedPathCache()` / `BoundedPathCache(int maxEntries, double toleranceMeters)`
+* `setObstacleEpoch(long epoch)`: Invalidates stale entries whenever `NavGrid` obstacles change.
+* `lookup(...)` / `put(...)` / `size()` / `clear()`.
 
-**Key constructors and methods:**
+## `DisabledRobotObstaclePromoter`
 
-- `NavGrid(double fieldLengthMeters, double fieldWidthMeters, double cellSizeMeters)`
-- `void setStaticCell(int col, int row, boolean blocked)`
-- `void addStaticRect( double minX, double minY, double maxX, double maxY, double inflationMeters)`
-- `void clearDynamicObstacles()`
-- `void addDynamicCircle(Translation2d center, double radiusMeters)`
-- `boolean isStaticBlocked(int col, int row)`
-- `boolean isBlocked(int col, int row)`
-- `int worldToCol(double x)`
-- `int worldToRow(double y)`
-- `int clampCol(int col)`
-- `int clampRow(int row)`
-- `double colToWorldX(int col)`
-- `double rowToWorldY(int row)`
-- `int getCols()`
-- `int getRows()`
-- `double getCellSizeMeters()`
-- `double getFieldLengthMeters()`
-- `double getFieldWidthMeters()`
+Promotes confirmed disabled/stalled robots into dynamic `NavGrid` obstacles:
 
-## `NavGridJsonLoader` (`class`)
-
-Zero-dependency JSON loader for `NavGrid` supporting both PathPlanner `navgrid.json` boolean matrices and YACS `onshape-field-exporter` rectangular obstacle lists.
-
-**Key constructors and methods:**
-
-- `NavGrid fromPath(Path path)`
-- `NavGrid fromString(String json)`
-
-## `Pathfinder` (`interface`)
-
-Pluggable global obstacle pathfinder SPI (BitSet Theta*, PathPlanner LocalADStar, etc.).
+* `DisabledRobotObstaclePromoter(double selfRadiusMeters, double safetyMarginMeters)`
+* `promote(...)` / `demote(String robotId)` / `clear()`
+* `stampIntoNavGrid(NavGrid navGrid)` / `promotedObstacles()`.

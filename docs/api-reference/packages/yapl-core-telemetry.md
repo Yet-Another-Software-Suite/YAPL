@@ -1,14 +1,12 @@
 # `yapl.core.telemetry`
 
-Public API types in `yapl.core.telemetry` (1 types).
+Built-in **NT4** (NetworkTables 4) and WPILib **DataLog** (`.wpilog`) telemetry publisher for AdvantageScope. See [Step 4: Simulate & View in AdvantageScope](../../documentation/tutorials/first-auto-path/step-4-simulate-and-advantagescope.md).
 
-## `YaplTelemetry` (`class`)
+## `YaplTelemetry`
 
-Publishes YAPL state, goal pose, distance, and cross-track error to NT4 for AdvantageScope, with optional WPILib `DataLog` struct logging for deterministic offline `.wpilog` replay.
+Implements `AutoCloseable`:
 
-**Key constructors and methods:**
-
-- `YaplTelemetry(String tableName)`
-- `YaplTelemetry(String tableName, DataLog dataLog)`
-- `void publish( MotionState state, Pose2d goalPose, double distanceMeters, double crossTrackErrorMeters)`
-- `void close()`
+* `YaplTelemetry(String tableName)`: Publishes to NT4 under `tableName` (for example `"YAPL"`).
+* `YaplTelemetry(String tableName, DataLog dataLog)`: Publishes to both NT4 and a WPILib `DataLog` file.
+* `publish(...)`: Logs current `Pose2d`, active goal `Pose2d`, `MotionState`, and cross-track error (`m`).
+* `close()`: Releases all NT4 publishers cleanly.

@@ -1,54 +1,44 @@
 # `yapl.core`
 
-Public API types in `yapl.core` (4 types).
+Core state machine, drivetrain adapter, motion limits, and alliance coordinate flipping. See [How the Pure-FSM & Polyline Follower Work](../../documentation/understanding/pure-fsm-and-polyline-following.md).
 
-## `AllianceFlipper` (`class`)
+## `YaplMotionController`
 
-Symmetric field-coordinate alliance flipper supporting 180-degree rotational, X-mirror, and Y-mirror symmetry.
+Pure **FSM** (Finite State Machine) coordinating global pathfinding, polyline cruising, close-in polar lock-in, rotation overrides, and CBF obstacle avoidance.
 
-**Key constructors and methods:**
+| Member | Signature / Values | Description |
+| --- | --- | --- |
+| `MotionState` | `IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, `FAULT` | Current state of the motion controller |
+| `warmup()` | `void warmup()` | Pre-warms JVM JIT compilation during robot startup |
+| `startPathfindToPose(...)` | `MotionState startPathfindToPose(...)` | Plans a collision-free Theta* path to a Blue-origin goal and begins following |
+| `startDriveToPose(...)` | `MotionState startDriveToPose(...)` | Drives directly to a close-in pose with `PolarDriveToPose` |
+| `startFollowTrajectory(...)` | `MotionState startFollowTrajectory(...)` | Follows any [`TrajectorySource`](yapl-core-trajectory.md) |
+| `update(Pose2d, double)` | `ChassisVelocities update(Pose2d currentPose, double dtSeconds)` | Runs one 20 ms tick and returns safe robot-relative speeds |
+| `setRotationOverride(...)` | `void setRotationOverride(Supplier<OptionalDouble> omegaRadPerSec)` | Overrides heading rate while preserving X/Y path following |
+| `clearRotationOverride()` | `void clearRotationOverride()` | Returns heading control to the path goal |
+| `setDynamicObstacles(...)` | `void setDynamicObstacles(List<CircularObstacle> obstacles)` | Updates live obstacle circles for [`CbfObstacleFilter`](yapl-core-safety.md) |
+| `cancel()` | `void cancel()` | Immediately halts motion and resets to safe state |
+| `getState()` / `isFinished()` | `MotionState` / `boolean` | Queries active FSM state or arrival completion |
+| `getActiveGoal()` / `getLastCrossTrackErrorMeters()` | `Pose2d` / `double` | Telemetry accessors for [`YaplTelemetry`](yapl-core-telemetry.md) |
 
-- `AllianceFlipper(double fieldLengthMeters, double fieldWidthMeters, FlipMode mode)`
-- `Translation2d flip(Translation2d point)`
-- `Rotation2d flip(Rotation2d heading)`
-- `Pose2d flip(Pose2d pose)`
-- `double getFieldLengthMeters()`
-- `double getFieldWidthMeters()`
-- `FlipMode getMode()`
+## `DriveInterface`
 
-## `DriveInterface` (`record`)
+Immutable 3-callback adapter connecting any swerve drive to YAPL (see [Step 1: Wire Your DriveInterface](../../documentation/tutorials/first-auto-path/step-1-drive-interface.md)):
 
-Hardware-agnostic swerve/holonomic drivetrain contract plugging into YAMS, YAGSL, or custom swerve.
+* `poseSupplier`: `Supplier<Pose2d>` (Blue-origin field odometry)
+* `robotRelativeSpeedsSupplier`: `Supplier<ChassisVelocities>` (measured robot-relative speeds)
+* `robotRelativeDriveConsumer`: `Consumer<ChassisVelocities>` (commands robot-relative speeds)
+* `stop()`: Sends zero `ChassisVelocities(0, 0, 0)` immediately.
 
-**Key constructors and methods:**
+## `MotionConstraints`
 
-- `void stop()`
+Immutable speed, acceleration, and arrival tolerance record. Use `MotionConstraints.defaultSwerve()` for safe baseline limits (`4.5 m/s`, `6.0 m/s^2`, `2*pi rad/s`, `0.05 m` / `0.05 rad` tolerances).
 
-## `MotionConstraints` (`record`)
+## `AllianceFlipper`
 
-Immutable kinematic limits and arrival tolerances for YAPL motion tracking.
+Transforms Blue-origin coordinates to Red alliance (see [Alliance Flipping & NavGrid Inflation](../../documentation/understanding/alliance-flipping-and-inflation.md)):
 
-**Key constructors and methods:**
-
-- `MotionConstraints defaultSwerve()`
-
-## `YaplMotionController` (`class`)
-
-Pure state-machine 3-layer motion controller (Global Pathfinder -> Geometric Polyline Follower -> Polar Close-In Aligner) plus external `TrajectorySource` tracking, CBF obstacle filtering, cross-backend rotation overrides, alliance flipping, and stall...
-
-**Key constructors and methods:**
-
-- `YaplMotionController( Pathfinder pathfinder, PolylineFollower polylineFollower, PolarDriveToPose closeInAligner, CbfObstacleFilter cbfFilter, AllianceFlipper allianceFlipper, BooleanSupplier shouldFlipAlliance)`
-- `void warmup()`
-- `void setRotationOverride(Supplier<OptionalDouble> rotationOverrideRadPerSec)`
-- `void clearRotationOverride()`
-- `void setDynamicObstacles(List<CircularObstacle> obstacles)`
-- `MotionState startPathfindToPose( Pose2d currentPose, ChassisVelocities currentFieldSpeeds, Pose2d blueOriginGoal, Mot...`
-- `MotionState startDriveToPose( Pose2d currentPose, Pose2d blueOriginGoal, MotionConstraints constraints)`
-- `MotionState startFollowTrajectory( Pose2d currentPose, TrajectorySource trajectory, MotionConstraints constraints)`
-- `void cancel()`
-- `ChassisVelocities update(Pose2d currentPose, double dtSeconds)`
-- `MotionState getState()`
-- `boolean isFinished()`
-- `Pose2d getActiveGoal()`
-- `double getLastCrossTrackErrorMeters()`
+* `FlipMode`: `ROTATIONAL_180` or `MIRROR_X`
+* `AllianceFlipper(double fieldLengthMeters, double fieldWidthMeters, FlipMode mode)`
+* `flip(Translation2d)` / `flip(Rotation2d)` / `flip(Pose2d)`
+* `getFieldLengthMeters()` / `getFieldWidthMeters()` / `getMode()`

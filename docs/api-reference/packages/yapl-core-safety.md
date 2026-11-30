@@ -1,13 +1,20 @@
 # `yapl.core.safety`
 
-Public API types in `yapl.core.safety` (1 types).
+Real-time **CBF** (Control Barrier Function) velocity safety filters that deflect your robot cleanly around stationary and moving obstacles at 50 to 250 Hz. See [How do I avoid dynamic opponents with CBF?](../../documentation/how-to/avoid-dynamic-obstacles-cbf.md).
 
-## `CbfObstacleFilter` (`class`)
+## `CbfObstacleFilter`
 
-Zero-solver Control Barrier Function (CBF) safety filter (Singletary &amp; Ames) using bounded alternating half-space projection with fail-closed stop on infeasible multi-obstacle pinches.
+Circular-obstacle CBF velocity filter with fail-closed non-finite (`NaN`/`Infinity`) and center-overlap guards:
 
-**Key constructors and methods:**
+* `CircularObstacle(Translation2d center, double clearanceRadiusMeters)`
+* `CbfObstacleFilter(double alpha)` / `CbfObstacleFilter.defaultFilter()`
+* `filter(...)`: Projects desired `ChassisVelocities` onto the closest safe velocity that preserves forward invariance around every obstacle circle.
 
-- `CbfObstacleFilter(double alpha)`
-- `CbfObstacleFilter defaultFilter()`
-- `ChassisVelocities filter( Translation2d robotPos, ChassisVelocities desired, List<CircularObstacle> obstacles, double...`
+## `AttcCbfSafetyFilter`
+
+**aTTC-CBF** (adversarial Time-to-Collision Control Barrier Function) filter using velocity-bounded reachability tubes for fast moving defenders:
+
+* `AdversarialObstacle` record (center, `vx`, `vy`, clearance radius)
+* `AttcCbfSafetyFilter(double alphaGain, double horizonSec, double maxSpeedMps)`
+* `effectiveTubeRadiusMeters(AdversarialObstacle obs)`: Returns the velocity-expanded reachability tube radius.
+* `filter(...)`: Clamps desired `ChassisVelocities` safely around moving opponents; fails closed to zero on non-finite inputs.

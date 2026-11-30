@@ -1,21 +1,17 @@
 # `yapl.core.trajectory`
 
-Public API types in `yapl.core.trajectory` (3 types).
+Zero-dependency adapter layer allowing [`YaplMotionController`](yapl-core.md) to follow Choreo, PathPlanner, BLine, or custom waypoint trajectories without pulling external JARs into `yapl-core`. See [How do I use PathPlanner, BLine, or Choreo with YAPL?](../../documentation/how-to/adapt-choreo-and-pathplanner.md).
 
-## `ExternalTrajectoryAdapters` (`class`)
+## `TrajectorySample`
 
-Lightweight adapter factories for wrapping Choreo, PathPlanner, and BLine-style paths into `TrajectorySource` without adding compile/runtime JAR dependencies to `yapl-core`.
+Immutable record holding sample timestamp (`s`), target field `Pose2d`, and feedforward `ChassisVelocities`.
 
-**Key constructors and methods:**
+## `TrajectorySource`
 
-- `TrajectorySource fromChoreoSampler( double totalTimeSeconds, BiFunction<Double, Boolean, Optional<TrajectorySample>> ...`
-- `TrajectorySource fromBlueOriginSampler( double totalTimeSeconds, AllianceFlipper flipper, DoubleFunction<Optional<Tra...`
-- `TrajectorySource fromPolylineWaypoints( List<Translation2d> blueWaypoints, Rotation2d startHeading, Rotation2d endHea...`
+Minimal interface (`sampleAt(double timestampSeconds, boolean flipForRed)` and `totalTimeSeconds()`) implemented by all external trajectory adapters.
 
-## `TrajectorySample` (`record`)
+## `ExternalTrajectoryAdapters`
 
-Immutable field-relative trajectory sample at a specific timestamp.
-
-## `TrajectorySource` (`interface`)
-
-Library-agnostic trajectory source contract so YAPL can execute Choreo, PathPlanner, BLine, or custom trajectories without depending on third-party runtime JARs.
+* `fromChoreoSampler(double totalTimeSeconds, ...)`: Wraps Choreo's `sampleAt(timeSec, flipForRed)` into a `TrajectorySource`.
+* `fromBlueOriginSampler(double totalTimeSeconds, AllianceFlipper flipper, ...)`: Wraps any Blue-only sampler and flips both pose and velocities for Red automatically.
+* `fromPolylineWaypoints(List<Pose2d> blueWaypoints, double cruiseSpeedMps)`: Converts a BLine-style waypoint list into a smooth `TrajectorySource`.
