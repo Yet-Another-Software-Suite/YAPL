@@ -2,16 +2,16 @@
 icon: arrows-turn-to-dots
 description: >-
   Compare developer-intended PathPlanner, BLine, and Choreo swerve setups against YAPL-only
-  and hybrid setups, including how each runs mechanism commands along a path.
+  and hybrid setups, with unified YaplNamedCommands mechanism triggers and troubleshooting.
 ---
 
 # How do I use PathPlanner, BLine, or Choreo with YAPL?
 
-You do not have to choose between a **GUI** (Graphical User Interface) path editor and YAPL's real-time safety layer. This guide shows three complete ways to wire a swerve drivetrain on **WPILib 2027** and **SystemCore** (FIRST's 2027 robot controller):
+You do not have to choose between a **GUI** (Graphical User Interface) path editor and YAPL's real-time safety layer. This guide shows three complete, self-contained ways to wire a swerve drivetrain on **WPILib 2027** and **SystemCore** (FIRST's 2027 robot controller):
 
-1. **Native (Developer-Intended):** How the [PathPlanner](https://pathplanner.dev/pplib-getting-started.html), [BLine](https://docs.bline.run/getting-started/quick-start/), or [Choreo](https://choreo.autos/choreolib/getting-started/) maintainers intend you to wire their library directly to a swerve drive.
+1. **Native (Developer-Intended, shown first by default):** How the [PathPlanner](https://pathplanner.dev/pplib-getting-started.html), [BLine](https://docs.bline.run/getting-started/quick-start/), or [Choreo](https://choreo.autos/choreolib/getting-started/) maintainers intend you to wire their library directly to a swerve drive.
 2. **YAPL-Only:** Running native YAPL with zero third-party pathing **vendor libraries** (external Java JAR packages).
-3. **Hybrid (Both Together):** Authoring paths in PathPlanner, BLine, or Choreo while routing velocity commands through YAPL's [`ExternalTrajectoryAdapters`](../../api-reference/packages/yapl-core-trajectory.md), [`CbfObstacleFilter`](avoid-dynamic-obstacles-cbf.md) / `AttcCbfSafetyFilter`, and single-source [`yapl.core.config`](../../api-reference/packages/yapl-core-config.md) sync.
+3. **Hybrid (Both Together):** Authoring paths in PathPlanner, BLine, or Choreo while routing velocity commands through YAPL's [`ExternalTrajectoryAdapters`](../../api-reference/packages/yapl-core-trajectory.md), [`CbfObstacleFilter`](avoid-dynamic-obstacles-cbf.md) / `AttcCbfSafetyFilter`, single-source [`yapl.core.config`](../../api-reference/packages/yapl-core-config.md) sync, and unified `YaplNamedCommands`.
 
 ## Before you start (Key Terms)
 
@@ -26,7 +26,8 @@ Every technical term used on this page is summarized below with a link to its fu
 * **[t-ratio handoff](../understanding/pure-fsm-and-polyline-following.md):** A normalized progress fraction (`0.0` to `1.0`) along a straight segment that tells the robot when to start blending smoothly into the next corner.
 * **[CBF & aTTC-CBF](avoid-dynamic-obstacles-cbf.md):** A **CBF** (Control Barrier Function) is a real-time velocity safety filter that smoothly deflects the robot around obstacles without stopping dead. **aTTC-CBF** (adversarial Time-to-Collision CBF) predicts a moving opponent's reachable area so your robot steers clear early.
 * **[`TrajectorySource`](../../api-reference/packages/yapl-core-trajectory.md):** A thin interface that lets YAPL follow any time-parameterized trajectory (Choreo, PathPlanner, or custom waypoints) without adding third-party runtime JARs to `yapl-core`.
-* **[`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md):** One Java record storing your robot's mass, **MOI** (Moment of Inertia, resistance to spinning), wheel radius, gearing, **COF** (Coefficient of Friction, wheel grip on carpet), and bumper dimensions so PathPlanner and Choreo never drift out of sync in **CI** (Continuous Integration, automated GitHub build checks).
+* **[`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md):** One shared Java record (your single source of truth) storing your robot's mass, **MOI** (Moment of Inertia, resistance to spinning), wheel radius, gearing, **COF** (Coefficient of Friction, wheel grip on carpet), and bumper dimensions so PathPlanner and Choreo never drift out of sync in **CI** (Continuous Integration, automated GitHub build checks).
+* **`YaplNamedCommands` & `YaplPathEvent`:** YAPL's unified command registry and built-in path event markers. Register each mechanism command once and reuse it in YAPL, PathPlanner, BLine, and Choreo.
 
 <figure><img src="../.gitbook/assets/yapl-three-modes-comparison.png" alt="Side-by-side architecture comparing Native PathPlanner/BLine/Choreo setup, YAPL-only setup, and Hybrid setup routing external trajectories through YAPL safety filters"><figcaption><p>Pick Native for simple fixed autos, YAPL-Only for zero-dependency dynamic pathfinding, or Hybrid to keep your favorite visual editor while adding live CBF opponent avoidance.</p></figcaption></figure>
 
@@ -56,10 +57,12 @@ PathPlanner's upstream Java examples still target **Commands v2** (`SubsystemBas
 
 ```java
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.PathPlannerAuto;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class SwerveSubsystem extends SubsystemBase {
@@ -84,6 +87,10 @@ public class SwerveSubsystem extends SubsystemBase {
             .map(a -> a == DriverStation.Alliance.Red)
             .orElse(false),
         this);
+  }
+
+  public Command loadExampleAuto() {
+    return new PathPlannerAuto("Example Auto");
   }
 }
 ```
@@ -115,7 +122,7 @@ public final class AutoRoutines {
 {% endtab %}
 
 {% tab title="Hybrid (PathPlanner + YAPL)" %}
-Keep PathPlanner's GUI for drawing `settings.json` and `navgrid.json`, sync your robot physics from Java so they never drift, and route robot velocity commands through YAPL's [CBF safety filter](avoid-dynamic-obstacles-cbf.md).
+Keep PathPlanner's GUI for drawing `settings.json` and `navgrid.json`, sync your robot physics from Java so they never drift, and route PathPlanner's velocity output through YAPL's [CBF safety filter](avoid-dynamic-obstacles-cbf.md).
 
 <figure><img src="../.gitbook/assets/yapl-single-source-config-sync.png" alt="Pipeline from YaplRobotPhysicalSpec to PathPlannerConfigSync and ChoreoConfigSync verified by checkYaplConfigSync in CI"><figcaption><p>Define physical constants once in YaplRobotPhysicalSpec, sync settings.json and *.chor automatically, and fail automated CI with checkYaplConfigSync if a GUI edit drifts.</p></figcaption></figure>
 
@@ -123,7 +130,7 @@ Keep PathPlanner's GUI for drawing `settings.json` and `navgrid.json`, sync your
 {% step %}
 ### Sync PathPlanner settings from Java
 
-Call [`PathPlannerConfigSync.syncSettingsFile(...)`](../../api-reference/packages/yapl-core-config.md) from your canonical [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md). YAPL uses read-modify-write merging so your `pathFolders`, `autoFolders`, and `robotFeatures` are never erased.
+Call [`PathPlannerConfigSync.syncSettingsFile(...)`](../../api-reference/packages/yapl-core-config.md) from your shared [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md). YAPL uses read-modify-write merging so your `pathFolders`, `autoFolders`, and `robotFeatures` are never erased.
 
 ```java
 import java.nio.file.Path;
@@ -140,9 +147,40 @@ YaplConfigDriftChecker.assertFilesInSync(myRobotSpec, settingsPath, null);
 {% endstep %}
 
 {% step %}
-### Route PathPlanner output through YAPL safety
+### Wrap PathPlanner's output consumer with YAPL safety
 
-Wrap your `driveRobotRelative` consumer so PathPlanner's commanded `ChassisVelocities` pass through YAPL's [`AttcCbfSafetyFilter`](../../api-reference/packages/yapl-core-safety.md) (or [`CbfObstacleFilter`](avoid-dynamic-obstacles-cbf.md)) before reaching the swerve modules.
+Pass PathPlanner's commanded robot-relative speeds through [`CbfObstacleFilter`](avoid-dynamic-obstacles-cbf.md) (or `AttcCbfSafetyFilter`) before sending them to your swerve modules:
+
+```java
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import yapl.core.safety.CbfObstacleFilter;
+
+AutoBuilder.configure(
+    swerve::getPose,
+    swerve::resetPose,
+    swerve::getRobotRelativeSpeeds,
+    (speeds, feedforwards) -> {
+      ChassisVelocities safe =
+          cbfFilter.filter(
+              swerve.getPose().getTranslation(),
+              new ChassisVelocities(
+                  speeds.vxMetersPerSecond,
+                  speeds.vyMetersPerSecond,
+                  speeds.omegaRadiansPerSecond),
+              liveObstaclesSupplier.get());
+      swerve.driveRobotRelative(safe);
+    },
+    new PPHolonomicDriveController(
+        new PIDConstants(5.0, 0.0, 0.0),
+        new PIDConstants(5.0, 0.0, 0.0)),
+    RobotConfig.fromGUISettings(),
+    shouldFlipForRed,
+    swerve);
+```
 
 **Check it:** Place a simulated opponent in the robot's corridor in desktop simulation. The robot deflects smoothly around the defender instead of colliding.
 {% endstep %}
@@ -220,12 +258,46 @@ public final class PolylineAutos {
 {% endtab %}
 
 {% tab title="Hybrid (BLine + YAPL)" %}
-Use **BLine Web** to visually design and preview fast geometric paths with [`AutoHandoffGenerator`](coupled-accel-and-path-cache.md) corner radii, then choose either integration:
+Keep **BLine Web** and `FollowPath.Builder` for fast polyline path authoring while routing BLine's robot-relative output through YAPL's [`CbfObstacleFilter`](avoid-dynamic-obstacles-cbf.md) (or `AttcCbfSafetyFilter`) so moving opponents trigger live safety deflection:
 
-1. Pass BLine's exported waypoint poses into [`ExternalTrajectoryAdapters.fromPolylineWaypoints(...)`](../../api-reference/packages/yapl-core-trajectory.md) so YAPL's [`YaplMotionController`](../understanding/pure-fsm-and-polyline-following.md), [`CoupledSwerveAccelLimiter`](coupled-accel-and-path-cache.md), and [`AttcCbfSafetyFilter`](../../api-reference/packages/yapl-core-safety.md) execute the path.
-2. Keep BLine's `FollowPath` command for static open-field segments and wrap its `driveRobotRelative` consumer with YAPL's [`CbfObstacleFilter`](avoid-dynamic-obstacles-cbf.md) so dynamic opponents still trigger live safety deflection.
+```java
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.lib.BLine.FollowPath;
+import frc.robot.lib.BLine.Path;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import yapl.core.safety.CbfObstacleFilter;
 
-**Check it:** Verify that your [`DriveInterface`](../tutorials/first-auto-path/step-1-drive-interface.md) consumer receives **robot-relative** `ChassisVelocities` (never field-relative) in both native BLine and hybrid modes.
+FollowPath.Builder safeBLineBuilder =
+    new FollowPath.Builder(
+            driveSubsystem,
+            driveSubsystem::getPose,
+            driveSubsystem::getRobotRelativeSpeeds,
+            (ChassisSpeeds rawSpeeds) -> {
+              ChassisVelocities safe =
+                  cbfFilter.filter(
+                      driveSubsystem.getPose().getTranslation(),
+                      new ChassisVelocities(
+                          rawSpeeds.vxMetersPerSecond,
+                          rawSpeeds.vyMetersPerSecond,
+                          rawSpeeds.omegaRadiansPerSecond),
+                      liveObstaclesSupplier.get());
+              driveSubsystem.driveRobotRelative(safe);
+            },
+            new PIDController(2.0, 0.0, 0.0),
+            new PIDController(1.0, 0.0, 0.0),
+            new PIDController(0.2, 0.0, 0.0))
+        .withDefaultShouldFlip()
+        .withTRatioBasedTranslationHandoffs(true);
+
+Path firstStraight = new Path("first-straight");
+Command safeAuto =
+    safeBLineBuilder.withPoseReset(driveSubsystem::resetPose).build(firstStraight);
+safeBLineBuilder.withPoseReset(ignored -> {});
+```
+
+**Check it:** Confirm `driveRobotRelative` receives **robot-relative** speeds and that placing a dynamic opponent on the segment deflects the robot around the obstacle instead of driving straight through it.
 {% endtab %}
 {% endtabs %}
 
@@ -358,20 +430,63 @@ If you have a Blue-only sampler that does not flip itself, wrap it with `Externa
 
 ---
 
-## Running Mechanism Commands Along a Path
+## Running Mechanism Commands Along a Path (Unified `YaplNamedCommands`)
 
-Autonomous routines rarely just drive; they deploy an intake, spin up a flywheel, or raise an arm **while** the swerve base is still moving. Each library triggers mechanism commands differently:
+Autonomous routines rarely just drive; they deploy an intake, spin up a flywheel, or raise an arm **while** the swerve base is moving. With YAPL's unified **`YaplNamedCommands`** registry, you register each mechanism command **once** and automatically export it to **PathPlanner**, **BLine**, **Choreo**, and YAPL's built-in **`YaplPathEvent`** markers (with zero third-party runtime JARs inside YAPL):
 
-<figure><img src="../.gitbook/assets/yapl-mechanism-triggers-along-path.png" alt="Timeline showing intake deploy, flywheel spin-up, arm raise, and score firing along a path, with comparison cards for PathPlanner NamedCommands, BLine EventTrigger, Choreo atTime/bind, and YAPL Commands v3 coroutines"><figcaption><p>PathPlanner, BLine, and Choreo bind string event names from a path file to Java commands, while YAPL runs mechanism triggers directly in compiler-checked Commands v3 code.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/yapl-mechanism-triggers-along-path.png" alt="Timeline showing intake deploy, flywheel spin-up, arm raise, and release firing along a path, exported from YaplNamedCommands to PathPlanner, BLine, Choreo, and YAPL built-in YaplPathEvent markers"><figcaption><p>Register each mechanism action once in YaplNamedCommands, then bind all commands to PathPlanner, BLine, Choreo, or YAPL's built-in YaplPathEvent triggers.</p></figcaption></figure>
 
-| Library | How Events Are Defined | Trigger Basis | Catch to Watch Out For |
+| Library | Native Registration API | Unified YAPL Export One-Liner | Trigger Basis |
 | --- | --- | --- | --- |
-| **[PathPlanner](https://pathplanner.dev/pplib-named-commands.html)** | GUI Event Markers + `NamedCommands.registerCommand(name, cmd)` | Path progress position | Must register all named commands **before** `AutoBuilder.configure(...)` or loading autos; names are case-sensitive. |
-| **[BLine](https://docs.bline.run/concepts/event-triggers/)** | `Path.EventTrigger(tRatio, key)` + `FollowPath.registerEventTrigger(key, cmd)` | Segment `t-ratio` (`0.0` to `1.0`) | Watch subsystem requirement conflicts if two overlapping events claim the same mechanism. |
-| **[Choreo](https://choreo.autos/choreolib/auto-factory/)** | GUI Event Markers + `autoFactory.bind(name, cmd)` or `trajectory.atTime(name)` | Exact elapsed timestamp (or `atPose(...)`) | Time-based triggers still fire even if the robot is delayed by defense; use `atPose(...)` when position matters. |
-| **YAPL (Commands v3)** | Plain Java coroutine running alongside [`YaplCommands3`](../../api-reference/packages/yapl-commands3.md) | Live remaining distance or field pose | No GUI string keys to mistype; always add `.whenCanceled(...)` so mechanisms stop safely on abort. |
+| **[PathPlanner](https://pathplanner.dev/pplib-named-commands.html)** | `NamedCommands.registerCommand(name, cmd)` | `YaplNamedCommands.bindAllToPathPlanner(NamedCommands::registerCommand)` | GUI Event Marker position |
+| **[BLine](https://docs.bline.run/concepts/event-triggers/)** | `FollowPath.registerEventTrigger(key, cmd)` | `YaplNamedCommands.bindAllToBLine(FollowPath::registerEventTrigger)` | Segment `t-ratio` (`0.0` to `1.0`) |
+| **[Choreo](https://choreo.autos/choreolib/auto-factory/)** | `autoFactory.bind(name, cmd)` / `atTime(name)` | `YaplNamedCommands.bindAllToChoreo(autoFactory::bind)` | Elapsed timestamp or `atPose(...)` |
+| **YAPL Built-In** | `YaplNamedCommands.register(name, factory)` | Built into `YaplNamedCommands.pathfindWithEvents(...)` | `atProgress`, `atRemainingDistance`, `atTime`, or `atPose` |
 
 {% tabs %}
+{% tab title="Unified YAPL Setup (Works with All 4)" %}
+Register your mechanism commands once during robot startup, export them to whichever external pathers your team uses, and attach `YaplPathEvent` markers directly to YAPL paths:
+
+```java
+package first.robot;
+
+import java.util.List;
+import org.wpilib.command3.Command;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import yapl.commands3.YaplNamedCommands;
+import yapl.core.YaplMotionController;
+import yapl.core.events.YaplPathEvent;
+
+public final class AutoEventsSetup {
+  private AutoEventsSetup() {}
+
+  public static void registerAllMechanisms(Intake intake, Shooter shooter, Arm arm) {
+    YaplNamedCommands.register("deployIntake", intake::deployAndRun);
+    YaplNamedCommands.register("spinUpShooter", shooter::spinUp);
+    YaplNamedCommands.register("raiseArm", arm::raiseToScore);
+
+    // Export the exact same registry to any external pather you also use:
+    // YaplNamedCommands.bindAllToPathPlanner(NamedCommands::registerCommand);
+    // YaplNamedCommands.bindAllToBLine(FollowPath::registerEventTrigger);
+    // YaplNamedCommands.bindAllToChoreo(autoFactory::bind);
+  }
+
+  public static Command scoreWithEvents(YaplMotionController controller) {
+    Pose2d scoringPose = new Pose2d(5.2, 4.0, new Rotation2d());
+    List<YaplPathEvent> events =
+        List.of(
+            YaplPathEvent.atTime(0.0, "deployIntake"),
+            YaplPathEvent.atProgress(0.4, "spinUpShooter"),
+            YaplPathEvent.atRemainingDistance(1.5, "raiseArm"));
+    return YaplNamedCommands.pathfindWithEvents(controller, scoringPose, events);
+  }
+}
+```
+
+**Check it:** Slow the robot down mid-path in simulation. Confirm `"raiseArm"` waits until the robot is actually within `1.5 m` of `scoringPose` instead of firing early on a fixed timer.
+{% endtab %}
+
 {% tab title="PathPlanner Event Markers" %}
 Register every named command **before** calling `AutoBuilder.configure(...)` or constructing any `PathPlannerAuto` (see [PathPlanner Named Commands](https://pathplanner.dev/pplib-named-commands.html)):
 
@@ -379,7 +494,7 @@ Register every named command **before** calling `AutoBuilder.configure(...)` or 
 import com.pathplanner.lib.auto.NamedCommands;
 
 NamedCommands.registerCommand("deployIntake", intake.deployAndRun());
-NamedCommands.registerCommand("spinUpShooter", shooter.spinUpCommand());
+NamedCommands.registerCommand("spinUpShooter", shooter.spinUp());
 ```
 {% endtab %}
 
@@ -390,7 +505,7 @@ Attach a `Path.EventTrigger(tRatio, key)` in BLine Web (or Java) and register th
 import frc.robot.lib.BLine.FollowPath;
 
 FollowPath.registerEventTrigger("deployIntake", intake.deployAndRun());
-FollowPath.registerEventTrigger("spinUpShooter", shooter.spinUpCommand());
+FollowPath.registerEventTrigger("spinUpShooter", shooter.spinUp());
 ```
 {% endtab %}
 
@@ -398,70 +513,27 @@ FollowPath.registerEventTrigger("spinUpShooter", shooter.spinUpCommand());
 Bind markers globally on `AutoFactory`, or per trajectory using `atTime(...)` / `atPose(...)` triggers (see [Choreo Auto Factory](https://choreo.autos/choreolib/auto-factory/)):
 
 ```java
-// Global binding across all routines:
 autoFactory.bind("deployIntake", intake.deployAndRun());
 
-// Per-trajectory trigger inside an AutoRoutine:
 AutoTrajectory toScore = routine.trajectory("StartToScore");
-toScore.atTime("spinUpShooter").onTrue(shooter.spinUpCommand());
-toScore.atPose("raiseArm", 0.30, 0.15).onTrue(arm.raiseToScoreCommand());
+toScore.atTime("spinUpShooter").onTrue(shooter.spinUp());
+toScore.atPose("raiseArm", 0.30, 0.15).onTrue(arm.raiseToScore());
 ```
-{% endtab %}
-
-{% tab title="YAPL Mechanism Triggers" %}
-In YAPL Commands v3, fork your path and watch live remaining path distance (or robot pose) inside a coroutine. Because it is plain Java, the compiler catches typos and mechanisms only fire when the robot physically reaches the zone (even if a defender slows you down):
-
-```java
-package first.robot;
-
-import org.wpilib.command3.Command;
-import org.wpilib.math.geometry.Pose2d;
-import yapl.commands3.YaplCommands3;
-import yapl.core.YaplMotionController;
-
-public final class PathWithMechanisms {
-  private PathWithMechanisms() {}
-
-  public static Command driveAndPrepareScore(
-      YaplMotionController controller,
-      Pose2d scoringPose,
-      Runnable startIntake,
-      Runnable raiseArm,
-      Runnable stopMechanisms) {
-    return Command.noRequirements()
-        .executing(
-            coroutine -> {
-              var driveTask = coroutine.fork(YaplCommands3.pathfindToPose(controller, scoringPose));
-              startIntake.run();
-              boolean armRaised = false;
-              while (!driveTask.isDone()) {
-                double remainingMeters =
-                    controller.getPose().getTranslation().getDistance(scoringPose.getTranslation());
-                if (!armRaised && remainingMeters < 1.5) {
-                  raiseArm.run();
-                  armRaised = true;
-                }
-                coroutine.yield();
-              }
-            })
-        .whenCanceled(stopMechanisms)
-        .named("DriveAndPrepareScore");
-  }
-}
-```
-
-**Check it:** Slow the robot down mid-path in simulation. Confirm `raiseArm` waits until the robot is actually within `1.5 m` of `scoringPose` instead of firing early on a fixed timer, and confirm `stopMechanisms` runs if you cancel the command early.
 {% endtab %}
 {% endtabs %}
 
 ---
 
-## If it did not work
+## Troubleshooting
 
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
-| Robot drives backward or sideways on start | Passed field-relative speeds into a robot-relative consumer | Verify `driveRobotRelative` converts field-relative commands once, never twice. |
-| Red alliance auto starts on the Blue side | Double-flipping or missing alliance flip supplier | Flip in **one** place only: either inside the native library or inside `ExternalTrajectoryAdapters.fromBlueOriginSampler(...)`. |
+| Robot drives backward or sideways on start | Passed field-relative speeds into a robot-relative consumer (or inverted gyro sign) | Verify `driveRobotRelative` converts field-relative commands once, never twice, and confirm counterclockwise rotation increases gyro angle. |
+| Robot twitches at the start of auto | Swerve wheel modules were not pointed along the opening path direction | Pre-orient swerve modules toward the first leg before enabling (or run a brief pre-match module alignment step). |
+| Red alliance auto starts on the Blue side | Missing alliance flip supplier or double-flipping | Flip in **one** place only: either inside the native library or inside `ExternalTrajectoryAdapters.fromBlueOriginSampler(...)`. |
 | `checkYaplConfigSync` fails in CI | Someone edited mass, gearing, or bumpers in the PathPlanner or Choreo GUI | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) in Java and re-run `syncSettingsFile` / `syncChorFile`. |
-| PathPlanner or BLine event marker never fires | Name typo or command registered after loading the path/auto | Register `NamedCommands` / `FollowPath.registerEventTrigger` **before** building autos and check exact capitalization. |
+| Event marker never fires | Name typo, wrong capitalization, or registered after loading autos | Use `YaplNamedCommands.register(...)` at robot startup **before** `AutoBuilder.configure(...)` or building autos, and check exact spelling. |
+| Mechanism stops unexpectedly mid-path | Two overlapping event commands claimed the same subsystem requirement | Split mechanism actions cleanly or use `YaplPathEvent.atRemainingDistance(...)` so the second action waits until the first finishes. |
 | BLine teleports odometry mid-auto | Forgot to clear `pathBuilder.withPoseReset(...)` after the first path | Call `pathBuilder.withPoseReset(ignored -> {})` immediately after building the opening auto path. |
+| Robot slows down or oscillates in a narrow gap | Obstacle inflation radius or CBF safety margin is larger than the gap width | Inspect the inflated `NavGrid` and CBF bubble in [AdvantageScope](../tutorials/first-auto-path/step-4-simulate-and-advantagescope.md) and tune margin/alpha cleanly. |
+| Robot never finishes near the goal pose | End position or heading tolerance is tighter than physical swerve deadband | Relax `positionToleranceMeters` (start around `0.05 m`) and `headingToleranceRad` (start around `3 deg`), then tighten after tuning PID. |
