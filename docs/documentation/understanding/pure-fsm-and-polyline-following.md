@@ -1,14 +1,29 @@
 ---
-icon: brain
+icon: diagram-project
+description: >-
+  Visual explanation of YaplMotionController's finite state machine, BitSet Theta* line-of-sight
+  smoothing, t-ratio waypoint handoffs, and velocity-seeded polar lock-in.
 ---
 
 # How the Pure-FSM & Polyline Follower Work
 
-YAPL's `YaplMotionController` moves through four explicit states instead of nesting fragile command decorators:
+Rather than mixing pathfinding, spline sampling, and obstacle avoidance into tangled command groups, YAPL runs one deterministic **FSM** (Finite State Machine) inside [`YaplMotionController`](../../api-reference/packages/yapl-core.md).
 
-1. **`PATHFINDING`**: `BitSetThetaStarPathfinder` searches the `NavGrid` using any-angle line-of-sight checks. Unlike plain A* (which produces jagged 45°/90° staircases), Theta* connects visible waypoints directly so the robot drives natural straight lines around corners.
-2. **`FOLLOWING`**: `PolylineFollower` projects your robot's current position onto the active segment `(P_i → P_{i+1})`. When the normalized projection `proj` crosses `clamp(1 - r / L, 0, 1)`, it hands off smoothly to the next segment, no circling around missed waypoints!
-3. **`APPROACHING`**: Inside `terminalHandoffRadiusMeters`, `PolarDriveToPose` takes over for crisp final X/Y/heading alignment.
-4. **`ARRIVED` / `STALLED`**: Once within position & heading tolerances, `isFinished()` becomes `true`. If a defender pins you longer than `stallTimeoutSeconds`, the FSM transitions safely to `STALLED` instead of hanging your autonomous routine forever.
+## Key Terms on This Page
 
-<figure><img src="../.gitbook/assets/yapl-tratio-and-thetastar.png" alt="BitSet Theta* vs A* and PolylineFollower t-ratio handoff"><figcaption><p>Left: Theta* removes grid staircase artifacts. Right: t-ratio handoff smoothly transitions corners while Cross-Track Error (CTE) PID pulls the robot onto the line.</p></figcaption></figure>
+* **FSM (Finite State Machine):** A controller that is always in exactly one named state (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, or `FAULT`), making debugging in AdvantageScope effortless.
+* **BitSet Theta\*:** An any-angle grid pathfinder. Unlike standard A* (which zig-zags in 45-degree steps), Theta* runs a line-of-sight check across the [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) so straight open corridors become single straight legs (while still checking both orthogonal cells on diagonal steps so it never clips a corner).
+* **t-ratio handoff:** A progress fraction (`0.0` to `1.0`) along the current leg that starts steering toward the next waypoint slightly early so the robot glides smoothly around corners instead of stopping at every vertex.
+* **Polar close-in alignment ([`PolarDriveToPose`](../../api-reference/packages/yapl-core-control.md)):** Once remaining polyline path distance drops below the handoff radius, YAPL seeds [`PolarDriveToPose`](../../api-reference/packages/yapl-core-control.md) with the polyline follower's exact last commanded velocity (zero braking jerk!) and locks precisely onto the final `(x, y, heading)`.
+
+<figure><img src="../.gitbook/assets/yapl-fsm-state-transitions.png" alt="State machine diagram of YaplMotionController showing IDLE, FOLLOWING_POLYLINE, CLOSE_IN_ALIGN, FINISHED, and FAULT/CANCELED transitions"><figcaption><p>Every 20 ms tick executes one clean state. Canceling or encountering a completely blocked path transitions immediately to zero velocity.</p></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/yapl-tratio-and-thetastar.png" alt="Visual comparison of jagged A* grid path vs smooth BitSet Theta* line-of-sight polyline with t-ratio corner handoff"><figcaption><p>BitSet Theta* collapses stair-stepped grid cells into clean straight legs, and t-ratio handoffs blend corners without losing speed.</p></figcaption></figure>
+
+## Why Remaining Path Distance Gates the Handoff
+
+YAPL triggers `CLOSE_IN_ALIGN` based on **remaining polyline path distance** (not straight-line Euclidean distance to the goal). That prevents a subtle bug where a robot on the wrong side of a thin field wall switches to straight-line close-in alignment prematurely and drives into the wall.
+
+## Why Velocity Seeding Matters
+
+When [`YaplMotionController`](../../api-reference/packages/yapl-core.md) switches from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN`, it reads `polylineFollower.getLastCommandedVelocities()` and passes it to `closeInAligner.seedVelocity(...)`. Without seeding, the slew-rate limiter would reset to `0.0 m/s` and cause a sharp braking jolt right before the scoring target.

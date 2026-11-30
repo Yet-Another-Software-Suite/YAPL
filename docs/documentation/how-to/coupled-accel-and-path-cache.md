@@ -1,97 +1,75 @@
+---
+icon: gauge-high
+description: >-
+  Prevent wheel slip and robot tip-over with CoupledSwerveAccelLimiter, cache Theta* paths
+  with BoundedPathCache, and auto-size corner handoff radii with AutoHandoffGenerator.
+---
+
 # How do I limit coupled swerve acceleration, cache paths, and auto-generate corner handoffs?
 
-Use this guide to protect a 2027 swerve drivetrain from wheel slip and tip-over, avoid repeating identical pathfinder searches, and compute safe corner speeds around intermediate waypoints.
+High-power 2027 swerve drives can easily command more acceleration than carpet traction or a tall elevator's center of gravity can support. YAPL bundles three utilities to keep fast autos smooth, traction-safe, and under budget on **SystemCore**.
 
-## Before you start
+## Key Terms on This Page
 
-This guide assumes you already have `yapl-core` installed and a working `YaplMotionController` (see [Install YAPL](../tutorials/install-yapl.md) and [Your First Auto Path](../tutorials/first-auto-path/README.md)).
+* **[`CoupledSwerveAccelLimiter`](../../api-reference/packages/yapl-core-control.md):** Caps commanded `ChassisVelocities` against three physical ceilings at once: **motor back-EMF torque taper** (motors lose torque at high speed), **carpet skid traction** (`mu * g`), and **CG (Center of Gravity) tilt-over**, plus angular acceleration limiting and an **X-lock defense gate**.
+* **[`BoundedPathCache`](../../api-reference/packages/yapl-core-nav.md):** A 120-entry **LRU** (Least Recently Used) cache for [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries that automatically invalidates whenever you bump `setObstacleEpoch(...)`.
+* **[`AutoHandoffGenerator`](../../api-reference/packages/yapl-core-control.md):** Computes safe corner handoff radii (minimum `0.05 m`) and corner speed caps automatically from polyline turn angles and lateral acceleration limits.
 
-## Add all three motion upgrades
+<figure><img src="../.gitbook/assets/yapl-coupled-swerve-accel-limits.png" alt="Graph of CoupledSwerveAccelLimiter effective acceleration ceiling combining motor back-EMF torque taper, carpet skid limit, and center-of-gravity tilt-over cap"><figcaption><p>CoupledSwerveAccelLimiter enforces the lowest of three physical limits at every speed so your robot accelerates hard off the line without tipping or skidding.</p></figcaption></figure>
 
 {% stepper %}
 {% step %}
-### Limit chassis acceleration across motor, tilt, and carpet grip
+### Limit swerve acceleration with `CoupledSwerveAccelLimiter`
 
-`CoupledSwerveAccelLimiter` caps desired `ChassisVelocities` every 20 ms loop using three physical limits: motor back-EMF forward taper (`a_max * (1 - v / v_max)`), center-of-gravity (CG) tilt-over acceleration (`g * min(L, W) / (2 * h) * safetyFactor`), and circular carpet friction skid (`mu * g`). It also includes an X-lock defense planting gate that zeros chassis motion under heavy defense.
+Create one limiter from [`CoupledSwerveAccelLimiter.Config.defaultSwerve()`](../../api-reference/packages/yapl-core-control.md) (or your measured robot parameters) and filter desired velocities every 20 ms:
 
 ```java
-// Fragment: fields in your drive subsystem (package first.robot.subsystems)
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.control.CoupledSwerveAccelLimiter;
 
-private final CoupledSwerveAccelLimiter accelLimiter =
+CoupledSwerveAccelLimiter limiter =
     new CoupledSwerveAccelLimiter(CoupledSwerveAccelLimiter.Config.defaultSwerve());
 
-public ChassisVelocities limitChassisCommand(
-    ChassisVelocities desired, boolean defensePlantActive, double dtSeconds) {
-  accelLimiter.setXLockDefenseActive(defensePlantActive);
-  return accelLimiter.limit(desired, dtSeconds);
-}
+// Call inside your 20 ms drive loop:
+ChassisVelocities tractionSafe = limiter.limit(desiredSpeeds, 0.02);
 ```
 
-**Check it:** Command a step from `0` to `4.8 m/s` in simulation with `dtSeconds = 0.02`. Confirm `vx` ramps at or below `accelLimiter.maxTiltAccelMps2() * 0.02`, and drops immediately to `(0, 0, 0)` when `defensePlantActive` is `true`.
+When defending or bracing for a hit, call `limiter.setXLockDefenseActive(true)` to engage the X-lock defense gate cleanly.
+
+**Check it:** Command an instant `0 -> 4.5 m/s` step in simulation and plot speed in AdvantageScope. Confirm the slope stays capped by `limiter.maxTiltAccelMps2()` and tapers smoothly as speed approaches free speed.
 {% endstep %}
 
 {% step %}
-### Cache repeated pathfinder queries with obstacle-epoch invalidation
+### Cache repeated pathfinder lookups with `BoundedPathCache`
 
-`BoundedPathCache` stores up to `120` recent start-to-goal paths (default `0.8 m` endpoint tolerance) in an LRU map and automatically clears stale paths whenever your dynamic obstacle map epoch increments.
+Wrap [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries with [`BoundedPathCache`](../../api-reference/packages/yapl-core-nav.md) and bump `setObstacleEpoch(...)` whenever a disabled robot is promoted or demoted in [`NavGrid`](../../api-reference/packages/yapl-core-nav.md):
 
 ```java
-// Fragment: wrap BitSetThetaStarPathfinder with BoundedPathCache
-import java.util.List;
-import java.util.Optional;
-import org.wpilib.math.geometry.Translation2d;
-import yapl.core.nav.BitSetThetaStarPathfinder;
 import yapl.core.nav.BoundedPathCache;
 
-private final BoundedPathCache pathCache = new BoundedPathCache(120, 0.8);
-
-public List<Translation2d> findPathCached(
-    BitSetThetaStarPathfinder pathfinder,
-    Translation2d start,
-    Translation2d goal,
-    long obstacleEpoch) {
-  Optional<List<Translation2d>> cached = pathCache.lookup(start, goal, obstacleEpoch);
-  if (cached.isPresent()) {
-    return cached.get();
-  }
-  List<Translation2d> fresh = pathfinder.findPath(start, goal).orElse(List.of(start, goal));
-  pathCache.put(start, goal, fresh, obstacleEpoch);
-  return fresh;
+BoundedPathCache pathCache = new BoundedPathCache();
+var cached = pathCache.lookup(startPos, goalPos);
+if (cached.isEmpty()) {
+  var planned = pathfinder.findPath(startPos, goalPos);
+  planned.ifPresent(waypoints -> pathCache.put(startPos, goalPos, waypoints));
 }
 ```
 
-**Check it:** Query twice with endpoints within `0.8 m` on the same `obstacleEpoch`, then increment `obstacleEpoch` by `1`. Confirm the second call is a cache hit and the incremented epoch clears stale entries automatically.
+**Check it:** Query the same `(start, goal)` twice and confirm the second call hits the cache in microseconds, then increment `pathCache.setObstacleEpoch(epoch + 1)` and confirm stale paths are ignored.
 {% endstep %}
 
 {% step %}
-### Generate automatic corner handoff radii and velocity caps
+### Auto-generate corner handoff profiles with `AutoHandoffGenerator`
 
-`AutoHandoffGenerator.generate(...)` inspects each interior waypoint turn angle and adjacent segment length, returning a `WaypointProfile` with a safe handoff radius (minimum `0.05 m`) and a lateral-acceleration-bounded corner speed.
+Feed your waypoint list into [`AutoHandoffGenerator.generate(...)`](../../api-reference/packages/yapl-core-control.md) to compute per-waypoint handoff radii and safe corner speeds automatically instead of hand-tuning every turn.
 
-```java
-// Fragment: pre-process waypoints before passing to PolylineFollower
-import java.util.List;
-import org.wpilib.math.geometry.Translation2d;
-import yapl.core.control.AutoHandoffGenerator;
-import yapl.core.control.AutoHandoffGenerator.WaypointProfile;
-
-List<Translation2d> waypoints =
-    List.of(
-        new Translation2d(0.0, 0.0),
-        new Translation2d(2.0, 0.0),
-        new Translation2d(2.0, 2.0));
-
-List<WaypointProfile> profiles = AutoHandoffGenerator.generate(waypoints, 4.5, 6.0, 0.9);
-```
-
-**Check it:** Inspect `profiles.get(1)` on the 90-degree turn above. Confirm `handoffRadiusMeters() >= 0.05` and `maxCornerSpeedMps() < 4.5 * 0.9`.
+**Check it:** Confirm sharp 90-degree corners receive lower speed caps than gentle 15-degree bends, and every radius stays [`>= AutoHandoffGenerator.MIN_AUTO_RADIUS_METERS`](../../api-reference/packages/yapl-core-control.md) (`0.05 m`).
 {% endstep %}
 {% endstepper %}
 
-## If it did not work
+## Troubleshooting
 
-- **Robot feels sluggish off the line:** Check `cgHeightMeters` and `tiltSafetyFactor` in `CoupledSwerveAccelLimiter.Config`. Setting `cgHeightMeters` taller than your real robot lowers `maxTiltAccelMps2()`.
-- **Cache returns an old route after an obstacle moves:** Make sure your obstacle updater increments `obstacleEpoch` whenever dynamic opponent circles change on the `NavGrid`.
-- **Corner speed is too slow on sweeping turns:** Raise `maxLateralAccelMps2` or `safetyFactor` (up to `1.0`) after verifying carpet grip on SystemCore.
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| Robot feels sluggish right after enabling | Forgot to call `limiter.reset(vx, vy, omega)` when switching from manual to auto | Seed `limiter.reset(...)` with measured chassis speeds on mode transitions. |
+| Cached path drives into a newly stalled robot | `setObstacleEpoch(...)` was not incremented after updating [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) | Increment the obstacle epoch every time [`DisabledRobotObstaclePromoter.stampIntoNavGrid(...)`](../../api-reference/packages/yapl-core-nav.md) changes blocked cells. |

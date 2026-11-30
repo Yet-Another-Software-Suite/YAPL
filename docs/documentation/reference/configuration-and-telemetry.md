@@ -1,32 +1,41 @@
 ---
-icon: table
+icon: sliders
+description: >-
+  Complete reference of YAPL configuration defaults, NT4 and DataLog telemetry keys,
+  and master troubleshooting table.
 ---
 
 # Configuration, Telemetry & Troubleshooting
 
-## `MotionConstraints` defaults
+Quick lookup for YAPL's default limits, **NT4** (NetworkTables 4) / **DataLog** (`.wpilog`) telemetry keys, and common symptoms on **SystemCore** and desktop simulation.
 
-| Field | `defaultSwerve()` | What it controls |
+## `MotionConstraints.defaultSwerve()` Reference
+
+| Parameter | Default | Units | Meaning |
+| --- | --- | --- | --- |
+| Max translation speed | `4.5` | `m/s` | Ceiling on linear chassis velocity |
+| Max translation accel | `6.0` | `m/s^2` | Ceiling on linear chassis acceleration |
+| Max angular speed | `2 * pi` | `rad/s` | Ceiling on chassis spin rate (`omega`) |
+| Position tolerance | `0.05` | `m` | Distance error considered arrived |
+| Heading tolerance | `0.05` | `rad` (~2.9 deg) | Angle error considered arrived |
+
+## `YaplTelemetry` NT4 & DataLog Keys
+
+When you instantiate [`new YaplTelemetry("YAPL")`](../../api-reference/packages/yapl-core-telemetry.md) (or [`new YaplTelemetry("YAPL", dataLog)`](../../api-reference/packages/yapl-core-telemetry.md)), YAPL publishes:
+
+| Key | Type | Units | Description |
+| --- | --- | --- | --- |
+| `YAPL/CurrentPose` | `Pose2d` struct | `m`, `rad` | Measured robot pose passed into `publish(...)` |
+| `YAPL/ActiveGoal` | `Pose2d` struct | `m`, `rad` | Active goal pose (flipped for Red when applicable) |
+| `YAPL/State` | `String` | enum name | Current [`YaplMotionController.MotionState`](../../api-reference/packages/yapl-core.md) |
+| `YAPL/CrossTrackErrorMeters` | `double` | `m` | Perpendicular distance from the active polyline leg |
+
+## Troubleshooting
+
+| Symptom | Likely Cause | Fix |
 | --- | --- | --- |
-| `maxLinearMps` | `4.5 m/s` | Peak cruise speed along the polyline |
-| `maxLinearAccelMps2` | `4.5 m/s²` | Acceleration cap (lower this when elevator is raised!) |
-| `maxAngularRadPerSec` | `2π rad/s` | Peak chassis turn rate |
-| `positionToleranceMeters` | `0.05 m` | Final X/Y arrival tolerance |
-| `headingToleranceRad` | `3.0°` | Final heading arrival tolerance |
-| `terminalHandoffRadiusMeters` | `0.80 m` | Distance where `PolylineFollower` hands off to `PolarDriveToPose` |
-| `stallTimeoutSeconds` | `5.0 s` | Safety cutoff if pinned by defense |
-
-## `YaplTelemetry` DataLog topics
-
-| Topic | Type | Description |
-| --- | --- | --- |
-| `YAPL/State` | `String` | Current `MotionState` (`IDLE`, `PATHFINDING`, `FOLLOWING`, `APPROACHING`, `ARRIVED`, `STALLED`) |
-| `YAPL/GoalPose` | `Pose2d` struct | Active alliance-flipped goal pose |
-| `YAPL/DistanceToGoalMeters` | `double` | Straight-line remaining distance |
-| `YAPL/CrossTrackErrorMeters` | `double` | Lateral distance from the active polyline segment |
-
-## Common troubleshooting
-
-* **First path in auto takes 15-30 ms?** Call `controller.warmup()` once in `robotInit()`.
-* **Pathfinder returns empty path?** Check whether your start or goal pose sits *inside* an inflated static obstacle rectangle.
-* **Robot keeps moving after button release in Commands v3?** Always use `YaplCommands3.pathfindToPose(...)` so `.whenCanceled(...)` calls `drive.stop()`.
+| Robot moves opposite to intended direction | Field-relative vs. robot-relative frame mismatch or inverted gyro | Verify [`DriveInterface`](../../api-reference/packages/yapl-core.md) expects robot-relative `ChassisVelocities` and CCW rotation is positive. |
+| `startPathfindToPose` enters `FAULT` immediately | Start or goal pose is inside an inflated [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cell | Inspect the inflated grid in AdvantageScope or reduce inflation margin slightly. |
+| Jerky transition right before the goal | Custom controller skipped [`PolarDriveToPose.seedVelocity(...)`](../../api-reference/packages/yapl-core-control.md) | Let [`YaplMotionController`](../../api-reference/packages/yapl-core.md) manage the handoff automatically; it seeds velocity on every transition. |
+| Robot stalls pinned against a wall without timing out | Only checking position tolerance instead of both position and heading progress | YAPL requires both position and heading progress to reset its stall timer cleanly. |
+| [`checkYaplConfigSync`](../../documentation/how-to/testing-and-ci-invariants.md) fails in CI | PathPlanner `settings.json` or Choreo `*.chor` was edited outside Java | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) and call [`YaplUnifiedSetup.syncDeployConfigs(...)`](../../api-reference/packages/yapl-core-config.md). |

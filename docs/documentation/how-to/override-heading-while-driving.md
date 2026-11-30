@@ -1,26 +1,59 @@
 ---
-icon: crosshair
+icon: crosshairs
+description: >-
+  Aim your swerve chassis toward a scoring target or game piece while YAPL drives the
+  translation path using setRotationOverride.
 ---
 
 # How do I aim while driving with rotation overrides?
 
-**Goal:** Let YAPL drive your robot along the path while your vision or shoot-on-the-move solver controls the chassis heading.
+On a swerve drivetrain, translation (X and Y) and rotation (heading) are independent. You can let YAPL drive around obstacles while your vision system or shooter solver overrides the chassis spin rate (`omega`) to stay locked onto a target.
+
+## Key Terms on This Page
+
+* **Rotation override (`Supplier<OptionalDouble>`):** A callback returning an optional angular velocity in **radians per second** (`OptionalDouble.of(omegaRadPerSec)`). Return `OptionalDouble.empty()` to hand heading control back to YAPL's planned goal heading.
+* **[`PolarDriveToPose`](../../api-reference/packages/yapl-core-control.md):** YAPL's close-in arrival controller. `isArrived()` automatically respects an active rotation override so the robot does not hang waiting for the original path heading while you are actively aiming elsewhere.
+
+{% stepper %}
+{% step %}
+### Register a rotation override supplier
+
+Pass a `Supplier<OptionalDouble>` into [`YaplMotionController.setRotationOverride(...)`](../../api-reference/packages/yapl-core.md):
 
 ```java
 import java.util.OptionalDouble;
+import org.wpilib.math.controller.PIDController;
+import yapl.core.YaplMotionController;
 
-// Aim toward the speaker/target while YAPL handles X/Y translation
-controller.setRotationOverride(() -> {
-    if (visionHasTarget()) {
-        return OptionalDouble.of(aimPid.calculate(getYawErrorRad()));
-    }
-    return OptionalDouble.empty(); // Fall back to YAPL's normal path heading
-});
+PIDController aimPid = new PIDController(4.5, 0.0, 0.15);
+aimPid.enableContinuousInput(-Math.PI, Math.PI);
 
-// Clear the override when done shooting
-controller.clearRotationOverride();
+controller.setRotationOverride(
+    () -> {
+      if (!visionHasTarget.getAsBoolean()) {
+        return OptionalDouble.empty(); // fall back to YAPL path heading
+      }
+      double omegaRadPerSec =
+          aimPid.calculate(swerve.getPose().getRotation().getRadians(), targetAngleRad.getAsDouble());
+      return OptionalDouble.of(omegaRadPerSec);
+    });
 ```
 
-{% hint style="info" %}
-Returning `OptionalDouble.empty()` hands heading control right back to YAPL on the very next tick, great for toggling between "aim at target" and "face direction of travel."
-{% endhint %}
+**Check it:** Enable a target lock in simulation while running [`YaplCommands3.pathfindToPose(...)`](../../api-reference/packages/yapl-commands3.md). The robot follows the exact same X/Y path around obstacles while smoothly rotating to face the target.
+{% endstep %}
+
+{% step %}
+### Clear the override when aiming finishes
+
+Call `controller.clearRotationOverride()` (or return `OptionalDouble.empty()`) as soon as your shot finishes so YAPL resumes aligning to the goal pose's final heading.
+
+**Check it:** Confirm that once cleared, the robot rotates smoothly to `activeGoal.getRotation()` and transitions to `MotionState.FINISHED`.
+{% endstep %}
+{% endstepper %}
+
+## Troubleshooting
+
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| Robot spins the long way around when crossing +/- 180 deg | Aiming `PIDController` does not have continuous input enabled | Call `aimPid.enableContinuousInput(-Math.PI, Math.PI)`. |
+| Robot spins too fast and skids while translating | Unclamped `omegaRadPerSec` exceeds drivetrain angular limits | Clamp your override output with `Math.clamp(omega, -maxOmega, maxOmega)` or pass velocities through [`CoupledSwerveAccelLimiter`](coupled-accel-and-path-cache.md). |

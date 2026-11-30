@@ -1,81 +1,49 @@
+---
+icon: flask-vial
+description: >-
+  Run YAPL's automated CI gates verifying config parity, alliance-flip symmetry, swept
+  obstacle clearance, and sub-500 us/op warm-JVM latency budgets.
+---
+
 # How do I verify alliance-flip symmetry, swept clearance, and loop budgets in CI?
 
-Use this guide to run automated property-based checks on your YAPL navigation stack before every event deploy.
+Bugs in autonomous math are expensive to discover on a competition field. YAPL ships deterministic pure-Java JUnit 5 verification gates and a single-source config drift task that run in **CI** (Continuous Integration, such as GitHub Actions) on every pull request.
 
-## Before you start
+## Key Terms on This Page
 
-This guide assumes you have a Gradle project with JUnit 5 and `yapl-core` configured (see [Install YAPL](../tutorials/install-yapl.md)).
-
-## Add the three CI verification gates
+* **Involution:** A mathematical property where flipping a Blue pose to Red and flipping it a second time returns the exact original Blue pose (`flip(flip(pose)) == pose`).
+* **Swept obstacle clearance:** Checking that not only the waypoints, but every interpolated point along the straight line between waypoints, stays clear of blocked [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cells.
+* **Warm-JVM latency budget:** Timing hot-loop calls after Java's **JIT** (Just-In-Time) compiler warms up so you measure real SystemCore match performance (`< 500 us/op`).
+* **[`checkYaplConfigSync`](../../api-reference/packages/yapl-core-config.md):** Gradle verification task backed by [`YaplConfigDriftChecker`](../../api-reference/packages/yapl-core-config.md) that fails CI if `settings.json` or `*.chor` drifted from [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md).
 
 {% stepper %}
 {% step %}
-### Verify `AllianceFlipper` involution across every `FlipMode`
+### Run the full local verification suite
 
-An alliance flipper must always satisfy `flip(flip(pose)) == pose` and preserve Euclidean distances across `ROTATIONAL_180`, `MIRROR_X`, and `MIRROR_Y`.
+Run formatting, compilation, unit/fuzz tests, and config parity checks in one command:
 
-```java
-// Fragment: JUnit 5 property test (package first.robot)
-import java.util.SplittableRandom;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import yapl.core.AllianceFlipper;
-import yapl.core.AllianceFlipper.FlipMode;
-
-SplittableRandom rng = new SplittableRandom(2027L);
-for (FlipMode mode : FlipMode.values()) {
-  AllianceFlipper flipper = new AllianceFlipper(16.54, 8.21, mode);
-  Pose2d p =
-      new Pose2d(
-          rng.nextDouble(0.0, 16.54),
-          rng.nextDouble(0.0, 8.21),
-          Rotation2d.fromRadians(rng.nextDouble(-Math.PI, Math.PI)));
-  Pose2d roundTrip = flipper.flip(flipper.flip(p));
-}
+```sh
+./gradlew spotlessCheck checkYaplConfigSync test
 ```
 
-**Check it:** Assert `roundTrip` matches `p` within `1e-9` across 1,000 random poses for every `FlipMode`.
+**Check it:** Confirm all JUnit tests pass with `BUILD SUCCESSFUL`, including:
+* `PathingSafetyInvariantsTest` (1,000-trial alliance-flip involution, swept `0.02 m` obstacle clearance, and 500-trial accel-limiter/handoff fuzz bounds).
+* `YaplConcurrencyAndLatencyBudgetTest` (sub-500 us/op warm-JVM budget across 50,000 iterations).
+* `PathPlannerAndChoreoConfigSyncTest` and `YaplConfigDriftCheckerTest`.
 {% endstep %}
 
 {% step %}
-### Sample generated paths every `0.02 m` for swept obstacle clearance
+### Add `checkYaplConfigSync` to your robot's GitHub Actions workflow
 
-Verify `BitSetThetaStarPathfinder` never clips static field structures or dynamic opponent circles by stepping every `0.02 m` along each returned segment.
+In your robot repository's CI workflow, include [`./gradlew checkYaplConfigSync`](testing-and-ci-invariants.md) alongside `./gradlew test` so any un-synced GUI edit to `settings.json` or `*.chor` is caught before merge.
 
-```java
-// Fragment: verify path clearance on a NavGrid
-import java.util.List;
-import org.wpilib.math.geometry.Translation2d;
-import yapl.core.nav.BitSetThetaStarPathfinder;
-import yapl.core.nav.NavGrid;
-
-NavGrid grid = new NavGrid(16.54, 8.21, 0.20);
-grid.addStaticRect(4.5, 2.5, 5.5, 5.5, 0.45);
-BitSetThetaStarPathfinder pathfinder = new BitSetThetaStarPathfinder(grid);
-List<Translation2d> path =
-    pathfinder.findPath(new Translation2d(1.5, 4.0), new Translation2d(10.5, 4.0)).orElseThrow();
-```
-
-**Check it:** Confirm `path` is non-empty and every interpolated point along every segment stays outside `(4.5, 2.5) - (5.5, 5.5)`.
-{% endstep %}
-
-{% step %}
-### Guard SystemCore 50 Hz hot-path latency
-
-Benchmark `CoupledSwerveAccelLimiter.limit(...)` and `BoundedPathCache.lookup(...)` over 50,000 warmed iterations to catch accidental allocations or O(N^2) regressions before deploying to SystemCore.
-
-```java
-// Fragment: warm-JVM timing check
-long t0 = System.nanoTime();
-// Run 50,000 iterations of limiter.limit(...) and cache.lookup(...)
-double avgMicros = ((System.nanoTime() - t0) / 1000.0) / 50_000.0;
-```
-
-**Check it:** Confirm `avgMicros` stays well below `500.0 us/op` (`0.5 ms`, leaving over 97% of a 20 ms SystemCore loop free).
+**Check it:** Temporarily change `robotMass` in `settings.json` by `1.0 kg`, run [`./gradlew checkYaplConfigSync`](testing-and-ci-invariants.md), and confirm the check fails loudly with the drifted file path.
 {% endstep %}
 {% endstepper %}
 
-## If it did not work
+## Troubleshooting
 
-- **`findPath(...)` returns `Optional.empty()`:** Your start or goal pose lies inside an inflated obstacle cell. Increase field margin or check `inflationMeters` on `addStaticRect(...)`.
-- **Timing test fluctuates on a loaded CI runner:** Warm up the JIT for at least 5,000 iterations before starting `System.nanoTime()`.
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| `spotlessCheck` fails on a pull request | Java formatting does not match Google Java Format (100-char line limit) | Run `./gradlew spotlessApply` locally and commit the formatted diff. |
+| [`checkYaplConfigSync`](testing-and-ci-invariants.md) fails after a teammate edited PathPlanner or Choreo | GUI file drifted from [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) in Java and run [`YaplUnifiedSetup.syncDeployConfigs(...)`](../../api-reference/packages/yapl-core-config.md). |
