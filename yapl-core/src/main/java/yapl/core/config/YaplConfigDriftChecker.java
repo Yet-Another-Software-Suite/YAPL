@@ -13,11 +13,9 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * Verifies that PathPlanner ({@code settings.json}) and Choreo ({@code *.chor}) deploy files stay
- * synchronized with the canonical {@link YaplRobotPhysicalSpec}.
- *
- * <p>Intended for CI drift checks (such as {@code ./gradlew checkYaplConfigSync}) and JUnit
- * configuration parity gates.
+ * Verifies and auto-fixes PathPlanner ({@code pathplanner/settings.json}), BLine ({@code
+ * autos/config.json} and {@code autos/project.json}), and Choreo ({@code choreo/*.chor}) GUI deploy
+ * files against a {@link YaplRobotPhysicalSpec} or {@link YaplUniversalConfig}.
  */
 public final class YaplConfigDriftChecker {
 
@@ -29,7 +27,8 @@ public final class YaplConfigDriftChecker {
         throw new IllegalArgumentException("inSync cannot be true when violations are present");
       }
       if (!inSync && violations.isEmpty()) {
-        throw new IllegalArgumentException("inSync cannot be false without at least one violation");
+        throw new IllegalArgumentException(
+            "inSync cannot be false without at least one violation");
       }
     }
 
@@ -48,16 +47,7 @@ public final class YaplConfigDriftChecker {
 
   private YaplConfigDriftChecker() {}
 
-  /**
-   * Verifies optional PathPlanner {@code settings.json} and Choreo {@code .chor} files against a
-   * canonical physical specification.
-   *
-   * @param spec canonical robot physical spec
-   * @param pathPlannerSettingsPath path to {@code settings.json}, or {@code null} to skip
-   * @param choreoFilePath path to {@code .chor}, or {@code null} to skip
-   * @return immutable {@link DriftReport}
-   * @throws IOException if an existing file cannot be read
-   */
+  /** Verifies optional PathPlanner and Choreo files against a physical spec. */
   public static DriftReport verifyFiles(
       YaplRobotPhysicalSpec spec, Path pathPlannerSettingsPath, Path choreoFilePath)
       throws IOException {
@@ -72,15 +62,7 @@ public final class YaplConfigDriftChecker {
     return new DriftReport(violations.isEmpty(), violations);
   }
 
-  /**
-   * Scans a standard WPILib {@code src/main/deploy} directory for {@code pathplanner/settings.json}
-   * and any {@code choreo/*.chor} files and checks each present file for drift.
-   *
-   * @param spec canonical robot physical spec
-   * @param deployDir path to the robot {@code deploy} directory
-   * @return immutable {@link DriftReport}
-   * @throws IOException if directory traversal or file reading fails
-   */
+  /** Scans {@code deployDir} and checks PathPlanner and Choreo files against {@code spec}. */
   public static DriftReport verifyDeployDirectory(YaplRobotPhysicalSpec spec, Path deployDir)
       throws IOException {
     Objects.requireNonNull(spec, "spec must not be null");
@@ -92,19 +74,54 @@ public final class YaplConfigDriftChecker {
       checkPathPlannerFile(spec, settingsPath, violations);
     }
 
-    Path choreoDir = deployDir.resolve("choreo");
-    if (Files.isDirectory(choreoDir)) {
-      List<Path> chorFiles;
-      try (Stream<Path> stream = Files.list(choreoDir)) {
-        chorFiles =
-            stream
-                .filter(Files::isRegularFile)
-                .filter(p -> p.getFileName().toString().endsWith(".chor"))
-                .sorted()
-                .toList();
+    for (Path chor : listChoreoFiles(deployDir)) {
+      checkChoreoFile(spec, chor, violations);
+    }
+
+    return new DriftReport(violations.isEmpty(), violations);
+  }
+
+  /**
+   * Scans {@code deployDir} and checks all present PathPlanner ({@code pathplanner/settings.json}),
+   * BLine ({@code autos/config.json} and {@code autos/project.json}), and Choreo ({@code
+   * choreo/*.chor}) GUI files against each library's resolved effective config (base plus any
+   * per-library {@link YaplConfigOverride}).
+   */
+  public static DriftReport verifyDeployDirectory(YaplUniversalConfig config, Path deployDir)
+      throws IOException {
+    Objects.requireNonNull(config, "config must not be null");
+    Objects.requireNonNull(deployDir, "deployDir must not be null");
+    List<String> violations = new ArrayList<>();
+
+    Path settingsPath = deployDir.resolve("pathplanner").resolve("settings.json");
+    if (Files.isRegularFile(settingsPath)) {
+      String json = Files.readString(settingsPath, StandardCharsets.UTF_8);
+      for (String m : PathPlannerConfigSync.findSettingsMismatches(json, config.forPathPlanner())) {
+        violations.add(settingsPath + ": " + m);
       }
-      for (Path chor : chorFiles) {
-        checkChoreoFile(spec, chor, violations);
+    }
+
+    Path blineConfigPath = deployDir.resolve("autos").resolve("config.json");
+    if (Files.isRegularFile(blineConfigPath)) {
+      String json = Files.readString(blineConfigPath, StandardCharsets.UTF_8);
+      for (String m : BLineConfigSync.findConfigMismatches(json, config.forBLine())) {
+        violations.add(blineConfigPath + ": " + m);
+      }
+    }
+
+    Path blineProjectPath = deployDir.resolve("autos").resolve("project.json");
+    if (Files.isRegularFile(blineProjectPath)) {
+      String json = Files.readString(blineProjectPath, StandardCharsets.UTF_8);
+      for (String m : BLineConfigSync.findProjectMismatches(json, config.forBLine())) {
+        violations.add(blineProjectPath + ": " + m);
+      }
+    }
+
+    YaplLibraryConfig choreoCfg = config.forChoreo();
+    for (Path chor : listChoreoFiles(deployDir)) {
+      String json = Files.readString(chor, StandardCharsets.UTF_8);
+      for (String m : ChoreoConfigSync.findChorMismatches(json, choreoCfg)) {
+        violations.add(chor + ": " + m);
       }
     }
 
@@ -112,15 +129,90 @@ public final class YaplConfigDriftChecker {
   }
 
   /**
-   * Throws an {@link IllegalStateException} with a formatted violation list if any checked file
-   * drifted from {@code spec}.
+   * Auto-fixes all present drifted PathPlanner, BLine ({@code config.json} and {@code
+   * project.json}), and Choreo GUI files under {@code deployDir} using read-modify-write against
+   * each library's resolved effective configuration.
+   *
+   * @return list of GUI files that were updated on disk
    */
+  public static List<Path> syncDeployDirectory(YaplUniversalConfig config, Path deployDir)
+      throws IOException {
+    Objects.requireNonNull(config, "config must not be null");
+    Objects.requireNonNull(deployDir, "deployDir must not be null");
+    List<Path> updated = new ArrayList<>();
+
+    Path settingsPath = deployDir.resolve("pathplanner").resolve("settings.json");
+    if (Files.isRegularFile(settingsPath)) {
+      YaplLibraryConfig ppCfg = config.forPathPlanner();
+      String existing = Files.readString(settingsPath, StandardCharsets.UTF_8);
+      if (!PathPlannerConfigSync.isSettingsInSync(existing, ppCfg)) {
+        PathPlannerConfigSync.syncSettingsFile(settingsPath, ppCfg);
+        updated.add(settingsPath);
+      }
+    }
+
+    Path blineConfigPath = deployDir.resolve("autos").resolve("config.json");
+    if (Files.isRegularFile(blineConfigPath)) {
+      YaplLibraryConfig blineCfg = config.forBLine();
+      String existing = Files.readString(blineConfigPath, StandardCharsets.UTF_8);
+      if (!BLineConfigSync.isConfigInSync(existing, blineCfg)) {
+        BLineConfigSync.syncConfigFile(blineConfigPath, blineCfg);
+        updated.add(blineConfigPath);
+      }
+    }
+
+    Path blineProjectPath = deployDir.resolve("autos").resolve("project.json");
+    if (Files.isRegularFile(blineProjectPath)) {
+      YaplLibraryConfig blineCfg = config.forBLine();
+      String existing = Files.readString(blineProjectPath, StandardCharsets.UTF_8);
+      if (!BLineConfigSync.isProjectInSync(existing, blineCfg)) {
+        BLineConfigSync.syncProjectFile(blineProjectPath, blineCfg);
+        updated.add(blineProjectPath);
+      }
+    }
+
+    YaplLibraryConfig choreoCfg = config.forChoreo();
+    for (Path chor : listChoreoFiles(deployDir)) {
+      String existing = Files.readString(chor, StandardCharsets.UTF_8);
+      if (!ChoreoConfigSync.isChorInSync(existing, choreoCfg)) {
+        ChoreoConfigSync.syncChorFile(chor, choreoCfg);
+        updated.add(chor);
+      }
+    }
+
+    return updated;
+  }
+
+  /** Throws {@link IllegalStateException} if any checked file drifted from {@code spec}. */
   public static void assertFilesInSync(
       YaplRobotPhysicalSpec spec, Path pathPlannerSettingsPath, Path choreoFilePath)
       throws IOException {
     DriftReport report = verifyFiles(spec, pathPlannerSettingsPath, choreoFilePath);
     if (!report.inSync()) {
       throw new IllegalStateException(report.formatSummary());
+    }
+  }
+
+  /** Throws {@link IllegalStateException} if any GUI file in {@code deployDir} drifted. */
+  public static void assertDeployDirectoryInSync(YaplUniversalConfig config, Path deployDir)
+      throws IOException {
+    DriftReport report = verifyDeployDirectory(config, deployDir);
+    if (!report.inSync()) {
+      throw new IllegalStateException(report.formatSummary());
+    }
+  }
+
+  private static List<Path> listChoreoFiles(Path deployDir) throws IOException {
+    Path choreoDir = deployDir.resolve("choreo");
+    if (!Files.isDirectory(choreoDir)) {
+      return List.of();
+    }
+    try (Stream<Path> stream = Files.list(choreoDir)) {
+      return stream
+          .filter(Files::isRegularFile)
+          .filter(p -> p.getFileName().toString().endsWith(".chor"))
+          .sorted()
+          .toList();
     }
   }
 
@@ -132,7 +224,7 @@ public final class YaplConfigDriftChecker {
     }
     String json = Files.readString(settingsPath, StandardCharsets.UTF_8);
     if (!PathPlannerConfigSync.isSettingsInSync(json, spec)) {
-      violations.add("PathPlanner settings drifted from canonical spec: " + settingsPath);
+      violations.add("PathPlanner settings drifted from shared spec: " + settingsPath);
     }
   }
 
@@ -144,7 +236,7 @@ public final class YaplConfigDriftChecker {
     }
     String json = Files.readString(chorPath, StandardCharsets.UTF_8);
     if (!ChoreoConfigSync.isChorInSync(json, spec)) {
-      violations.add("Choreo config drifted from canonical spec: " + chorPath);
+      violations.add("Choreo config drifted from shared spec: " + chorPath);
     }
   }
 }

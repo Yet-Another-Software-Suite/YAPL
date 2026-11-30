@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -17,8 +18,9 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
  * Unified swerve and configuration setup helper so teams define their drivetrain callbacks and
- * {@link YaplRobotPhysicalSpec} once and bind them to PathPlanner, BLine, Choreo, and YAPL without
- * duplicating boilerplate or adding third-party runtime dependencies.
+ * {@link YaplUniversalConfig} (or {@link YaplRobotPhysicalSpec}) once, apply per-library overrides,
+ * wire PathPlanner, BLine, Choreo, and YAPL, and verify or auto-fix GUI deploy files without adding
+ * third-party runtime dependencies.
  */
 public final class YaplUnifiedSetup {
 
@@ -42,6 +44,7 @@ public final class YaplUnifiedSetup {
 
   private final SwerveBinding swerve;
   private final YaplRobotPhysicalSpec physicalSpec;
+  private final YaplUniversalConfig universalConfig;
 
   /**
    * Creates a unified setup instance pairing shared swerve callbacks with an optional physical spec
@@ -50,6 +53,18 @@ public final class YaplUnifiedSetup {
   public YaplUnifiedSetup(SwerveBinding swerve, YaplRobotPhysicalSpec physicalSpec) {
     this.swerve = Objects.requireNonNull(swerve, "swerve must not be null");
     this.physicalSpec = physicalSpec;
+    this.universalConfig = null;
+  }
+
+  /**
+   * Creates a unified setup instance pairing shared swerve callbacks with a {@link
+   * YaplUniversalConfig} (including any per-library override modifiers).
+   */
+  public YaplUnifiedSetup(SwerveBinding swerve, YaplUniversalConfig universalConfig) {
+    this.swerve = Objects.requireNonNull(swerve, "swerve must not be null");
+    this.universalConfig =
+        Objects.requireNonNull(universalConfig, "universalConfig must not be null");
+    this.physicalSpec = universalConfig.basePhysicalSpec();
   }
 
   /** Returns the shared swerve callback bundle. */
@@ -57,9 +72,22 @@ public final class YaplUnifiedSetup {
     return swerve;
   }
 
+  /** Returns the universal configuration if constructed with one, or {@code null} otherwise. */
+  public YaplUniversalConfig universalConfig() {
+    return universalConfig;
+  }
+
   /** Applies the shared swerve binding to PathPlanner initialization. */
   public YaplUnifiedSetup configurePathPlanner(Consumer<SwerveBinding> configurer) {
     Objects.requireNonNull(configurer, "configurer must not be null").accept(swerve);
+    return this;
+  }
+
+  /** Applies the shared swerve binding and resolved PathPlanner config (with overrides). */
+  public YaplUnifiedSetup configurePathPlanner(
+      BiConsumer<SwerveBinding, YaplLibraryConfig> configurer) {
+    Objects.requireNonNull(configurer, "configurer must not be null")
+        .accept(swerve, requireUniversal().forPathPlanner());
     return this;
   }
 
@@ -69,9 +97,23 @@ public final class YaplUnifiedSetup {
     return this;
   }
 
+  /** Applies the shared swerve binding and resolved BLine config (with overrides). */
+  public YaplUnifiedSetup configureBLine(BiConsumer<SwerveBinding, YaplLibraryConfig> configurer) {
+    Objects.requireNonNull(configurer, "configurer must not be null")
+        .accept(swerve, requireUniversal().forBLine());
+    return this;
+  }
+
   /** Applies the shared swerve binding to Choreo initialization. */
   public YaplUnifiedSetup configureChoreo(Consumer<SwerveBinding> configurer) {
     Objects.requireNonNull(configurer, "configurer must not be null").accept(swerve);
+    return this;
+  }
+
+  /** Applies the shared swerve binding and resolved Choreo config (with overrides). */
+  public YaplUnifiedSetup configureChoreo(BiConsumer<SwerveBinding, YaplLibraryConfig> configurer) {
+    Objects.requireNonNull(configurer, "configurer must not be null")
+        .accept(swerve, requireUniversal().forChoreo());
     return this;
   }
 
@@ -81,9 +123,16 @@ public final class YaplUnifiedSetup {
     return this;
   }
 
+  /** Applies the shared swerve binding and resolved YAPL config (with overrides). */
+  public YaplUnifiedSetup configureYapl(BiConsumer<SwerveBinding, YaplLibraryConfig> configurer) {
+    Objects.requireNonNull(configurer, "configurer must not be null")
+        .accept(swerve, requireUniversal().forYapl());
+    return this;
+  }
+
   /**
-   * Syncs all present PathPlanner ({@code pathplanner/settings.json}) and Choreo ({@code
-   * choreo/*.chor}) files under {@code deployDir} from the shared {@link YaplRobotPhysicalSpec}.
+   * Syncs (auto-fixes) all present PathPlanner, BLine ({@code config.json} and {@code
+   * project.json}), and Choreo files under {@code deployDir}.
    *
    * @param deployDir path to {@code src/main/deploy}
    * @return number of deploy config files updated
@@ -91,6 +140,9 @@ public final class YaplUnifiedSetup {
    */
   public int syncDeployConfigs(Path deployDir) throws IOException {
     Objects.requireNonNull(deployDir, "deployDir must not be null");
+    if (universalConfig != null) {
+      return YaplConfigDriftChecker.syncDeployDirectory(universalConfig, deployDir).size();
+    }
     if (physicalSpec == null) {
       throw new IllegalStateException("physicalSpec must be set before syncing deploy configs");
     }
@@ -119,12 +171,23 @@ public final class YaplUnifiedSetup {
     return updated;
   }
 
-  /** Verifies that all present deploy configs under {@code deployDir} match the shared spec. */
+  /** Verifies that all present deploy configs under {@code deployDir} match the shared config. */
   public YaplConfigDriftChecker.DriftReport verifyDeployConfigs(Path deployDir) throws IOException {
     Objects.requireNonNull(deployDir, "deployDir must not be null");
+    if (universalConfig != null) {
+      return YaplConfigDriftChecker.verifyDeployDirectory(universalConfig, deployDir);
+    }
     if (physicalSpec == null) {
       throw new IllegalStateException("physicalSpec must be set before verifying deploy configs");
     }
     return YaplConfigDriftChecker.verifyDeployDirectory(physicalSpec, deployDir);
+  }
+
+  private YaplUniversalConfig requireUniversal() {
+    if (universalConfig == null) {
+      throw new IllegalStateException(
+          "Construct YaplUnifiedSetup with YaplUniversalConfig for resolved library configs");
+    }
+    return universalConfig;
   }
 }

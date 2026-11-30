@@ -7,14 +7,16 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
 /**
- * Read-modify-write synchronizer for Choreo {@code .chor} project files derived from a single
- * {@link YaplRobotPhysicalSpec}.
+ * Read-modify-write synchronizer for Choreo {@code .chor} project files derived from a {@link
+ * YaplRobotPhysicalSpec} or resolved {@link YaplLibraryConfig}.
  *
  * <p>Wraps every numeric robot parameter in Choreo's {@code {"exp": "...", "val": <SI double>}}
  * expression schema, enforces left-right module symmetry, and preserves user-managed {@code
@@ -26,15 +28,7 @@ public final class ChoreoConfigSync {
 
   private ChoreoConfigSync() {}
 
-  /**
-   * Merges {@code spec} into an existing Choreo {@code .chor} JSON string (or creates a new Choreo
-   * project skeleton when {@code existingChorJson} is null or blank).
-   *
-   * @param existingChorJson existing {@code .chor} content, or null/blank
-   * @param spec canonical physical robot specification (must be left-right symmetric)
-   * @return merged {@code .chor} JSON content
-   * @throws IllegalArgumentException if {@code spec} is not left-right symmetric
-   */
+  /** Merges {@code spec} into an existing Choreo {@code .chor} JSON string. */
   @SuppressWarnings("unchecked")
   public static String mergeChorJson(String existingChorJson, YaplRobotPhysicalSpec spec) {
     Objects.requireNonNull(spec, "spec must not be null");
@@ -54,13 +48,13 @@ public final class ChoreoConfigSync {
     return SimpleJsonCodec.toPrettyJson(root);
   }
 
-  /**
-   * Performs an in-place read-modify-write update of a Choreo {@code .chor} file.
-   *
-   * @param chorPath target {@code .chor} file path
-   * @param spec canonical physical robot specification
-   * @throws IOException if reading or writing fails
-   */
+  /** Merges a resolved {@link YaplLibraryConfig} into an existing Choreo {@code .chor} JSON. */
+  public static String mergeChorJson(String existingChorJson, YaplLibraryConfig config) {
+    Objects.requireNonNull(config, "config must not be null");
+    return mergeChorJson(existingChorJson, config.physicalSpec());
+  }
+
+  /** Performs an in-place read-modify-write update of a Choreo {@code .chor} file. */
   public static void syncChorFile(Path chorPath, YaplRobotPhysicalSpec spec) throws IOException {
     Objects.requireNonNull(chorPath, "chorPath must not be null");
     String existing =
@@ -73,28 +67,53 @@ public final class ChoreoConfigSync {
     Files.writeString(chorPath, merged, StandardCharsets.UTF_8);
   }
 
-  /**
-   * Checks whether an existing {@code .chor} JSON document's {@code config} block matches {@code
-   * spec} across all synchronized physical parameters, suitable for a CI drift guard task.
-   *
-   * @param existingChorJson existing {@code .chor} content
-   * @param spec canonical physical robot specification
-   * @return true if all synchronized Choreo {@code config} values match within tolerance
-   */
-  @SuppressWarnings("unchecked")
+  /** Performs an in-place read-modify-write update of a Choreo {@code .chor} file. */
+  public static void syncChorFile(Path chorPath, YaplLibraryConfig config) throws IOException {
+    Objects.requireNonNull(config, "config must not be null");
+    syncChorFile(chorPath, config.physicalSpec());
+  }
+
+  /** Checks whether an existing {@code .chor} JSON {@code config} matches {@code spec}. */
   public static boolean isChorInSync(String existingChorJson, YaplRobotPhysicalSpec spec) {
+    return findChorMismatches(existingChorJson, spec).isEmpty();
+  }
+
+  /** Checks whether an existing {@code .chor} JSON matches a resolved {@link YaplLibraryConfig}. */
+  public static boolean isChorInSync(String existingChorJson, YaplLibraryConfig config) {
+    Objects.requireNonNull(config, "config must not be null");
+    return findChorMismatches(existingChorJson, config.physicalSpec()).isEmpty();
+  }
+
+  /** Returns field-level mismatch descriptions for a Choreo {@code .chor} JSON string. */
+  public static List<String> findChorMismatches(String existingChorJson, YaplLibraryConfig config) {
+    Objects.requireNonNull(config, "config must not be null");
+    return findChorMismatches(existingChorJson, config.physicalSpec());
+  }
+
+  /** Returns field-level mismatch descriptions for a Choreo {@code .chor} JSON string. */
+  @SuppressWarnings("unchecked")
+  public static List<String> findChorMismatches(
+      String existingChorJson, YaplRobotPhysicalSpec spec) {
     Objects.requireNonNull(spec, "spec must not be null");
-    if (!spec.isLeftRightSymmetric() || existingChorJson == null || existingChorJson.isBlank()) {
-      return false;
+    List<String> mismatches = new ArrayList<>();
+    if (!spec.isLeftRightSymmetric()) {
+      mismatches.add("Choreo requires left-right symmetric swerve modules");
+      return mismatches;
+    }
+    if (existingChorJson == null || existingChorJson.isBlank()) {
+      mismatches.add("Choreo .chor file is empty");
+      return mismatches;
     }
     Map<String, Object> root = SimpleJsonCodec.parseObject(existingChorJson);
     if (!(root.get("config") instanceof Map<?, ?> rawActual)) {
-      return false;
+      mismatches.add("Choreo .chor file is missing 'config' object");
+      return mismatches;
     }
     Map<String, Object> actual = (Map<String, Object>) rawActual;
     Map<String, Object> expected = new LinkedHashMap<>();
     applySpecToChoreoConfig(expected, spec);
-    return mapsMatch(actual, expected);
+    collectMismatches("config", actual, expected, mismatches);
+    return mismatches;
   }
 
   private static void applySpecToChoreoConfig(
@@ -139,42 +158,60 @@ public final class ChoreoConfigSync {
   }
 
   @SuppressWarnings("unchecked")
-  private static boolean mapsMatch(Map<String, Object> actual, Map<String, Object> expected) {
+  private static void collectMismatches(
+      String prefix,
+      Map<String, Object> actual,
+      Map<String, Object> expected,
+      List<String> mismatches) {
     for (Map.Entry<String, Object> entry : expected.entrySet()) {
       String key = entry.getKey();
+      String path = prefix + "." + key;
       if (!actual.containsKey(key)) {
-        return false;
+        mismatches.add("missing Choreo key '" + path + "'");
+        continue;
       }
       Object aVal = actual.get(key);
       Object eVal = entry.getValue();
       if (eVal instanceof Map<?, ?> eMap) {
         if (!(aVal instanceof Map<?, ?> aMap)) {
-          return false;
+          mismatches.add("Choreo '" + path + "' is not an object");
+          continue;
         }
         Map<String, Object> aTyped = (Map<String, Object>) aMap;
         Map<String, Object> eTyped = (Map<String, Object>) eMap;
         if (eTyped.containsKey("val") && eTyped.size() == 2) {
           if (!(aTyped.get("val") instanceof Number aNum)
               || !(eTyped.get("val") instanceof Number eNum)) {
-            return false;
+            mismatches.add("Choreo '" + path + ".val' is not numeric");
+          } else if (Math.abs(aNum.doubleValue() - eNum.doubleValue()) > NUMERIC_TOLERANCE) {
+            mismatches.add(
+                "Choreo '"
+                    + path
+                    + "'="
+                    + aNum.doubleValue()
+                    + " (expected "
+                    + eNum.doubleValue()
+                    + ")");
           }
-          if (Math.abs(aNum.doubleValue() - eNum.doubleValue()) > NUMERIC_TOLERANCE) {
-            return false;
-          }
-        } else if (!mapsMatch(aTyped, eTyped)) {
-          return false;
+        } else {
+          collectMismatches(path, aTyped, eTyped, mismatches);
         }
       } else if (eVal instanceof Number eNum) {
         if (!(aVal instanceof Number aNum)) {
-          return false;
-        }
-        if (Math.abs(aNum.doubleValue() - eNum.doubleValue()) > NUMERIC_TOLERANCE) {
-          return false;
+          mismatches.add("Choreo '" + path + "' is not numeric");
+        } else if (Math.abs(aNum.doubleValue() - eNum.doubleValue()) > NUMERIC_TOLERANCE) {
+          mismatches.add(
+              "Choreo '"
+                  + path
+                  + "'="
+                  + aNum.doubleValue()
+                  + " (expected "
+                  + eNum.doubleValue()
+                  + ")");
         }
       } else if (!Objects.equals(aVal, eVal)) {
-        return false;
+        mismatches.add("Choreo '" + path + "'=" + aVal + " (expected " + eVal + ")");
       }
     }
-    return true;
   }
 }
