@@ -96,7 +96,8 @@ public final class YaplConfigDriftChecker {
     Path settingsPath = deployDir.resolve("pathplanner").resolve("settings.json");
     if (Files.isRegularFile(settingsPath)) {
       String json = Files.readString(settingsPath, StandardCharsets.UTF_8);
-      for (String m : PathPlannerConfigSync.findSettingsMismatches(json, config.forPathPlanner())) {
+      YaplLibraryConfig ppCfg = config.forPathPlanner();
+      for (String m : PathPlannerConfigSync.findSettingsMismatches(json, ppCfg)) {
         violations.add(settingsPath + ": " + m);
       }
     }

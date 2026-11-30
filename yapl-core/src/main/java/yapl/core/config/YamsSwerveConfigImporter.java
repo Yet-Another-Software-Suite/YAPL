@@ -49,8 +49,7 @@ public final class YamsSwerveConfigImporter {
     }
 
     PIDController transPid =
-        asPidController(
-            unwrap(invokeFirst(yamsSwerveDriveConfig, "getTranslationController")));
+        asPidController(unwrap(invokeFirst(yamsSwerveDriveConfig, "getTranslationController")));
     if (transPid != null) {
       builder.importTranslationPid(
           new YaplPidGains(transPid.getP(), transPid.getI(), transPid.getD()));

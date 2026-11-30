@@ -55,8 +55,7 @@ public final class YagslConfigImporter {
     Path physPath = modulesDir.resolve("physicalproperties.json");
     if (Files.isRegularFile(physPath)) {
       parsePhysicalProperties(
-          SimpleJsonCodec.parseObject(Files.readString(physPath, StandardCharsets.UTF_8)),
-          builder);
+          SimpleJsonCodec.parseObject(Files.readString(physPath, StandardCharsets.UTF_8)), builder);
     }
 
     if (swerveRoot.get("modules") instanceof List<?> moduleFiles && moduleFiles.size() >= 4) {
@@ -110,8 +109,7 @@ public final class YagslConfigImporter {
         Double i = asDouble(headingMap.get("i"));
         Double d = asDouble(headingMap.get("d"));
         if (p != null) {
-          builder.importRotationPid(
-              new YaplPidGains(p, i != null ? i : 0.0, d != null ? d : 0.0));
+          builder.importRotationPid(new YaplPidGains(p, i != null ? i : 0.0, d != null ? d : 0.0));
         }
       }
     }

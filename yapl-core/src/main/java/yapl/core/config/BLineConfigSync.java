@@ -218,11 +218,7 @@ public final class BLineConfigSync {
   private static String detectLengthKey(Map<String, Object> map) {
     for (String key :
         List.of(
-            "robot_length_meters",
-            "robotLengthMeters",
-            "robotLength",
-            "length_meters",
-            "length")) {
+            "robot_length_meters", "robotLengthMeters", "robotLength", "length_meters", "length")) {
       if (map.containsKey(key)) {
         return key;
       }
@@ -241,11 +237,7 @@ public final class BLineConfigSync {
   }
 
   private static void checkNumericField(
-      Map<String, Object> map,
-      String key,
-      double expected,
-      String label,
-      List<String> mismatches) {
+      Map<String, Object> map, String key, double expected, String label, List<String> mismatches) {
     Object raw = map.get(key);
     if (!(raw instanceof Number num)) {
       mismatches.add("missing " + label + " key '" + key + "' (expected " + expected + ")");
