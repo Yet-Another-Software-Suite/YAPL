@@ -13,13 +13,13 @@ Before touching a real robot battery, verify your entire YAPL path in desktop si
 
 * **[`YaplTelemetry`](../../../api-reference/packages/yapl-core-telemetry.md):** YAPL's built-in logger that publishes robot state, active goal, cross-track error, and `MotionState` to **NT4** (NetworkTables 4) and optionally to a WPILib **DataLog** (`.wpilog`) file.
 * **Cross-track error:** Perpendicular distance (in meters) between the robot's current position and the planned polyline segment.
-* **`MotionState`:** The current state of `YaplMotionController`'s finite state machine (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, `FAULT`).
+* **`MotionState`:** The current state of [`YaplMotionController`](../../../api-reference/packages/yapl-core.md)'s finite state machine (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, `FAULT`).
 
 {% stepper %}
 {% step %}
 ### Publish YAPL telemetry every 20 ms
 
-Create one `YaplTelemetry` instance at robot startup and call `telemetry.publish(...)` inside your periodic loop:
+Create one [`YaplTelemetry`](../../../api-reference/packages/yapl-core-telemetry.md) instance at robot startup and call `telemetry.publish(...)` inside your periodic loop:
 
 ```java
 package first.robot;
@@ -71,7 +71,7 @@ Open **AdvantageScope**, connect to `localhost` (NT4), open the **2D Field** (or
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
 | AdvantageScope shows no `YAPL` table | `telemetry.publish(...)` is not called in `robotPeriodic()` or NT4 server is not connected | Call `telemetryLoop.update(...)` every 20 ms and connect AdvantageScope to `127.0.0.1` (NT4). |
-| Robot oscillates near the goal pose | `PolarDriveToPose` gain is too aggressive or tolerances are too tight | Start with `PolarDriveToPose.defaultSwerve()` and `0.05 m` / `3 deg` tolerances before tightening. |
+| Robot oscillates near the goal pose | [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md) gain is too aggressive or tolerances are too tight | Start with [`PolarDriveToPose.defaultSwerve()`](../../../api-reference/packages/yapl-core-control.md) and `0.05 m` / `3 deg` tolerances before tightening. |
 | Path stays on the Blue side when Red alliance is selected | `DriverStation.getAlliance()` was not set to Red before starting the command | Switch the Sim GUI Driver Station dropdown to **Red 1** before enabling Autonomous. |
 
 ## Read More

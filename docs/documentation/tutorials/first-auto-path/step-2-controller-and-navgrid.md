@@ -12,8 +12,8 @@ With [`DriveInterface`](step-1-drive-interface.md) ready, you now assemble YAPL'
 ## Key Terms on This Page
 
 * **[`NavGrid`](../../how-to/load-navgrid-json.md):** A 2D grid of field cells (`0.10 m` to `0.20 m` squares) marking where static field structures live.
-* **Obstacle inflation:** Expanding every static wall in the `NavGrid` outward by your robot's half-diagonal bumper radius plus a small margin so the robot's center point can never clip a wall.
-* **[`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md):** YAPL's fast any-angle pathfinder that searches the `NavGrid` and produces straight, line-of-sight legs.
+* **Obstacle inflation:** Expanding every static wall in the [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md) outward by your robot's half-diagonal bumper radius plus a small margin so the robot's center point can never clip a wall.
+* **[`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md):** YAPL's fast any-angle pathfinder that searches the [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md) and produces straight, line-of-sight legs.
 * **[`MotionConstraints`](../../../api-reference/packages/yapl-core.md):** Your robot's maximum translation speed, acceleration, rotation speed, and arrival tolerances.
 * **`warmup()`:** Pre-runs Java's **JIT** (Just-In-Time) compiler during `robotInit()` so your very first autonomous path on the field has zero cold-start delay.
 
@@ -23,7 +23,7 @@ With [`DriveInterface`](step-1-drive-interface.md) ready, you now assemble YAPL'
 {% step %}
 ### Build your inflated `NavGrid`
 
-Create a `NavGrid` sized to the 2027 FRC field (`16.54 m x 8.07 m`, `0.15 m` cell resolution) and add static field structures inflated by your robot's bumper radius (or load one directly from JSON using [How do I load a field NavGrid from JSON?](../../how-to/load-navgrid-json.md)).
+Create a [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md) sized to the 2027 FRC field (`16.54 m x 8.07 m`, `0.15 m` cell resolution) and add static field structures inflated by your robot's bumper radius (or load one directly from JSON using [How do I load a field NavGrid from JSON?](../../how-to/load-navgrid-json.md)).
 
 ```java
 import yapl.core.nav.NavGrid;
@@ -39,7 +39,7 @@ navGrid.addStaticRect(7.4, 3.2, 9.1, 4.9, 0.48);
 {% step %}
 ### Create `YaplMotionController` and call `warmup()`
 
-Assemble `BitSetThetaStarPathfinder`, `AllianceFlipper`, `PolylineFollower`, `PolarDriveToPose`, and `CbfObstacleFilter`, then call `controller.warmup()` once during robot startup:
+Assemble [`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../../api-reference/packages/yapl-core.md), [`PolylineFollower`](../../../api-reference/packages/yapl-core-control.md), [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md), and [`CbfObstacleFilter`](../../../api-reference/packages/yapl-core-safety.md), then call `controller.warmup()` once during robot startup:
 
 ```java
 package first.robot;
@@ -84,4 +84,4 @@ public final class YaplFactory {
 | --- | --- | --- |
 | `startPathfindToPose(...)` fails to find a path | Start or goal pose sits inside an inflated obstacle cell | Reduce inflation margin slightly or move the goal pose outside the blocked zone. |
 | First auto path lags by 20 to 50 ms on SystemCore | `controller.warmup()` was not called at robot startup | Call `controller.warmup()` once in `Robot` constructor before matches begin. |
-| Red alliance paths mirror left-to-right instead of rotating 180 deg | Wrong `AllianceFlipper.FlipMode` for the season's field symmetry | Check the season manual and pick `ROTATIONAL_180` or `MIRROR_X` (see [Alliance Flipping & NavGrid Inflation](../../understanding/alliance-flipping-and-inflation.md)). |
+| Red alliance paths mirror left-to-right instead of rotating 180 deg | Wrong [`AllianceFlipper.FlipMode`](../../../api-reference/packages/yapl-core.md) for the season's field symmetry | Check the season manual and pick `ROTATIONAL_180` or `MIRROR_X` (see [Alliance Flipping & NavGrid Inflation](../../understanding/alliance-flipping-and-inflation.md)). |

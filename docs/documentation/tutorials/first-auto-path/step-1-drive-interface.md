@@ -31,7 +31,7 @@ Check that your swerve drivetrain class has these three methods (names may vary 
 {% step %}
 ### Create your `DriveInterface`
 
-Instantiate `DriveInterface` once when setting up your robot in `first.robot`:
+Instantiate [`DriveInterface`](../../../api-reference/packages/yapl-core.md) once when setting up your robot in `first.robot`:
 
 ```java
 package first.robot;
@@ -53,7 +53,7 @@ public final class YaplDriveFactory {
 ```
 
 {% hint style="info" %}
-`DriveInterface.stop()` automatically sends `new ChassisVelocities(0.0, 0.0, 0.0)` to your `driveRobotRelative` consumer whenever a YAPL command finishes or is canceled.
+[`DriveInterface.stop()`](../../../api-reference/packages/yapl-core.md) automatically sends `new ChassisVelocities(0.0, 0.0, 0.0)` to your `driveRobotRelative` consumer whenever a YAPL command finishes or is canceled.
 {% endhint %}
 
 **Check it:** Run `./gradlew compileJava`. The project compiles with zero errors and calling `driveInterface.stop()` zeroes all swerve module speeds in simulation.
@@ -65,4 +65,4 @@ public final class YaplDriveFactory {
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
 | Robot drives in circles or wrong heading when commanded straight | Passed a field-relative drive method instead of robot-relative | Wire `driveRobotRelative` (convert field-relative speeds to robot-relative inside your swerve class only for driver joystick control). |
-| `NullPointerException` when creating `DriveInterface` | One of the three method references is `null` | Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`. |
+| `NullPointerException` when creating [`DriveInterface`](../../../api-reference/packages/yapl-core.md) | One of the three method references is `null` | Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`. |

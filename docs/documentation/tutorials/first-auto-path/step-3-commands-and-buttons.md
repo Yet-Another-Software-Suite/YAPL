@@ -105,5 +105,5 @@ Bind your teleop align button with `whileTrue(...)` (not `onTrue(...)`) so the d
 
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
-| Robot keeps creeping after canceling a path | Cleanup hook did not stop the drivetrain | Use `YaplCommands3.pathfindToPose(...)` directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically. |
+| Robot keeps creeping after canceling a path | Cleanup hook did not stop the drivetrain | Use [`YaplCommands3.pathfindToPose(...)`](../../../api-reference/packages/yapl-commands3.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically. |
 | Teleop joystick fights the auto-align command | Drive default command and YAPL command do not share the same `Mechanism` requirement | Pass the exact same `Mechanism` (Commands v3) or `Subsystem` (Commands v2) into both commands. |

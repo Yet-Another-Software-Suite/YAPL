@@ -27,7 +27,7 @@ If you are landing on this tutorial directly, here are the four core terms you w
 
 ## What You Will Build
 
-1. **Step 1:** Wrap your swerve subsystem in a `DriveInterface`.
-2. **Step 2:** Create an inflated `NavGrid`, `AllianceFlipper`, and `YaplMotionController` with startup `warmup()`.
-3. **Step 3:** Bind `YaplCommands3.pathfindToPose(...)` and `YaplNamedCommands` in `first.robot.Robot` (with a legacy Commands v2 tab included).
+1. **Step 1:** Wrap your swerve subsystem in a [`DriveInterface`](../../../api-reference/packages/yapl-core.md).
+2. **Step 2:** Create an inflated [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../../api-reference/packages/yapl-core.md), and [`YaplMotionController`](../../../api-reference/packages/yapl-core.md) with startup `warmup()`.
+3. **Step 3:** Bind [`YaplCommands3.pathfindToPose(...)`](../../../api-reference/packages/yapl-commands3.md) and [`YaplNamedCommands`](../../../api-reference/packages/yapl-commands3.md) in `first.robot.Robot` (with a legacy Commands v2 tab included).
 4. **Step 4:** Simulate a Blue and Red autonomous run and verify the path and cross-track error in AdvantageScope.

@@ -24,8 +24,8 @@ Every FRC swerve team needs a reliable way to drive from point A to point B in a
 | --- | --- | --- | --- | --- |
 | **Visual GUI editor** | Desktop app | Web & desktop app | Desktop app | Optional `navgrid.json` (or reuse any of the 3 GUIs) |
 | **Path style** | Bezier splines + AD* pathfinding | Geometric polylines + t-ratio handoffs | Time-optimal physics trajectories | Geometric polylines + BitSet Theta* + external adapters |
-| **Live moving-opponent avoidance** | No | No | No | Yes ([`CbfObstacleFilter`](how-to/avoid-dynamic-obstacles-cbf.md) & `AttcCbfSafetyFilter`) |
-| **Single-source physics CI check** | Manual GUI sync | Manual config | Manual `.chor` sync | Built in ([`YaplRobotPhysicalSpec`](../api-reference/packages/yapl-core-config.md) + `checkYaplConfigSync`) |
+| **Live moving-opponent avoidance** | No | No | No | Yes ([`CbfObstacleFilter`](how-to/avoid-dynamic-obstacles-cbf.md) & [`AttcCbfSafetyFilter`](../api-reference/packages/yapl-core-safety.md)) |
+| **Single-source physics CI check** | Manual GUI sync | Manual config | Manual `.chor` sync | Built in ([`YaplRobotPhysicalSpec`](../api-reference/packages/yapl-core-config.md) + [`checkYaplConfigSync`](how-to/testing-and-ci-invariants.md)) |
 | **Universal command & swerve setup** | PathPlanner only | BLine only | Choreo only | Yes ([`YaplUnifiedSetup`](../api-reference/packages/yapl-core-config.md) & [`YaplNamedCommands`](../api-reference/packages/yapl-commands3.md)) |
 | **Third-party runtime JARs** | Yes | Yes | Yes | **Zero** (pure WPILib 2027 + Java 25) |
 
@@ -34,6 +34,6 @@ Every FRC swerve team needs a reliable way to drive from point A to point B in a
 ## When Should You Choose YAPL?
 
 * **Pick YAPL-Only** if you want live on-the-fly pathfinding around static walls and moving robots in WPILib 2027 **Commands v3** with zero third-party vendor JARs.
-* **Pick Hybrid (PathPlanner / BLine / Choreo + YAPL)** if your drivers or students love designing autos visually in a GUI, and you want YAPL to keep robot physics in sync in **CI** (Continuous Integration), export mechanism commands once via `YaplNamedCommands`, and deflect safely around opponents during matches.
+* **Pick Hybrid (PathPlanner / BLine / Choreo + YAPL)** if your drivers or students love designing autos visually in a GUI, and you want YAPL to keep robot physics in sync in **CI** (Continuous Integration), export mechanism commands once via [`YaplNamedCommands`](../api-reference/packages/yapl-commands3.md), and deflect safely around opponents during matches.
 
 See [How do I use PathPlanner, BLine, or Choreo with YAPL?](how-to/adapt-choreo-and-pathplanner.md) for side-by-side code for all three setups.

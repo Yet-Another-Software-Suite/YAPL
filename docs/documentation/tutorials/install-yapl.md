@@ -77,7 +77,7 @@ dependencies {
 {% step %}
 ### Verify imports in your editor
 
-Open `src/main/java/first/robot/Robot.java` (or your main robot class) and add a test import for `yapl.core.YaplMotionController` and `yapl.commands3.YaplCommands3`.
+Open `src/main/java/first/robot/Robot.java` (or your main robot class) and add a test import for [`yapl.core.YaplMotionController`](../../api-reference/packages/yapl-core.md) and [`yapl.commands3.YaplCommands3`](../../api-reference/packages/yapl-commands3.md).
 
 **Check it:** Confirm VS Code shows zero red underlines and `./gradlew test` passes cleanly.
 {% endstep %}
