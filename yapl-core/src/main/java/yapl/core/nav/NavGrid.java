@@ -5,11 +5,12 @@ package yapl.core.nav;
 
 import java.util.BitSet;
 import java.util.Objects;
+import java.util.Optional;
 import org.wpilib.math.geometry.Translation2d;
 
 /**
- * Compact flat-BitSet 2D occupancy grid with static field obstacles and fast dynamic circle
- * stamping.
+ * Compact flat-BitSet 2D occupancy grid with static field obstacles, narrow-gap sealing,
+ * walkable-cell snapping, and fast dynamic circle stamping.
  */
 public final class NavGrid {
   private final double fieldLengthMeters;
@@ -69,6 +70,64 @@ public final class NavGrid {
     }
   }
 
+  /**
+   * Seals static free pockets or slits narrower than {@code minRobotWidthMeters} between static
+   * obstacles and field walls (such as impassable pockets behind Towers) so pathfinders never
+   * route a chassis into a dead-end wedge.
+   *
+   * @param minRobotWidthMeters minimum clear passage width in meters (&gt; 0)
+   * @return number of static cells sealed
+   */
+  public int sealNarrowGaps(double minRobotWidthMeters) {
+    if (!Double.isFinite(minRobotWidthMeters) || minRobotWidthMeters <= 0.0) {
+      throw new IllegalArgumentException("minRobotWidthMeters must be finite and > 0");
+    }
+    int minFreeCells = Math.max(1, (int) Math.ceil(minRobotWidthMeters / cellSizeMeters));
+    BitSet toSeal = new BitSet(cols * rows);
+
+    // Seal horizontal free runs narrower than minFreeCells
+    for (int r = 0; r < rows; r++) {
+      int c = 0;
+      while (c < cols) {
+        while (c < cols && isStaticBlocked(c, r)) {
+          c++;
+        }
+        int start = c;
+        while (c < cols && !isStaticBlocked(c, r)) {
+          c++;
+        }
+        int runLen = c - start;
+        if (runLen > 0 && runLen < minFreeCells) {
+          toSeal.set(r * cols + start, r * cols + c);
+        }
+      }
+    }
+
+    // Seal vertical free runs narrower than minFreeCells
+    for (int c = 0; c < cols; c++) {
+      int r = 0;
+      while (r < rows) {
+        while (r < rows && isStaticBlocked(c, r)) {
+          r++;
+        }
+        int start = r;
+        while (r < rows && !isStaticBlocked(c, r)) {
+          r++;
+        }
+        int runLen = r - start;
+        if (runLen > 0 && runLen < minFreeCells) {
+          for (int rr = start; rr < r; rr++) {
+            toSeal.set(rr * cols + c);
+          }
+        }
+      }
+    }
+
+    int sealed = toSeal.cardinality();
+    staticBlocked.or(toSeal);
+    return sealed;
+  }
+
   public void clearDynamicObstacles() {
     dynamicBlocked.clear();
   }
@@ -103,11 +162,100 @@ public final class NavGrid {
   }
 
   public boolean isBlocked(int col, int row) {
+    return isBlocked(col, row, false);
+  }
+
+  public boolean isBlocked(int col, int row, boolean ignoreDynamic) {
     if (col < 0 || col >= cols || row < 0 || row >= rows) {
       return true;
     }
     int idx = row * cols + col;
-    return staticBlocked.get(idx) || dynamicBlocked.get(idx);
+    return ignoreDynamic
+        ? staticBlocked.get(idx)
+        : (staticBlocked.get(idx) || dynamicBlocked.get(idx));
+  }
+
+  /**
+   * Snaps {@code point} to the nearest walkable cell center (considering both static and dynamic
+   * obstacles). Returns {@code point} unchanged if its cell is already walkable.
+   */
+  public Optional<Translation2d> snapToNearestWalkable(Translation2d point) {
+    return snapToNearestWalkable(point, false);
+  }
+
+  /**
+   * Snaps {@code point} to the nearest walkable cell center, optionally ignoring dynamic obstacles.
+   * Returns {@code point} unchanged if its cell is already walkable.
+   */
+  public Optional<Translation2d> snapToNearestWalkable(Translation2d point, boolean ignoreDynamic) {
+    Objects.requireNonNull(point, "point must not be null");
+    if (!Double.isFinite(point.getX()) || !Double.isFinite(point.getY())) {
+      return Optional.empty();
+    }
+    int startCol = clampCol(worldToCol(point.getX()));
+    int startRow = clampRow(worldToRow(point.getY()));
+    if (!isBlocked(startCol, startRow, ignoreDynamic)) {
+      return Optional.of(point);
+    }
+
+    int maxRadius = Math.max(cols, rows);
+    double bestDistSq = Double.POSITIVE_INFINITY;
+    int bestCol = -1;
+    int bestRow = -1;
+
+    for (int rad = 1; rad <= maxRadius; rad++) {
+      int minC = Math.max(0, startCol - rad);
+      int maxC = Math.min(cols - 1, startCol + rad);
+      int minR = Math.max(0, startRow - rad);
+      int maxR = Math.min(rows - 1, startRow + rad);
+
+      for (int c = minC; c <= maxC; c++) {
+        if (!isBlocked(c, minR, ignoreDynamic)) {
+          double dSq = distSqToCell(point, c, minR);
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            bestCol = c;
+            bestRow = minR;
+          }
+        }
+        if (maxR != minR && !isBlocked(c, maxR, ignoreDynamic)) {
+          double dSq = distSqToCell(point, c, maxR);
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            bestCol = c;
+            bestRow = maxR;
+          }
+        }
+      }
+      for (int r = minR + 1; r < maxR; r++) {
+        if (!isBlocked(minC, r, ignoreDynamic)) {
+          double dSq = distSqToCell(point, minC, r);
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            bestCol = minC;
+            bestRow = r;
+          }
+        }
+        if (maxC != minC && !isBlocked(maxC, r, ignoreDynamic)) {
+          double dSq = distSqToCell(point, maxC, r);
+          if (dSq < bestDistSq) {
+            bestDistSq = dSq;
+            bestCol = maxC;
+            bestRow = r;
+          }
+        }
+      }
+      if (bestCol >= 0) {
+        return Optional.of(new Translation2d(colToWorldX(bestCol), rowToWorldY(bestRow)));
+      }
+    }
+    return Optional.empty();
+  }
+
+  private double distSqToCell(Translation2d pt, int col, int row) {
+    double dx = colToWorldX(col) - pt.getX();
+    double dy = rowToWorldY(row) - pt.getY();
+    return dx * dx + dy * dy;
   }
 
   public int worldToCol(double x) {

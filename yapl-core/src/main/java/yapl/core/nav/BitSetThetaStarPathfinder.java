@@ -52,6 +52,92 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
 
   @Override
   public Optional<List<Translation2d>> findPath(Translation2d start, Translation2d goal) {
+    return findPathInternal(start, goal, false);
+  }
+
+  /**
+   * Plans a path considering only static obstacles on the backing {@link NavGrid}, without
+   * mutating or clearing any stamped dynamic obstacles.
+   */
+  public Optional<List<Translation2d>> findPathStaticOnly(Translation2d start, Translation2d goal) {
+    return findPathInternal(start, goal, true);
+  }
+
+  /**
+   * Plans a dynamic obstacle-avoiding path with walkable-cell snapping, detour-vs-push-through
+   * arbitration, and a guaranteed static-obstacle-safe fallback using {@link
+   * DynamicAvoidanceConfig#defaults()}.
+   */
+  public Optional<List<Translation2d>> findPathWithStaticFallback(
+      Translation2d start, Translation2d goal) {
+    return findPathWithStaticFallback(start, goal, DynamicAvoidanceConfig.defaults());
+  }
+
+  /**
+   * Plans a dynamic obstacle-avoiding path with walkable-cell snapping and detour-vs-push-through
+   * arbitration:
+   *
+   * <ol>
+   *   <li>Snaps {@code start} and {@code goal} out of obstacle inflation bands via {@link
+   *       NavGrid#snapToNearestWalkable(Translation2d, boolean)}.
+   *   <li>Computes both the dynamic-avoiding path and the static-only shortest path without
+   *       clearing dynamic obstacles on the grid.
+   *   <li>If dynamic avoidance adds more than {@code config.maxDetourOverheadMeters()} of extra
+   *       travel distance over the static shortest path (or if dynamic obstacles completely pinch
+   *       the corridor), returns the static-only path instead of hesitating or cutting through
+   *       static field structures.
+   * </ol>
+   */
+  public Optional<List<Translation2d>> findPathWithStaticFallback(
+      Translation2d start, Translation2d goal, DynamicAvoidanceConfig config) {
+    Objects.requireNonNull(start, "start must not be null");
+    Objects.requireNonNull(goal, "goal must not be null");
+    Objects.requireNonNull(config, "config must not be null");
+
+    Optional<Translation2d> staticStartOpt = grid.snapToNearestWalkable(start, true);
+    Optional<Translation2d> staticGoalOpt = grid.snapToNearestWalkable(goal, true);
+    if (staticStartOpt.isEmpty() || staticGoalOpt.isEmpty()) {
+      return Optional.empty();
+    }
+
+    Optional<List<Translation2d>> staticPath =
+        findPathInternal(staticStartOpt.get(), staticGoalOpt.get(), true);
+
+    Optional<Translation2d> dynStartOpt = grid.snapToNearestWalkable(start, false);
+    Optional<Translation2d> dynGoalOpt = grid.snapToNearestWalkable(goal, false);
+    Optional<List<Translation2d>> dynamicPath =
+        (dynStartOpt.isPresent() && dynGoalOpt.isPresent())
+            ? findPathInternal(dynStartOpt.get(), dynGoalOpt.get(), false)
+            : Optional.empty();
+
+    if (dynamicPath.isPresent() && staticPath.isPresent()) {
+      double dynLen = polylineLength(dynamicPath.get());
+      double staticLen = polylineLength(staticPath.get());
+      if (dynLen - staticLen <= config.maxDetourOverheadMeters()) {
+        return dynamicPath;
+      }
+      return staticPath;
+    }
+    if (dynamicPath.isPresent()) {
+      return dynamicPath;
+    }
+    return staticPath;
+  }
+
+  /** Computes total Euclidean length in meters of an ordered waypoint polyline. */
+  public static double polylineLength(List<Translation2d> waypoints) {
+    if (waypoints == null || waypoints.size() < 2) {
+      return 0.0;
+    }
+    double total = 0.0;
+    for (int i = 1; i < waypoints.size(); i++) {
+      total += waypoints.get(i - 1).getDistance(waypoints.get(i));
+    }
+    return total;
+  }
+
+  private Optional<List<Translation2d>> findPathInternal(
+      Translation2d start, Translation2d goal, boolean ignoreDynamic) {
     Objects.requireNonNull(start, "start must not be null");
     Objects.requireNonNull(goal, "goal must not be null");
 
@@ -61,14 +147,15 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
     int goalCol = grid.clampCol(grid.worldToCol(goal.getX()));
     int goalRow = grid.clampRow(grid.worldToRow(goal.getY()));
 
-    if (grid.isBlocked(goalCol, goalRow)) {
+    if (grid.isBlocked(goalCol, goalRow, ignoreDynamic)) {
       return Optional.empty();
     }
 
     int startIdx = startRow * cols + startCol;
     int goalIdx = goalRow * cols + goalCol;
 
-    if (startIdx == goalIdx || hasLineOfSight(startCol, startRow, goalCol, goalRow)) {
+    if (startIdx == goalIdx
+        || hasLineOfSight(startCol, startRow, goalCol, goalRow, ignoreDynamic)) {
       return Optional.of(List.of(start, goal));
     }
 
@@ -107,12 +194,13 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
       for (int dir = 0; dir < 8; dir++) {
         int nc = cc + DX[dir];
         int nr = cr + DY[dir];
-        if (grid.isBlocked(nc, nr)) {
+        if (grid.isBlocked(nc, nr, ignoreDynamic)) {
           continue;
         }
         if (DX[dir] != 0
             && DY[dir] != 0
-            && (grid.isBlocked(cc + DX[dir], cr) || grid.isBlocked(cc, cr + DY[dir]))) {
+            && (grid.isBlocked(cc + DX[dir], cr, ignoreDynamic)
+                || grid.isBlocked(cc, cr + DY[dir], ignoreDynamic))) {
           continue;
         }
         int nIdx = nr * cols + nc;
@@ -122,7 +210,7 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
 
         double candidateG;
         int candidateParent;
-        if (hasLineOfSight(pc, pr, nc, nr)) {
+        if (hasLineOfSight(pc, pr, nc, nr, ignoreDynamic)) {
           candidateG = gScore[pIdx] + hypot(nc - pc, nr - pr);
           candidateParent = pIdx;
         } else {
@@ -158,7 +246,7 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
     return reversed;
   }
 
-  private boolean hasLineOfSight(int x0, int y0, int x1, int y1) {
+  private boolean hasLineOfSight(int x0, int y0, int x1, int y1, boolean ignoreDynamic) {
     int dx = Math.abs(x1 - x0);
     int dy = Math.abs(y1 - y0);
     int sx = x0 < x1 ? 1 : -1;
@@ -168,7 +256,7 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
     int cx = x0;
     int cy = y0;
     while (true) {
-      if (grid.isBlocked(cx, cy)) {
+      if (grid.isBlocked(cx, cy, ignoreDynamic)) {
         return false;
       }
       if (cx == x1 && cy == y1) {
@@ -179,7 +267,8 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
       boolean stepY = e2 < dx;
       if (stepX && stepY) {
         // Prevent cutting diagonally between two touching blocked orthogonal cells.
-        if (grid.isBlocked(cx + sx, cy) || grid.isBlocked(cx, cy + sy)) {
+        if (grid.isBlocked(cx + sx, cy, ignoreDynamic)
+            || grid.isBlocked(cx, cy + sy, ignoreDynamic)) {
           return false;
         }
       }

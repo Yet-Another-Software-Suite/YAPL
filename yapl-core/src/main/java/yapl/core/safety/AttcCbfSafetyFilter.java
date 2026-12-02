@@ -14,8 +14,10 @@ import org.wpilib.math.kinematics.ChassisVelocities;
  *
  * <p>Inflates each adversarial obstacle by its worst-case reachability envelope over a short
  * lookahead horizon {@code horizonSec} and projects desired chassis velocities onto the safe
- * half-spaces using bounded alternating projection, failing closed to zero velocity on infeasible
- * multi-obstacle pinches or non-finite inputs.
+ * half-spaces using bounded alternating projection. In strict mode ({@code pushThroughSlackMps ==
+ * 0.0}), fails closed to zero velocity on infeasible multi-obstacle pinches; in soft-yield mode
+ * ({@link #withSoftYield(double, double)}), applies bounded tangential sliding so FRC robots curve
+ * smoothly around defenders instead of stalling at 0 m/s.
  */
 public final class AttcCbfSafetyFilter {
 
@@ -45,6 +47,11 @@ public final class AttcCbfSafetyFilter {
     }
   }
 
+  public static final double DEFAULT_SOFT_ALPHA_GAIN = 1.10;
+  public static final double DEFAULT_SOFT_HORIZON_SEC = 0.20;
+  public static final double DEFAULT_PUSH_THROUGH_SLACK_MPS = 0.65;
+  public static final double DEFAULT_TANGENTIAL_SLIDE_WEIGHT = 0.45;
+
   private static final int MAX_PROJECTION_PASSES = 32;
   private static final double MIN_NORM_SQ = 1e-9;
   private static final double VIOLATION_EPS = 1e-4;
@@ -52,15 +59,26 @@ public final class AttcCbfSafetyFilter {
   private final double alphaGain;
   private final double horizonSec;
   private final double maxSpeedMps;
+  private final double pushThroughSlackMps;
+  private final double tangentialSlideWeight;
 
   /**
-   * Creates an aTTC-CBF filter with reachability tube lookahead.
+   * Creates a strict fail-closed aTTC-CBF filter with reachability tube lookahead.
    *
    * @param alphaGain CBF class-K decay gain in {@code (0, 10]} (typically 0.5 to 2.0)
    * @param horizonSec reachability lookahead horizon in seconds in {@code [0, 1.0]}
    * @param maxSpeedMps maximum allowable filtered translational speed in m/s (&gt; 0)
    */
   public AttcCbfSafetyFilter(double alphaGain, double horizonSec, double maxSpeedMps) {
+    this(alphaGain, horizonSec, maxSpeedMps, 0.0, 0.0);
+  }
+
+  private AttcCbfSafetyFilter(
+      double alphaGain,
+      double horizonSec,
+      double maxSpeedMps,
+      double pushThroughSlackMps,
+      double tangentialSlideWeight) {
     if (!Double.isFinite(alphaGain) || alphaGain <= 0.0) {
       throw new IllegalArgumentException("alphaGain must be finite and > 0");
     }
@@ -70,9 +88,52 @@ public final class AttcCbfSafetyFilter {
     if (!Double.isFinite(maxSpeedMps) || maxSpeedMps <= 0.0) {
       throw new IllegalArgumentException("maxSpeedMps must be finite and > 0");
     }
+    if (!Double.isFinite(pushThroughSlackMps) || pushThroughSlackMps < 0.0) {
+      throw new IllegalArgumentException("pushThroughSlackMps must be finite and >= 0");
+    }
+    if (!Double.isFinite(tangentialSlideWeight)
+        || tangentialSlideWeight < 0.0
+        || tangentialSlideWeight > 1.0) {
+      throw new IllegalArgumentException("tangentialSlideWeight must be in [0, 1.0]");
+    }
     this.alphaGain = alphaGain;
     this.horizonSec = horizonSec;
     this.maxSpeedMps = maxSpeedMps;
+    this.pushThroughSlackMps = pushThroughSlackMps;
+    this.tangentialSlideWeight = tangentialSlideWeight;
+  }
+
+  /**
+   * Creates an aTTC-CBF filter pre-configured with field-tested FRC soft-yield and tangential
+   * slide defaults so robots steer smoothly around defenders instead of stalling at 0 m/s.
+   */
+  public static AttcCbfSafetyFilter softYieldDefaults(double maxSpeedMps) {
+    return new AttcCbfSafetyFilter(
+        DEFAULT_SOFT_ALPHA_GAIN,
+        DEFAULT_SOFT_HORIZON_SEC,
+        maxSpeedMps,
+        DEFAULT_PUSH_THROUGH_SLACK_MPS,
+        DEFAULT_TANGENTIAL_SLIDE_WEIGHT);
+  }
+
+  /**
+   * Returns a new filter copy with soft-yield push-through slack and tangential sliding enabled.
+   *
+   * @param pushThroughSlackMps allowable barrier slack in m/s (>= 0; 0 restores strict fail-closed)
+   * @param tangentialSlideWeight tangential redirection fraction in [0, 1.0] when blocked head-on
+   */
+  public AttcCbfSafetyFilter withSoftYield(
+      double pushThroughSlackMps, double tangentialSlideWeight) {
+    return new AttcCbfSafetyFilter(
+        alphaGain, horizonSec, maxSpeedMps, pushThroughSlackMps, tangentialSlideWeight);
+  }
+
+  public double getPushThroughSlackMps() {
+    return pushThroughSlackMps;
+  }
+
+  public double getTangentialSlideWeight() {
+    return tangentialSlideWeight;
   }
 
   /**
@@ -91,7 +152,8 @@ public final class AttcCbfSafetyFilter {
 
   /**
    * Filters a desired field-relative velocity against all adversarial reachability tubes. Fails
-   * closed to zero velocity on any non-finite input or infeasible multi-obstacle pinch.
+   * closed to zero velocity on non-finite inputs or strict-mode infeasible multi-obstacle pinches;
+   * in soft-yield mode, applies bounded tangential sliding to avoid defender deadlocks.
    *
    * @param robotPos ego robot field position in meters
    * @param desired desired field-relative chassis velocities
@@ -115,6 +177,12 @@ public final class AttcCbfSafetyFilter {
 
     double ux = desired.vx;
     double uy = desired.vy;
+    double desiredSpeed = Math.hypot(desired.vx, desired.vy);
+
+    double closestDist = Double.POSITIVE_INFINITY;
+    double closestNx = 1.0;
+    double closestNy = 0.0;
+    boolean hitBarrier = false;
 
     for (int pass = 0; pass < MAX_PROJECTION_PASSES; pass++) {
       boolean adjusted = false;
@@ -133,13 +201,19 @@ public final class AttcCbfSafetyFilter {
         double h = dist - rEff;
         double nx = dx / dist;
         double ny = dy / dist;
+        if (pass == 0 && dist < closestDist) {
+          closestDist = dist;
+          closestNx = nx;
+          closestNy = ny;
+        }
         double relVx = ux - obs.vxMps();
         double relVy = uy - obs.vyMps();
-        double psi = nx * relVx + ny * relVy + alphaGain * h;
+        double psi = nx * relVx + ny * relVy + alphaGain * h + pushThroughSlackMps;
         if (psi < 0.0) {
           ux -= psi * nx;
           uy -= psi * ny;
           adjusted = true;
+          hitBarrier = true;
         }
       }
       if (!adjusted) {
@@ -147,7 +221,22 @@ public final class AttcCbfSafetyFilter {
       }
     }
 
+    // In soft-yield mode, add tangential slide when a head-on defender slows the robot down
+    if (hitBarrier && tangentialSlideWeight > 0.0 && desiredSpeed > 0.25) {
+      double projectedSpeed = Math.hypot(ux, uy);
+      if (projectedSpeed < 0.5 * desiredSpeed) {
+        double tx = -closestNy;
+        double ty = closestNx;
+        double dot = tx * desired.vx + ty * desired.vy;
+        double sign = dot >= 0.0 ? 1.0 : -1.0;
+        double slideSpeed = Math.min(maxSpeedMps, desiredSpeed * tangentialSlideWeight);
+        ux += sign * tx * slideSpeed;
+        uy += sign * ty * slideSpeed;
+      }
+    }
+
     ChassisVelocities clamped = clampSpeed(ux, uy, desired.omega);
+    double allowedViolation = VIOLATION_EPS + pushThroughSlackMps;
     for (int i = 0; i < obstacles.size(); i++) {
       AdversarialObstacle obs = obstacles.get(i);
       double predX = obs.position().getX() + obs.vxMps() * horizonSec;
@@ -164,7 +253,15 @@ public final class AttcCbfSafetyFilter {
       double ny = dy / dist;
       double psi =
           nx * (clamped.vx - obs.vxMps()) + ny * (clamped.vy - obs.vyMps()) + alphaGain * h;
-      if (psi < -VIOLATION_EPS) {
+      if (psi < -allowedViolation) {
+        if (pushThroughSlackMps > 0.0 && tangentialSlideWeight > 0.0 && desiredSpeed > 0.1) {
+          // Soft-yield tangential escape instead of hard 0 m/s deadlock
+          double tx = -closestNy;
+          double ty = closestNx;
+          double sign = (tx * desired.vx + ty * desired.vy) >= 0.0 ? 1.0 : -1.0;
+          double slide = Math.min(maxSpeedMps, desiredSpeed * tangentialSlideWeight);
+          return clampSpeed(sign * tx * slide, sign * ty * slide, desired.omega);
+        }
         return new ChassisVelocities(0.0, 0.0, 0.0);
       }
     }
