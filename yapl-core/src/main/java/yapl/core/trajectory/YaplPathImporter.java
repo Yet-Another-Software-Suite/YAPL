@@ -165,10 +165,7 @@ public final class YaplPathImporter {
    * @return immutable {@link YaplPath}
    */
   public static YaplPath fromWaypoints(
-      String name,
-      List<Pose2d> blueWaypoints,
-      double cruiseSpeedMps,
-      List<YaplPathEvent> events) {
+      String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps, List<YaplPathEvent> events) {
     return new YaplPath(name, blueWaypoints, List.of(), events, cruiseSpeedMps, null);
   }
 
@@ -241,8 +238,7 @@ public final class YaplPathImporter {
       double vx = readDouble(s, "vx", "vxMetersPerSecond").orElse(0.0);
       double vy = readDouble(s, "vy", "vyMetersPerSecond").orElse(0.0);
       double omega = readDouble(s, "omega", "omegaRadiansPerSecond", "angularVelocity").orElse(0.0);
-      out.add(
-          new TrajectorySample(t, new Pose2d(x, y, rot), new ChassisVelocities(vx, vy, omega)));
+      out.add(new TrajectorySample(t, new Pose2d(x, y, rot), new ChassisVelocities(vx, vy, omega)));
     }
     return out;
   }

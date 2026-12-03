@@ -163,8 +163,7 @@ public final class YaplPath implements TrajectorySource {
     double x = lerp(a.pose().getX(), b.pose().getX(), alpha);
     double y = lerp(a.pose().getY(), b.pose().getY(), alpha);
     double heading =
-        lerpAngle(
-            a.pose().getRotation().getRadians(), b.pose().getRotation().getRadians(), alpha);
+        lerpAngle(a.pose().getRotation().getRadians(), b.pose().getRotation().getRadians(), alpha);
     double vx =
         lerp(
             a.feedforwardVelocity().vxMetersPerSecond,
