@@ -100,7 +100,8 @@ public final class DynamicPathFollower {
                     ? Math.max(midX + 0.8, egoPos.getX() - 2.2)
                     : (egoPos.getX() < midX ? 2.65 : navGrid.getFieldLengthMeters() - 2.65));
         double escY = egoPos.getY() >= midY ? midY * 0.60 : midY * 1.40;
-        escapeTarget = navGrid.snapToNearestWalkable(new Translation2d(escX, escY));
+        Translation2d rawEsc = new Translation2d(escX, escY);
+        escapeTarget = navGrid.snapToNearestWalkable(rawEsc).orElse(rawEsc);
         escapeUntilSec = nowSec + avoidanceConfig.escapeDurationSec();
         lastReplanSec = -10.0;
         alternatePathReplans++;
@@ -124,8 +125,8 @@ public final class DynamicPathFollower {
 
     if (needsReplan) {
       long t0 = System.nanoTime();
-      Translation2d safeStart = navGrid.snapToNearestWalkable(egoPos);
-      Translation2d safeGoal = navGrid.snapToNearestWalkable(effectiveGoal);
+      Translation2d safeStart = navGrid.snapToNearestWalkable(egoPos).orElse(egoPos);
+      Translation2d safeGoal = navGrid.snapToNearestWalkable(effectiveGoal).orElse(effectiveGoal);
 
       navGrid.clearDynamicObstacles();
       for (Translation2d opp : obstacles) {
