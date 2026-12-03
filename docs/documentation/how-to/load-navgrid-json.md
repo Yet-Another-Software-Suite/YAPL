@@ -1,28 +1,24 @@
----
-icon: map-location-dot
-description: >-
-  Load static field obstacle maps from navgrid.json at robot startup on SystemCore, or export
-  a YAPL NavGrid back to external path generators's navgrid.json format.
----
+# Load a Field NavGrid from JSON
 
-# How do I load a field NavGrid from JSON?
+A [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) is a 2D occupancy grid of static field walls and structures, inflated outward by your robot's bumper radius so YAPL's pathfinder never plans a path through a wall. Loading it from `src/main/deploy/yapl/navgrid.json` lets you update field obstacles without recompiling Java.
 
-A **[`NavGrid`](../../api-reference/packages/yapl-core-nav.md)** is a 2D occupancy grid of static field walls and structures, inflated outward by your robot's bumper radius so YAPL's pathfinder never plans a path that clips a field wall. Loading it from JSON in `src/main/deploy/` lets you update field obstacles without recompiling Java.
+{% hint style="info" %}
+**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+{% endhint %}
 
-## Key Terms on This Page
+## Key terms
 
 * **[`NavGrid`](../../api-reference/packages/yapl-core-nav.md):** 2D boolean grid (`cols x rows`) separating permanent static walls from temporary dynamic obstacles.
-* **[`NavGridJsonLoader`](../../api-reference/packages/yapl-core-nav.md):** Pure-Java parser that reads `navgrid.json` (external path generators format or YAPL format) with zero third-party JSON JARs.
-* **Deploy directory (`Filesystem.getDeployDirectory()`):** The folder WPILib copies onto **SystemCore** (or reads locally during desktop simulation).
-* **[`external path generatorsConfigSync.exportNavGridJson`](../../api-reference/packages/yapl-core-config.md):** Exports a Java-built [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) back out to a `navgrid.json` file.
+* **[`NavGridJsonLoader`](../../api-reference/packages/yapl-core-nav.md):** Pure-Java parser that reads `navgrid.json` with zero third-party JSON dependencies.
+* **Deploy directory (`Filesystem.getDeployDirectory()`):** Folder WPILib copies onto **SystemCore** (or reads locally during desktop simulation).
 
 {% stepper %}
 {% step %}
-### Place `navgrid.json` in `src/main/deploy/`
+### Export or place `navgrid.json` in `deploy/yapl/`
 
-Put your field's `navgrid.json` inside `src/main/deploy/yapl/navgrid.json` (or `src/main/deploy/yapl/navgrid.json`).
+Export `navgrid.json` directly from [YAPL Studio](use-yapl-studio.md) or save your obstacle map at `src/main/deploy/yapl/navgrid.json`.
 
-**Check it:** Confirm the file contains `field_size` (`x`, `y` in meters), `nodeSizeMeters`, and the `grid` 2D boolean array.
+**Check it:** Confirm the JSON includes `field_size` (`x`, `y` in meters), `nodeSizeMeters`, and the `grid` 2D boolean array.
 {% endstep %}
 
 {% step %}
@@ -54,35 +50,12 @@ public final class FieldNavGridLoader {
 }
 ```
 
-**Check it:** Log `navGrid.getCols()`, `navGrid.getRows()`, and `navGrid.getCellSizeMeters()` at startup and verify they match your field dimensions (`16.54 m x 8.07 m`).
-{% endstep %}
-
-{% step %}
-### Optional: Export a Java-built `NavGrid` back to JSON
-
-If you define obstacles in Java via `navGrid.addStaticRect(...)` and want external path generators's GUI to share the exact same map, export it with [`external path generatorsConfigSync.exportNavGridJson(navGrid)`](../../api-reference/packages/yapl-core-config.md):
-
-```java
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import yapl.core.config.external path generatorsConfigSync;
-
-String json = external path generatorsConfigSync.exportNavGridJson(navGrid);
-Files.writeString(
-    Path.of("src/main/deploy/yapl/navgrid.json"), json, StandardCharsets.UTF_8);
-```
-
-**Check it:** Open the exported file in external path generators or reload it with [`NavGridJsonLoader.fromPath(...)`](../../api-reference/packages/yapl-core-nav.md) and confirm blocked cell counts match identically.
+**Check it:** Log `navGrid.getCols()`, `navGrid.getRows()`, and `navGrid.getCellSizeMeters()` at startup and verify they match your field dimensions.
 {% endstep %}
 {% endstepper %}
 
 ## Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| `NoSuchFileException` on SystemCore | `navgrid.json` was placed outside `src/main/deploy/` | Move the file into `src/main/deploy/yapl/navgrid.json` and redeploy. |
-| Robot clips corners of field structures | `navgrid.json` was not inflated by the robot's half-diagonal bumper radius | Inflate obstacles by at least `hypot(length/2, width/2) + 0.05 m` (see [Alliance Flipping & NavGrid Inflation](../understanding/alliance-flipping-and-inflation.md)). |
-| Pathfinding feels sluggish | `nodeSizeMeters` is overly fine (for example `0.02 m`) | Use `0.10 m` to `0.20 m` cells for sub-500 us [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries. |
-
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+* **`NoSuchFileException` on SystemCore:** Move `navgrid.json` into `src/main/deploy/yapl/navgrid.json` and redeploy.
+* **Robot clips corners of field structures:** Inflate static obstacles by at least `hypot(length / 2, width / 2) + 0.05 m` (see [Alliance Flipping & NavGrid Inflation](../understanding/alliance-flipping-and-inflation.md)).
+* **Pathfinding feels sluggish:** Use `0.10 m` to `0.20 m` cells in `nodeSizeMeters` for sub-500 us [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries.
