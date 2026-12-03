@@ -89,11 +89,7 @@ public record YaplRobotPhysicalSpec(
     Objects.requireNonNull(driveMotorType, "driveMotorType must not be null");
     if (!VALID_DRIVE_MOTORS.contains(driveMotorType)) {
       throw new IllegalArgumentException(
-          "Unsupported driveMotorType: "
-              + driveMotorType
-              + " (valid: "
-              + VALID_DRIVE_MOTORS
-              + ")");
+          "Unsupported driveMotorType: " + driveMotorType + " (valid: " + VALID_DRIVE_MOTORS + ")");
     }
     requirePositiveFinite(driveCurrentLimitAmps, "driveCurrentLimitAmps");
     requirePositiveFinite(motorMaxAngularVelocityRadPerSec, "motorMaxAngularVelocityRadPerSec");
