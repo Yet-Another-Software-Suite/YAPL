@@ -1,43 +1,46 @@
-# Configuration and Telemetry
+---
+icon: sliders
+description: >-
+  Complete reference of YAPL MotionConstraints defaults, YAMS-style TelemetryVerbosity
+  NT4 and DataLog keys, and troubleshooting.
+---
 
-Reference for YAPL's robot configuration, dynamic path follower settings, and telemetry keys.
+# Configuration, Telemetry & Troubleshooting
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
+Quick lookup for YAPL's default limits, YAMS-style **NT4** (NetworkTables 4) and **DataLog** (`.wpilog`) telemetry keys, and common symptoms on **SystemCore** and desktop simulation.
 
-## [`YaplUniversalConfig`](../../api-reference/packages/yapl-core-config.md)
+## `MotionConstraints.defaultSwerve()` Reference
 
-Single source of truth for your robot's physical dimensions, swerve geometry, motion limits, and PID gains.
+| Parameter | Default | Units |
+| --- | --- | --- |
+| `maxLinearMps` | `4.5` | `m/s` |
+| `maxLinearAccelMps2` | `6.0` | `m/s^2` |
+| `maxAngularRadPerSec` | `2 * pi` | `rad/s` |
+| `maxAngularAccelRadPerSec2` | `4 * pi` | `rad/s^2` |
+| `positionToleranceMeters` | `0.04` | `m` |
+| `headingToleranceRad` | `0.044` (~2.5 deg) | `rad` |
+| `terminalHandoffRadiusMeters` | `1.0` | `m` |
+| `stallTimeoutSeconds` | `5.0` | `s` |
 
-* **`builder()`:** Declare all robot physical and motion parameters directly in Java.
-* **`builderFromYagsl(Path swerveDir)` (`throws IOException`):** Auto-imports module locations, wheel radius, gearing, mass, and limits from a YAGSL `deploy/swerve/` directory.
-* **`builderFromYams(Object yamsSwerveDriveConfig)`:** Auto-imports swerve geometry and PID gains from YAMS.
-* **`builderFromCtre(Object fl, Object fr, Object bl, Object br)`:** Auto-imports swerve module constants from CTRE Phoenix 6 `TunerConstants`.
-* **`writeYaplConfig(Path outputPath)` (`throws IOException`):** Writes `deploy/yapl/yapl_config.json` for [YAPL Studio](../how-to/use-yapl-studio.md).
+## YAMS-Style Telemetry Loop (`withTelemetry` + `updateTelemetry`)
 
-## [`DynamicPathFollowerConfig`](../../api-reference/packages/yapl-core-nav.md)
+Attach telemetry once during setup on [`YaplMotionController`](../../api-reference/packages/yapl-core.md) or [`DynamicPathFollower`](../../api-reference/packages/yapl-core-nav.md):
 
-Controls corridor bypass locking (hysteresis so the robot doesn't wobble left/right around an obstacle), goal deceleration, and soft-yield CBF settings in [`DynamicPathFollower`](../../api-reference/packages/yapl-core-nav.md).
+```java
+controller.withTelemetry("YAPL", TelemetryVerbosity.HIGH);
+```
 
-* **`bypassCommitSec` (default `1.6`):** Seconds to stay committed to the chosen left/right bypass side around an opponent.
-* **`goalDriftReplanMeters` (default `0.85`):** Goal movement threshold that triggers a fresh Theta* replan.
-* **`blockingCorridorRadiusMeters` (default `0.95`):** Corridor width checked for blocking obstacles ahead of the robot.
-* **`finalSlowdownRadiusMeters` (default `0.65`) / `goalToleranceMeters` (default `0.16`):** Deceleration ramp radius and arrival tolerance.
-* **`cbfObstacleRadiusMeters` (default `0.42`) / `cbfMaxClosingSpeedMps` (default `1.4`) / `cbfSlackMeters` (default `0.04`) / `enableCbfFilter` (default `true`):** Soft-yield safety filter tuning.
+Then call `controller.updateTelemetry()` once per loop in `periodic()` (Commands v2) or `robotPeriodic()` (Commands v3). Pass a WPILib `DataLog` as the third argument to record every key to `.wpilog` alongside NT4.
 
-## [`DynamicAvoidanceConfig`](../../api-reference/packages/yapl-core-nav.md)
+## `TelemetryVerbosity` Tiers
 
-Controls replan rate limiting and anti-stall escape recovery when an opponent pins the robot.
+* **`LOW`:** `State` (`String`), `GoalPose` (`Pose2d` struct), `DistanceToGoalMeters` (`double`), and `CrossTrackErrorMeters` (`double`).
+* **`MID`:** Everything in `LOW`, plus `CurrentPose` (`Pose2d` struct), `CommandedVxMps`, `CommandedVyMps`, `CommandedOmegaRadPerSec`, `TotalReplans` (`long`), and `AvgReplanMicros` (`double`).
+* **`HIGH`:** Everything in `MID`, plus live-tunable NT4 entries under `YAPL/Tuning/` (`MaxLinearMps`, `MaxLinearAccelMps2`, `MaxAngularRadPerSec`, `PositionToleranceMeters`, `HeadingToleranceRad`, `TerminalHandoffRadiusMeters`, `StallTimeoutSeconds`) read and applied inside `updateTelemetry()`.
 
-* **`replanCooldownSec` (default `0.25`):** Minimum seconds between dynamic Theta* replans.
-* **`stuckWindowSec` (default `0.90`) / `minProgressMeters` (default `0.35`):** Progress thresholds used to detect a pinned robot.
-* **`escapeDurationSec` (default `0.75`):** Duration of the anti-stall escape maneuver.
+## Troubleshooting
 
-## [`YaplTelemetry`](../../api-reference/packages/yapl-core-telemetry.md)
-
-Publishes lightweight NetworkTables 4 and WPILOG signals for AdvantageScope via `publish(currentPose, activeGoal, state, crossTrackErrorMeters)`:
-
-* **`YAPL/ActiveGoal`:** Active target `Pose2d`.
-* **`YAPL/CrossTrackErrorMeters`:** Perpendicular distance from the planned polyline in meters.
-* **`YAPL/State`:** Current `MotionState` (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, `FAULT`).
+* **Robot moves opposite to intended direction:** Verify [`DriveInterface`](../../api-reference/packages/yapl-core.md) expects robot-relative `ChassisVelocities` and CCW rotation is positive.
+* **`startPathfindToPose` returns `NO_PATH` immediately:** Start or goal pose sits inside an inflated [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cell. Inspect `navgrid.json` in [YAPL Studio](../how-to/use-yapl-studio.md) or reduce inflation slightly.
+* **Nothing publishes to AdvantageScope:** Confirm `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` is chained on setup and `updateTelemetry()` runs every loop.
+* **Robot stalls pinned against a wall without timing out:** Check `stallTimeoutSeconds` in `MotionConstraints` is greater than `0.0`.

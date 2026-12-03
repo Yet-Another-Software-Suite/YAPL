@@ -1,90 +1,103 @@
+---
+icon: chart-line
+description: >-
+  Run your YAPL autonomous path in desktop simulation, call updateTelemetry() each loop,
+  and inspect poses and live tuning in AdvantageScope.
+---
+
 # Step 4: Simulate & View in AdvantageScope
 
-Before touching a real robot battery, verify your entire YAPL path in desktop simulation and inspect every signal in **AdvantageScope**.
+Before touching real hardware, run your robot in desktop simulation and watch [`YaplMotionController`](../../../api-reference/packages/yapl-core.md) drive around obstacles in **AdvantageScope**.
 
 {% hint style="info" %}
 **WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
-## Key terms
+## Key terms on this page
 
-* **[`YaplTelemetry`](../../../api-reference/packages/yapl-core-telemetry.md):** Built-in logger publishing robot state, active goal, cross-track error, and `MotionState` to **NT4** (NetworkTables 4) and optionally to a `.wpilog` file.
-* **Cross-track error:** Perpendicular distance (in meters) between the robot's current position and the planned polyline segment.
-* **`MotionState`:** Current state of `YaplMotionController`'s finite state machine (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, `FAULT`).
+* **[`updateTelemetry()`](../../../api-reference/packages/yapl-core-telemetry.md):** Single zero-argument call (just like YAMS's `arm.updateTelemetry()` and `drive.updateTelemetry()`) that publishes NT4 / `DataLog` values and applies `HIGH`-verbosity live tuning.
+* **[`MotionState`](../../../api-reference/packages/yapl-core.md):** Current state of `YaplMotionController` (`IDLE`, `FOLLOWING_POLYLINE`, `FOLLOWING_TRAJECTORY`, `CLOSE_IN_ALIGN`, `ARRIVED`, `STALLED`, `NO_PATH`).
+* **Cross-track error (`CrossTrackErrorMeters`):** Perpendicular distance in meters from the robot's current pose to the active path segment.
 
 {% stepper %}
 {% step %}
-### Publish YAPL telemetry every 20 ms
+### Call `updateTelemetry()` once per loop
 
-Create one `YaplTelemetryLoop` helper and call `telemetryLoop.update(...)` inside `robotPeriodic()` in `first.robot.Robot`:
+Because you already attached `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` in [Step 2](step-2-controller-and-navgrid.md), you only need one call in your periodic loop (just like YAMS):
 
+{% tabs %}
+{% tab title="Commands v3" %}
 ```java
 package first.robot;
 
-import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.framework.TimedRobot;
 import yapl.core.YaplMotionController;
-import yapl.core.telemetry.YaplTelemetry;
 
-public final class YaplTelemetryLoop implements AutoCloseable {
-  private final YaplTelemetry telemetry = new YaplTelemetry("YAPL");
+public class Robot extends TimedRobot {
+  private final YaplMotionController controller = YaplFactory.createController(() -> false);
 
-  public void update(YaplMotionController controller, Pose2d currentPose) {
-    telemetry.publish(
-        currentPose,
-        controller.getActiveGoal(),
-        controller.getState(),
-        controller.getLastCrossTrackErrorMeters());
+  @Override
+  public void robotPeriodic() {
+    // Publishes NT4 / DataLog telemetry and applies HIGH-verbosity live tuning.
+    controller.updateTelemetry();
+  }
+}
+```
+{% endtab %}
+
+{% tab title="Commands v2" %}
+```java
+package first.robot.subsystems;
+
+import org.wpilib.command2.SubsystemBase;
+import yapl.core.YaplMotionController;
+
+public class DriveSubsystem extends SubsystemBase {
+  private final YaplMotionController controller;
+
+  public DriveSubsystem(YaplMotionController controller) {
+    this.controller = controller;
   }
 
   @Override
-  public void close() {
-    telemetry.close();
+  public void periodic() {
+    // Publishes NT4 / DataLog telemetry and applies HIGH-verbosity live tuning.
+    controller.updateTelemetry();
   }
 }
 ```
+{% endtab %}
+{% endtabs %}
 
-Wire it into `first.robot.Robot`:
-
-```java
-// Fragment inside first.robot.Robot
-private final YaplTelemetryLoop telemetryLoop = new YaplTelemetryLoop();
-
-@Override
-public void robotPeriodic() {
-  telemetryLoop.update(controller, drive.getPose());
-}
-```
-
-**Check it:** Launch desktop simulation (`./gradlew simulateJava`), switch Driver Station to **Autonomous**, click **Enable**, and confirm the `YAPL` table appears in NetworkTables.
+**Check it:** Run `./gradlew compileJava` and verify it compiles with zero errors.
 {% endstep %}
 
 {% step %}
-### Inspect the run in AdvantageScope
+### Launch simulation and connect AdvantageScope
 
-Open **AdvantageScope**, connect to `localhost` (NT4), open the **2D Field** (or **3D Field**) tab, and drag:
+Start desktop simulation with `./gradlew simulateJava`, open **AdvantageScope**, and connect to `localhost` (`127.0.0.1`) over NT4.
 
-* Your swerve's `Pose2d` onto the field.
-* `YAPL/ActiveGoal` onto the field as a ghost robot.
-* `YAPL/CrossTrackErrorMeters` and `YAPL/State` onto a **Line Graph** tab.
+Drag these keys onto a **2D Field** or **3D Field** tab:
 
-**Check it:** Confirm all four behaviors:
+* `YAPL/CurrentPose` (published at `MID` and `HIGH` verbosity)
+* `YAPL/GoalPose`
+* `YAPL/State`
+* `YAPL/DistanceToGoalMeters` and `YAPL/CrossTrackErrorMeters`
 
-* The robot clears the static obstacle from [Controller and NavGrid](step-2-controller-and-navgrid.md).
-* `YAPL/State` transitions smoothly from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN` to `FINISHED`.
-* `YAPL/CrossTrackErrorMeters` stays under `0.10 m` in desktop sim.
-* Switching Driver Station to **Red 1** flips the path cleanly to the Red side.
+**Check it:** Enable Autonomous in the Simulator GUI and watch `YAPL/State` move from `IDLE` to `FOLLOWING_POLYLINE`, then `CLOSE_IN_ALIGN`, and finally `ARRIVED`.
+{% endstep %}
+
+{% step %}
+### Live-tune constraints in `HIGH` verbosity
+
+With `TelemetryVerbosity.HIGH`, open the `YAPL/Tuning/` table in AdvantageScope or Elastic and change `MaxLinearMps` (for example from `4.5` to `2.5`). Because `updateTelemetry()` runs every loop, YAPL applies the new limit immediately without redeploying.
+
+**Check it:** Re-run your autonomous path and confirm the robot cruises at the new lower speed ceiling.
 {% endstep %}
 {% endstepper %}
 
 ## Troubleshooting
 
-* **AdvantageScope shows no `YAPL` table:** Call `telemetryLoop.update(...)` every 20 ms in `robotPeriodic()` and connect AdvantageScope to `127.0.0.1` (NT4).
-* **Robot oscillates near the goal pose:** Start with [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md)`.defaultSwerve()` and `0.05 m` / `3 deg` tolerances before tightening.
-* **Path stays on the Blue side on Red alliance:** Switch the Sim GUI Driver Station dropdown to **Red 1** before enabling Autonomous.
-
-## Read more
-
-* [Use YAPL Studio](../../how-to/use-yapl-studio.md)
-* [Import Exported Paths](../../how-to/import-external-paths.md)
-* [Avoid Dynamic Opponents with CBF](../../how-to/avoid-dynamic-obstacles-cbf.md)
-* [WPILib 2027 Coordinate System](../../understanding/coordinate-systems-2027.md)
+* **Nothing appears under `YAPL/` in AdvantageScope:** Confirm you chained `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` on your controller and called `controller.updateTelemetry()` in `robotPeriodic()` (Commands v3) or `periodic()` (Commands v2).
+* **`YAPL/State` jumps straight to `NO_PATH`:** Your start or goal pose sits inside an inflated obstacle cell in `navgrid.json`.
+* **Live-tuned values don't take effect:** Check that verbosity is set to `TelemetryVerbosity.HIGH` (`LOW` and `MID` ignore `YAPL/Tuning/` overrides by design).

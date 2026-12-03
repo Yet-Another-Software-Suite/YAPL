@@ -7,9 +7,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.wpilib.datalog.DataLog;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import yapl.core.YaplMotionController.MotionState;
 import yapl.core.safety.AttcCbfSafetyFilter;
+import yapl.core.telemetry.TelemetryVerbosity;
+import yapl.core.telemetry.YaplTelemetry;
 
 /**
  * Stateful high-level path follower that combines {@link NavGrid}, {@link
@@ -37,6 +43,10 @@ public final class DynamicPathFollower {
   private int totalReplans = 0;
   private int alternatePathReplans = 0;
   private long totalReplanNanos = 0L;
+  private Translation2d lastEgoPos = new Translation2d();
+  private Translation2d lastGoalPos = new Translation2d();
+  private ChassisVelocities lastCommandedVelocities = new ChassisVelocities(0.0, 0.0, 0.0);
+  private YaplTelemetry telemetry = null;
 
   public DynamicPathFollower(NavGrid navGrid) {
     this(navGrid, DynamicAvoidanceConfig.defaults(), DynamicPathFollowerConfig.defaults());
@@ -67,6 +77,8 @@ public final class DynamicPathFollower {
       boolean holdAtGoal) {
     Objects.requireNonNull(egoPos, "egoPos must not be null");
     Objects.requireNonNull(goalPos, "goalPos must not be null");
+    this.lastEgoPos = egoPos;
+    this.lastGoalPos = goalPos;
     List<Translation2d> obstacles = otherRobots == null ? List.of() : otherRobots;
 
     if (lastProgressPos == null) {
@@ -88,8 +100,7 @@ public final class DynamicPathFollower {
                     ? Math.max(midX + 0.8, egoPos.getX() - 2.2)
                     : (egoPos.getX() < midX ? 2.65 : navGrid.getFieldLengthMeters() - 2.65));
         double escY = egoPos.getY() >= midY ? midY * 0.60 : midY * 1.40;
-        Translation2d rawEscape = new Translation2d(escX, escY);
-        escapeTarget = navGrid.snapToNearestWalkable(rawEscape).orElse(rawEscape);
+        escapeTarget = navGrid.snapToNearestWalkable(new Translation2d(escX, escY));
         escapeUntilSec = nowSec + avoidanceConfig.escapeDurationSec();
         lastReplanSec = -10.0;
         alternatePathReplans++;
@@ -113,12 +124,14 @@ public final class DynamicPathFollower {
 
     if (needsReplan) {
       long t0 = System.nanoTime();
-      Translation2d safeStart = navGrid.snapToNearestWalkable(egoPos).orElse(egoPos);
-      Translation2d safeGoal = navGrid.snapToNearestWalkable(effectiveGoal).orElse(effectiveGoal);
+      Translation2d safeStart = navGrid.snapToNearestWalkable(egoPos);
+      Translation2d safeGoal = navGrid.snapToNearestWalkable(effectiveGoal);
 
       navGrid.clearDynamicObstacles();
       for (Translation2d opp : obstacles) {
-        if (opp != null && opp.getDistance(safeStart) > 0.90 && opp.getDistance(safeGoal) > 0.90) {
+        if (opp != null
+            && opp.getDistance(safeStart) > 0.90
+            && opp.getDistance(safeGoal) > 0.90) {
           navGrid.addDynamicCircle(opp, avoidanceConfig.robotInflationMeters());
         }
       }
@@ -183,7 +196,8 @@ public final class DynamicPathFollower {
     double vyCmd = distToWp > 1e-4 ? (dy / distToWp) * desiredSpeed : 0.0;
 
     if (!followerConfig.enableCbfFilter() || obstacles.isEmpty()) {
-      return new ChassisVelocities(vxCmd, vyCmd, 0.0);
+      lastCommandedVelocities = new ChassisVelocities(vxCmd, vyCmd, 0.0);
+      return lastCommandedVelocities;
     }
 
     List<AttcCbfSafetyFilter.AdversarialObstacle> cbfObstacles = new ArrayList<>(obstacles.size());
@@ -199,7 +213,9 @@ public final class DynamicPathFollower {
                 followerConfig.cbfSlackMeters()));
       }
     }
-    return cbfFilter.filter(egoPos, new ChassisVelocities(vxCmd, vyCmd, 0.0), cbfObstacles);
+    lastCommandedVelocities =
+        cbfFilter.filter(egoPos, new ChassisVelocities(vxCmd, vyCmd, 0.0), cbfObstacles);
+    return lastCommandedVelocities;
   }
 
   private Translation2d findBlockingObstacle(
@@ -242,6 +258,51 @@ public final class DynamicPathFollower {
             0.0,
             Math.min(1.0, ((p.getX() - a.getX()) * abx + (p.getY() - a.getY()) * aby) / lenSq));
     return Math.hypot(p.getX() - (a.getX() + t * abx), p.getY() - (a.getY() + t * aby));
+  }
+
+  /**
+   * Configures YAMS-style NT4 telemetry publishing. Call {@link #updateTelemetry()} once per
+   * loop from {@code periodic()} (Commands v2) or {@code robotPeriodic()} (Commands v3).
+   */
+  public DynamicPathFollower withTelemetry(String tableName, TelemetryVerbosity verbosity) {
+    return withTelemetry(tableName, verbosity, null);
+  }
+
+  /** Configures YAMS-style NT4 + WPILib {@link DataLog} telemetry publishing. */
+  public DynamicPathFollower withTelemetry(
+      String tableName, TelemetryVerbosity verbosity, DataLog dataLog) {
+    if (this.telemetry != null) {
+      this.telemetry.close();
+    }
+    this.telemetry = new YaplTelemetry(tableName, verbosity, dataLog);
+    return this;
+  }
+
+  public Optional<YaplTelemetry> getTelemetry() {
+    return Optional.ofNullable(telemetry);
+  }
+
+  /** Publishes current path-follower state, poses, velocities, and replan metrics. */
+  public void updateTelemetry() {
+    if (telemetry == null) {
+      return;
+    }
+    double distToGoal = lastEgoPos.getDistance(lastGoalPos);
+    MotionState state =
+        activeWaypoints.isEmpty()
+            ? MotionState.IDLE
+            : (distToGoal <= followerConfig.goalToleranceMeters()
+                ? MotionState.ARRIVED
+                : MotionState.FOLLOWING_POLYLINE);
+    telemetry.publishSnapshot(
+        state,
+        new Pose2d(lastEgoPos, new Rotation2d()),
+        new Pose2d(lastGoalPos, new Rotation2d()),
+        lastCommandedVelocities,
+        distToGoal,
+        0.0,
+        totalReplans,
+        getAvgReplanMicros());
   }
 
   public List<Translation2d> getActiveWaypoints() {

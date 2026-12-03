@@ -1,71 +1,100 @@
 ---
 icon: map
 description: >-
-  Build a static obstacle NavGrid, configure AllianceFlipper and MotionConstraints, and warm up
-  YaplMotionController on SystemCore.
+  Load a field NavGrid from JSON, configure YaplMotionController with YAMS-style telemetry,
+  and warm up the pathfinder on SystemCore.
 ---
 
-# Step 2: Build the NavGrid & Controller
+# Step 2: Load the NavGrid & Build the Controller
 
-With [`DriveInterface`](step-1-drive-interface.md) ready, you now assemble YAPL's brain: an inflated [`NavGrid`](../../how-to/load-navgrid-json.md) of field obstacles, an [`AllianceFlipper`](../../understanding/alliance-flipping-and-inflation.md) for automatic Red-alliance mirroring, and [`YaplMotionController`](../../understanding/pure-fsm-and-polyline-following.md).
+With [`DriveInterface`](step-1-drive-interface.md) ready, you now load your field obstacle map from JSON and assemble [`YaplMotionController`](../../understanding/pure-fsm-and-polyline-following.md) with built-in telemetry.
 
-## Key Terms on This Page
+## Key terms on this page
 
-* **[`NavGrid`](../../how-to/load-navgrid-json.md):** A 2D grid of field cells (`0.10 m` to `0.20 m` squares) marking where static field structures live.
-* **Obstacle inflation:** Expanding every static wall in the [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md) outward by your robot's half-diagonal bumper radius plus a small margin so the robot's center point can never clip a wall.
-* **[`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md):** YAPL's fast any-angle pathfinder that searches the [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md) and produces straight, line-of-sight legs.
-* **[`MotionConstraints`](../../../api-reference/packages/yapl-core.md):** Your robot's maximum translation speed, acceleration, rotation speed, and arrival tolerances.
-* **`warmup()`:** Pre-runs Java's **JIT** (Just-In-Time) compiler during `robotInit()` so your very first autonomous path on the field has zero cold-start delay.
+* **[`NavGrid`](../../how-to/load-navgrid-json.md):** A 2D grid of field cells (`0.10 m` to `0.25 m` squares) marking where static field walls live.
+* **[`NavGridJsonLoader`](../../../api-reference/packages/yapl-core-nav.md):** Zero-dependency parser that loads `navgrid.json` from your `src/main/deploy/` folder at startup.
+* **Obstacle inflation:** Expanding every static wall outward by your robot's half-diagonal bumper radius plus a small margin so your bumpers never clip a wall.
+* **[`TelemetryVerbosity`](../../../api-reference/packages/yapl-core-telemetry.md):** Controls how much data YAPL publishes to NT4 (`LOW`, `MID`, or `HIGH` with live tuning), matching YAMS.
+* **`warmup()`:** Pre-runs Java's JIT compiler at boot so your first autonomous path has zero cold-start lag.
 
-<figure><img src="../../.gitbook/assets/yapl-architecture.png" alt="YAPL controller pipeline from goal pose through BitSet Theta* pathfinder, PolylineFollower, PolarDriveToPose, and CbfObstacleFilter to DriveInterface"><figcaption><p>YaplMotionController coordinates pathfinding, polyline cruising, final polar alignment, and CBF obstacle clamping inside one predictable loop.</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/yapl-standalone-architecture.png" alt="YAPL controller pipeline from goal pose through BitSet Theta* pathfinder, PolylineFollower, PolarDriveToPose, and CbfObstacleFilter to DriveInterface"><figcaption><p>YaplMotionController coordinates pathfinding, polyline cruising, close-in alignment, and CBF obstacle clamping in one loop.</p></figcaption></figure>
 
 {% stepper %}
 {% step %}
-### Build your inflated `NavGrid`
+### Put `navgrid.json` in `src/main/deploy/yapl/`
 
-Create a [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md) sized to the 2027 FRC field (`16.54 m x 8.07 m`, `0.15 m` cell resolution) and add static field structures inflated by your robot's bumper radius (or load one directly from JSON using [How do I load a field NavGrid from JSON?](../../how-to/load-navgrid-json.md)).
+Export `navgrid.json` from [YAPL Studio](../../how-to/use-yapl-studio.md) or place your season obstacle file at `src/main/deploy/yapl/navgrid.json`. Loading from JSON lets you update field obstacles without recompiling Java.
 
-```java
-import yapl.core.nav.NavGrid;
-
-NavGrid navGrid = new NavGrid(16.54, 8.07, 0.15);
-// Example: static center field structure inflated by 0.48 m bumper radius
-navGrid.addStaticRect(7.4, 3.2, 9.1, 4.9, 0.48);
-```
-
-**Check it:** Confirm `navGrid.isStaticBlocked(navGrid.worldToCol(8.2), navGrid.worldToRow(4.0))` returns `true`, while a clear starting pose like `(1.5, 4.0)` returns `false`.
+**Check it:** Confirm `src/main/deploy/yapl/navgrid.json` exists and contains `field_size`, `nodeSizeMeters`, and `grid` (or `obstacles`).
 {% endstep %}
 
 {% step %}
-### Create `YaplMotionController` and call `warmup()`
+### Load the `NavGrid` from JSON at startup
 
-Assemble [`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../../api-reference/packages/yapl-core.md), [`PolylineFollower`](../../../api-reference/packages/yapl-core-control.md), [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md), and [`CbfObstacleFilter`](../../../api-reference/packages/yapl-core-safety.md), then call `controller.warmup()` once during robot startup:
+Read `navgrid.json` once during robot initialization (never inside your 20 ms periodic loop):
+
+```java
+import java.io.IOException;
+import java.nio.file.Path;
+import org.wpilib.system.Filesystem;
+import yapl.core.nav.NavGrid;
+import yapl.core.nav.NavGridJsonLoader;
+
+Path navgridPath = Filesystem.getDeployDirectory().toPath().resolve("yapl/navgrid.json");
+NavGrid navGrid = NavGridJsonLoader.fromPath(navgridPath);
+```
+
+Need to add a quick obstacle in code for a unit test? You can still call `navGrid.addStaticRect(minX, minY, maxX, maxY, inflationMeters)` on any loaded or newly constructed `NavGrid`.
+
+**Check it:** Print `navGrid.getCols()`, `navGrid.getRows()`, and `navGrid.getCellSizeMeters()` at startup and confirm they match your field dimensions.
+{% endstep %}
+
+{% step %}
+### Build `YaplMotionController` with telemetry and call `warmup()`
+
+Wire [`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../understanding/alliance-flipping-and-inflation.md), [`PolylineFollower`](../../../api-reference/packages/yapl-core-control.md), [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md), and [`CbfObstacleFilter`](../../../api-reference/packages/yapl-core-safety.md), then attach `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` and call `warmup()`:
 
 ```java
 package first.robot;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.function.BooleanSupplier;
+import org.wpilib.system.Filesystem;
 import yapl.core.AllianceFlipper;
 import yapl.core.YaplMotionController;
 import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.BitSetThetaStarPathfinder;
 import yapl.core.nav.NavGrid;
+import yapl.core.nav.NavGridJsonLoader;
 import yapl.core.safety.CbfObstacleFilter;
+import yapl.core.telemetry.TelemetryVerbosity;
 
 public final class YaplFactory {
   private YaplFactory() {}
 
-  public static YaplMotionController createController(NavGrid navGrid) {
+  public static YaplMotionController createController(BooleanSupplier shouldFlipAlliance) {
+    Path navgridPath = Filesystem.getDeployDirectory().toPath().resolve("yapl/navgrid.json");
+    NavGrid navGrid;
+    try {
+      navGrid = NavGridJsonLoader.fromPath(navgridPath);
+    } catch (IOException e) {
+      throw new IllegalStateException("Failed to load NavGrid from " + navgridPath, e);
+    }
+
     var pathfinder = new BitSetThetaStarPathfinder(navGrid);
     var flipper = new AllianceFlipper(16.54, 8.07, AllianceFlipper.FlipMode.ROTATIONAL_180);
 
     var controller =
         new YaplMotionController(
-            pathfinder,
-            PolylineFollower.defaultSwerve(),
-            PolarDriveToPose.defaultSwerve(),
-            CbfObstacleFilter.defaultFilter(),
-            flipper);
+                pathfinder,
+                PolylineFollower.defaultSwerve(),
+                PolarDriveToPose.defaultSwerve(),
+                CbfObstacleFilter.defaultFilter(),
+                flipper,
+                shouldFlipAlliance)
+            .withTelemetry("YAPL", TelemetryVerbosity.HIGH);
 
     // Pre-warm JVM bytecode at boot so Autonomous Match 1 has zero JIT lag.
     controller.warmup();
@@ -74,16 +103,13 @@ public final class YaplFactory {
 }
 ```
 
-**Check it:** Run `./gradlew compileJava` and verify `controller.warmup()` finishes in a few milliseconds during simulation startup without throwing.
+**Check it:** Run `./gradlew compileJava` and confirm `controller.warmup()` finishes in a few milliseconds during simulation startup without throwing.
 {% endstep %}
 {% endstepper %}
 
 ## Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| `startPathfindToPose(...)` fails to find a path | Start or goal pose sits inside an inflated obstacle cell | Reduce inflation margin slightly or move the goal pose outside the blocked zone. |
-| First auto path lags by 20 to 50 ms on SystemCore | `controller.warmup()` was not called at robot startup | Call `controller.warmup()` once in `Robot` constructor before matches begin. |
-| Red alliance paths mirror left-to-right instead of rotating 180 deg | Wrong [`AllianceFlipper.FlipMode`](../../../api-reference/packages/yapl-core.md) for the season's field symmetry | Check the season manual and pick `ROTATIONAL_180` or `MIRROR_X` (see [Alliance Flipping & NavGrid Inflation](../../understanding/alliance-flipping-and-inflation.md)). |
-
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+* **`NoSuchFileException` on SystemCore:** Confirm `navgrid.json` sits at `src/main/deploy/yapl/navgrid.json` and redeploy your robot code.
+* **`startPathfindToPose(...)` returns `NO_PATH`:** Your start or goal pose sits inside an inflated obstacle cell. Reduce inflation margin slightly or move the goal outside the blocked zone.
+* **First auto path lags by 20 to 50 ms on SystemCore:** Call `controller.warmup()` once in your `Robot` constructor before matches begin.
+* **Red alliance paths mirror left-to-right instead of rotating 180 deg:** Pick `ROTATIONAL_180` or `MIRROR_X` to match the season field manual (see [Alliance Flipping & NavGrid Inflation](../../understanding/alliance-flipping-and-inflation.md)).
