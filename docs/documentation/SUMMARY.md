@@ -15,6 +15,7 @@
 ## How-To Guides
 
 * [How do I load a field NavGrid from JSON?](how-to/load-navgrid-json.md)
+  * [Use YAPL Studio](how-to/use-yapl-studio.md)
 * [How do I import exported paths into YAPL?](how-to/import-external-paths.md)
 * [How do I avoid dynamic opponents with CBF?](how-to/avoid-dynamic-obstacles-cbf.md)
 * [How do I aim while driving with rotation overrides?](how-to/override-heading-while-driving.md)

@@ -1,5 +1,14 @@
 # Changelog
 
+## v2027.1.0-alpha1 (2026-12-03)
+
+* Repositioned YAPL as a standalone FRC 2027 path generation and path following library (removed all external pathing tool hooks).
+* Added **YAPL Studio** (`studio/index.html`) browser path editor with live any-angle Theta* routing, all four `YaplPathEvent` trigger modes, Auto-Optimize, and Commands v3 Java export.
+* Added source-agnostic `YaplPath` and `YaplPathImporter.importPath(...)` supporting native YAPL Studio JSON, sampled trajectories, anchor-waypoint files, and generic pose arrays.
+* Added `DynamicPathFollower` and `DynamicPathFollowerConfig` for high-level live obstacle avoidance with corridor hysteresis and anti-stall recovery.
+* Added native WPILib 2027 `FieldCoordinateSystem.CENTER_RED` and legacy `BLUE_WALL` support in `NavGrid` (YAPL will switch exclusively to `CENTER_RED` once the 2027 game is released).
+* Streamlined `YaplUniversalConfig` to keep YAGSL, YAMS, and CTRE swerve hardware importers and write `deploy/yapl/yapl_config.json`.
+
 ## Unreleased (`main` post-alpha8, 2026-11-30)
 
 * Added [`YaplUniversalConfig`](../api-reference/packages/yapl-core-config.md) supporting standalone hardcoded Java setup (`builder()`) plus zero-dependency swerve config importers for **YAGSL** ([`YagslConfigImporter`](../api-reference/packages/yapl-core-config.md), 2027 and pre-2026.8.05 legacy schemas), **YAMS Swerve** ([`YamsSwerveConfigImporter`](../api-reference/packages/yapl-core-config.md)), and **CTRE Phoenix 6 `TunerConstants`** ([`CtreSwerveConfigImporter`](../api-reference/packages/yapl-core-config.md)).
