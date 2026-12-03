@@ -15,7 +15,9 @@
 {% step %}
 ### Load your robot specs
 
-Click **Open deploy/** and select your robot project's `src/main/deploy/` folder, or enter bumper size and speed limits manually in the left panel.
+Click **Open deploy/** and select your robot project's `src/main/deploy/` folder, or enter bumper size and speed limits manually in the **Robot & Grid** tab. Toggle **Show NavGrid Blocked Cells** to inspect the inflated obstacle cells around field structures.
+
+<figure><img src="../.gitbook/assets/yapl-studio-workspace.png" alt="YAPL Studio workspace showing the Robot and Grid tab, inflated NavGrid blocked cells, robot footprint, and cyan Theta* route"><figcaption><p>YAPL Studio with robot bumper specs, speed limits, and inflated NavGrid cells displayed on the field.</p></figcaption></figure>
 
 **Check it:** The robot footprint on the field matches your bumper dimensions and your max velocity updates in the sidebar.
 {% endstep %}
@@ -23,7 +25,9 @@ Click **Open deploy/** and select your robot project's `src/main/deploy/` folder
 {% step %}
 ### Place waypoints and check live routing
 
-Click on the field to add waypoints, drag handles to adjust positions, and set headings for each point. YAPL Studio runs any-angle Theta* live around static obstacles and draggable opponent circles.
+Click on the field to add waypoints, drag handles to adjust positions, and set headings for each point. YAPL Studio runs any-angle Theta* live around static obstacles and draggable red opponent circles.
+
+<figure><img src="../.gitbook/assets/yapl-studio-live-routing.gif" alt="Animated preview of YAPL Studio dynamically rerouting a cyan Theta* path around a moving red opponent circle while playing back the robot along the timeline"><figcaption><p>Live any-angle Theta* rerouting around a moving opponent circle with real-time timeline playback.</p></figcaption></figure>
 
 **Check it:** The cyan route clears all walls, hubs, pillars, and opponent circles with zero collision warnings in the top bar.
 {% endstep %}
@@ -31,7 +35,9 @@ Click on the field to add waypoints, drag handles to adjust positions, and set h
 {% step %}
 ### Add mechanism event triggers
 
-Open the **Events** section and add triggers using any of YAPL's four [`YaplPathEvent.TriggerType`](../../api-reference/packages/yapl-core-events.md) modes: `PROGRESS_RATIO`, `REMAINING_DISTANCE_METERS`, `ELAPSED_TIME`, or draggable `POSE_RADIUS` zones.
+Open the **Events & Obs** tab and add triggers using any of YAPL's four [`YaplPathEvent.TriggerType`](../../api-reference/packages/yapl-core-events.md) modes: `PROGRESS_RATIO`, `REMAINING_DISTANCE_METERS`, `ELAPSED_TIME`, or draggable `POSE_RADIUS` zones.
+
+<figure><img src="../.gitbook/assets/yapl-studio-events.png" alt="YAPL Studio Events and Obstacles tab showing chronologically sorted mechanism triggers and POSE_RADIUS zones on the field"><figcaption><p>Mechanism event triggers sorted chronologically in the sidebar and highlighted on the field.</p></figcaption></figure>
 
 **Check it:** Your events sort automatically in chronological execution order and highlight along the preview timeline.
 {% endstep %}
@@ -39,7 +45,9 @@ Open the **Events** section and add triggers using any of YAPL's four [`YaplPath
 {% step %}
 ### Optimize and export
 
-Click **Auto-Optimize** to smooth drive time and align travel headings (click **Undo** if you want your manual headings back). Then export **YAPL Path JSON** to `src/main/deploy/yapl/`, `navgrid.json` if needed, or copy the generated Commands v3 Java snippet.
+Click **Auto-Optimize** to smooth drive time and align travel headings (click **Undo** if you want your manual headings back). Then click **Export / Import** to save **YAPL Path JSON** to `src/main/deploy/yapl/`, export `navgrid.json`, or copy the generated Commands v3 Java snippet.
+
+<figure><img src="../.gitbook/assets/yapl-studio-export.png" alt="YAPL Studio Export and Import dialog showing generated YAPL Path JSON and Commands v3 export options after Auto-Optimize"><figcaption><p>Exporting an optimized path to YAPL JSON, navgrid.json, or Commands v3 Java directly from the browser.</p></figcaption></figure>
 
 **Check it:** Your exported `.json` file loads cleanly with [`YaplPathImporter.importPath(...)`](../../api-reference/packages/yapl-core-trajectory.md) in Java.
 {% endstep %}
@@ -48,5 +56,5 @@ Click **Auto-Optimize** to smooth drive time and align travel headings (click **
 ## Troubleshooting
 
 * **Open deploy/ button is disabled:** Your browser doesn't support the File System Access API. Use Chrome or Edge, or paste/download JSON files manually.
-* **Route shows a collision warning:** Drag the waypoint away from the inflated obstacle boundary, or check that your intake extension length in the left panel matches your physical robot.
+* **Route shows a collision warning:** Drag the waypoint away from the inflated obstacle boundary, or check that your intake extension length in the **Robot & Grid** tab matches your physical robot.
 * **Event fires too early or late:** Switch from `ELAPSED_TIME` to `REMAINING_DISTANCE_METERS` or `POSE_RADIUS` so the trigger stays accurate even when dynamic obstacle avoidance slows the robot down.
