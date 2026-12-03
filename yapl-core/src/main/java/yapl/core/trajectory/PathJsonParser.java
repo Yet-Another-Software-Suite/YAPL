@@ -133,7 +133,7 @@ final class PathJsonParser {
             sb.append((char) code);
             pos += 4;
           }
-          default -> throw new IllegalArgumentException("Invalid escape '\" + esc + "'");
+          default -> throw new IllegalArgumentException("Invalid escape character: " + esc);
         }
       } else {
         sb.append(c);

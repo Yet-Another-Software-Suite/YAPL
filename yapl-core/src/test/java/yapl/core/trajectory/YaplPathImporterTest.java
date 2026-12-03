@@ -150,6 +150,6 @@ class YaplPathImporterTest {
   void importPathJsonRejectsUnrecognizedSchema() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> YaplPathImporter.importPathJson("{"hello": 123}", "bad"));
+        () -> YaplPathImporter.importPathJson("{\"hello\": 123}", "bad"));
   }
 }
