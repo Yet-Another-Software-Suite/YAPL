@@ -48,7 +48,8 @@ class DynamicPathFollowerTest {
 
     assertTrue(follower.getTotalReplans() >= 1);
     assertTrue(follower.getActiveWaypoints().size() >= 2);
-    assertTrue(Math.hypot(v.vx, v.vy) > 0.5, "Robot should keep moving smoothly via soft-yield CBF");
+    assertTrue(
+        Math.hypot(v.vx, v.vy) > 0.5, "Robot should keep moving smoothly via soft-yield CBF");
   }
 
   @Test

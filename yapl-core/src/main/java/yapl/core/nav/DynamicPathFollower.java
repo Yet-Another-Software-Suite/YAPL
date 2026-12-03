@@ -117,9 +117,7 @@ public final class DynamicPathFollower {
 
       navGrid.clearDynamicObstacles();
       for (Translation2d opp : obstacles) {
-        if (opp != null
-            && opp.getDistance(safeStart) > 0.90
-            && opp.getDistance(safeGoal) > 0.90) {
+        if (opp != null && opp.getDistance(safeStart) > 0.90 && opp.getDistance(safeGoal) > 0.90) {
           navGrid.addDynamicCircle(opp, avoidanceConfig.robotInflationMeters());
         }
       }
