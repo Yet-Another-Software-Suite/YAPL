@@ -125,8 +125,7 @@ class YaplPathImporterTest {
 
   @Test
   void fromBlueOriginSamplerFlipsPoseAndVelocityForMirrorX() {
-    AllianceFlipper mirror =
-        new AllianceFlipper(16.54, 8.21, AllianceFlipper.FlipMode.MIRROR_X);
+    AllianceFlipper mirror = new AllianceFlipper(16.54, 8.21, AllianceFlipper.FlipMode.MIRROR_X);
     TrajectorySource src =
         YaplPathImporter.fromBlueOriginSampler(
             2.0,

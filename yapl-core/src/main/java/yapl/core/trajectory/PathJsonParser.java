@@ -25,8 +25,7 @@ final class PathJsonParser {
     Object value = parser.parseValue();
     parser.skipWhitespace();
     if (parser.pos != parser.input.length()) {
-      throw new IllegalArgumentException(
-          "Unexpected trailing JSON content at index " + parser.pos);
+      throw new IllegalArgumentException("Unexpected trailing JSON content at index " + parser.pos);
     }
     return value;
   }
@@ -48,8 +47,7 @@ final class PathJsonParser {
         if (c == '-' || (c >= '0' && c <= '9')) {
           yield parseNumber();
         }
-        throw new IllegalArgumentException(
-            "Unexpected character '" + c + "' at index " + pos);
+        throw new IllegalArgumentException("Unexpected character '" + c + "' at index " + pos);
       }
     };
   }
@@ -76,8 +74,7 @@ final class PathJsonParser {
         pos++;
         return map;
       } else {
-        throw new IllegalArgumentException(
-            "Expected ',' or '}' in JSON object at index " + pos);
+        throw new IllegalArgumentException("Expected ',' or '}' in JSON object at index " + pos);
       }
     }
   }
@@ -99,8 +96,7 @@ final class PathJsonParser {
         pos++;
         return list;
       } else {
-        throw new IllegalArgumentException(
-            "Expected ',' or ']' in JSON array at index " + pos);
+        throw new IllegalArgumentException("Expected ',' or ']' in JSON array at index " + pos);
       }
     }
   }
@@ -179,8 +175,7 @@ final class PathJsonParser {
 
   private Object parseLiteral(String literal, Object value) {
     if (!input.startsWith(literal, pos)) {
-      throw new IllegalArgumentException(
-          "Expected '" + literal + "' at index " + pos);
+      throw new IllegalArgumentException("Expected '" + literal + "' at index " + pos);
     }
     pos += literal.length();
     return value;
@@ -203,8 +198,7 @@ final class PathJsonParser {
 
   private void expect(char expected) {
     if (pos >= input.length() || input.charAt(pos) != expected) {
-      throw new IllegalArgumentException(
-          "Expected '" + expected + "' at index " + pos);
+      throw new IllegalArgumentException("Expected '" + expected + "' at index " + pos);
     }
     pos++;
   }
