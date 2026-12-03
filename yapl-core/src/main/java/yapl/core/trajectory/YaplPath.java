@@ -164,38 +164,20 @@ public final class YaplPath implements TrajectorySource {
     double y = lerp(a.pose().getY(), b.pose().getY(), alpha);
     double heading =
         lerpAngle(a.pose().getRotation().getRadians(), b.pose().getRotation().getRadians(), alpha);
-    double vx =
-        lerp(
-            a.feedforwardVelocity().vxMetersPerSecond,
-            b.feedforwardVelocity().vxMetersPerSecond,
-            alpha);
-    double vy =
-        lerp(
-            a.feedforwardVelocity().vyMetersPerSecond,
-            b.feedforwardVelocity().vyMetersPerSecond,
-            alpha);
-    double omega =
-        lerp(
-            a.feedforwardVelocity().omegaRadiansPerSecond,
-            b.feedforwardVelocity().omegaRadiansPerSecond,
-            alpha);
+    double vx = lerp(a.fieldVelocities().vx, b.fieldVelocities().vx, alpha);
+    double vy = lerp(a.fieldVelocities().vy, b.fieldVelocities().vy, alpha);
+    double omega = lerp(a.fieldVelocities().omega, b.fieldVelocities().omega, alpha);
     return new TrajectorySample(
         t, new Pose2d(x, y, new Rotation2d(heading)), new ChassisVelocities(vx, vy, omega));
   }
 
   static TrajectorySample flipSample(TrajectorySample blue, AllianceFlipper flipper) {
     Pose2d flippedPose = flipper.flip(blue.pose());
-    ChassisVelocities v = blue.feedforwardVelocity();
-    ChassisVelocities flippedVel;
-    if (flipper.getMode() == AllianceFlipper.FlipMode.ROTATIONAL_180) {
-      flippedVel =
-          new ChassisVelocities(
-              -v.vxMetersPerSecond, -v.vyMetersPerSecond, v.omegaRadiansPerSecond);
-    } else {
-      flippedVel =
-          new ChassisVelocities(
-              -v.vxMetersPerSecond, v.vyMetersPerSecond, -v.omegaRadiansPerSecond);
-    }
+    ChassisVelocities v = blue.fieldVelocities();
+    ChassisVelocities flippedVel =
+        flipper.getMode() == AllianceFlipper.FlipMode.ROTATIONAL_180
+            ? new ChassisVelocities(-v.vx, -v.vy, v.omega)
+            : new ChassisVelocities(-v.vx, v.vy, -v.omega);
     return new TrajectorySample(blue.timestampSeconds(), flippedPose, flippedVel);
   }
 

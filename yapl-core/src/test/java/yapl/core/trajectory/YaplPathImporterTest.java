@@ -80,12 +80,12 @@ class YaplPathImporterTest {
 
     TrajectorySample blueMid = path.sampleAt(0.5, false).orElseThrow();
     assertEquals(3.0, blueMid.pose().getX(), 1e-6);
-    assertEquals(2.0, blueMid.feedforwardVelocity().vxMetersPerSecond, 1e-6);
+    assertEquals(2.0, blueMid.fieldVelocities().vx, 1e-6);
 
     TrajectorySample redMid = path.sampleAt(0.5, true).orElseThrow();
     assertEquals(16.54 - 3.0, redMid.pose().getX(), 1e-6);
     assertEquals(8.21 - 2.0, redMid.pose().getY(), 1e-6);
-    assertEquals(-2.0, redMid.feedforwardVelocity().vxMetersPerSecond, 1e-6);
+    assertEquals(-2.0, redMid.fieldVelocities().vx, 1e-6);
   }
 
   @Test
@@ -133,15 +133,15 @@ class YaplPathImporterTest {
                 Optional.of(
                     new TrajectorySample(
                         t,
-                        new Pose2d(3.0, 2.5, Rotation2d.kZero),
+                        new Pose2d(3.0, 2.5, new Rotation2d()),
                         new ChassisVelocities(1.5, 0.5, 0.2))));
 
     TrajectorySample red = src.sampleAt(0.5, true).orElseThrow();
     assertEquals(16.54 - 3.0, red.pose().getX(), 1e-6);
     assertEquals(2.5, red.pose().getY(), 1e-6);
-    assertEquals(-1.5, red.feedforwardVelocity().vxMetersPerSecond, 1e-6);
-    assertEquals(0.5, red.feedforwardVelocity().vyMetersPerSecond, 1e-6);
-    assertEquals(-0.2, red.feedforwardVelocity().omegaRadiansPerSecond, 1e-6);
+    assertEquals(-1.5, red.fieldVelocities().vx, 1e-6);
+    assertEquals(0.5, red.fieldVelocities().vy, 1e-6);
+    assertEquals(-0.2, red.fieldVelocities().omega, 1e-6);
   }
 
   @Test

@@ -53,9 +53,9 @@ class FieldCoordinateSystemTest {
 
     ChassisVelocities flippedVel =
         FieldCoordinateSystem.rotateFieldVelocities180(new ChassisVelocities(2.0, -1.0, 0.5));
-    assertEquals(-2.0, flippedVel.vxMetersPerSecond, 1e-9);
-    assertEquals(1.0, flippedVel.vyMetersPerSecond, 1e-9);
-    assertEquals(0.5, flippedVel.omegaRadiansPerSecond, 1e-9);
+    assertEquals(-2.0, flippedVel.vx, 1e-9);
+    assertEquals(1.0, flippedVel.vy, 1e-9);
+    assertEquals(0.5, flippedVel.omega, 1e-9);
   }
 
   @Test

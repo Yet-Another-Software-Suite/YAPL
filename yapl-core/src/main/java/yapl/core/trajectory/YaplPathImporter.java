@@ -234,7 +234,7 @@ public final class YaplPathImporter {
       double t = readDouble(s, "t", "timestamp", "timestampSeconds", "time").orElse(i * 0.02);
       double x = requireDouble(s, "samples[" + i + "].x", "x");
       double y = requireDouble(s, "samples[" + i + "].y", "y");
-      Rotation2d rot = readRotation(s, Rotation2d.kZero);
+      Rotation2d rot = readRotation(s, new Rotation2d());
       double vx = readDouble(s, "vx", "vxMetersPerSecond").orElse(0.0);
       double vy = readDouble(s, "vy", "vyMetersPerSecond").orElse(0.0);
       double omega = readDouble(s, "omega", "omegaRadiansPerSecond", "angularVelocity").orElse(0.0);
@@ -255,7 +255,7 @@ public final class YaplPathImporter {
           Map<String, Object> anchor = asObject(m.get("anchor"), "waypoints[" + i + "].anchor");
           double x = requireDouble(anchor, "anchor.x", "x");
           double y = requireDouble(anchor, "anchor.y", "y");
-          Rotation2d fallback = Rotation2d.kZero;
+          Rotation2d fallback = new Rotation2d();
           if (i == 0 && startOverride.isPresent()) {
             fallback = startOverride.get();
           } else if (i == rawWaypoints.size() - 1 && goalOverride.isPresent()) {
@@ -298,12 +298,12 @@ public final class YaplPathImporter {
       Map<String, Object> trans = asObject(m.get("translation"), label + ".translation");
       double x = requireDouble(trans, label + ".translation.x", "x");
       double y = requireDouble(trans, label + ".translation.y", "y");
-      Rotation2d rot = readRotation(m, Rotation2d.kZero);
+      Rotation2d rot = readRotation(m, new Rotation2d());
       return new Pose2d(x, y, rot);
     }
     double x = requireDouble(m, label + ".x", "x");
     double y = requireDouble(m, label + ".y", "y");
-    Rotation2d rot = readRotation(m, Rotation2d.kZero);
+    Rotation2d rot = readRotation(m, new Rotation2d());
     return new Pose2d(x, y, rot);
   }
 
@@ -344,7 +344,7 @@ public final class YaplPathImporter {
           double x = readDouble(ev, "x").orElse(0.0);
           double y = readDouble(ev, "y").orElse(0.0);
           double radius = Math.max(0.05, readDouble(ev, "radius", "value").orElse(0.5));
-          out.add(YaplPathEvent.atPose(new Pose2d(x, y, Rotation2d.kZero), radius, evName));
+          out.add(YaplPathEvent.atPose(new Pose2d(x, y, new Rotation2d()), radius, evName));
         }
         default -> {
           Optional<Double> tOpt = readDouble(ev, "time", "timestamp", "timestampSeconds");

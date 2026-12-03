@@ -63,7 +63,7 @@ public enum FieldCoordinateSystem {
     Objects.requireNonNull(blueWallPose, "blueWallPose must not be null");
     return new Pose2d(
         blueWallToCenterRed(blueWallPose.getTranslation(), fieldLengthMeters, fieldWidthMeters),
-        blueWallPose.getRotation().plus(Rotation2d.kPi));
+        blueWallPose.getRotation().plus(new Rotation2d(Math.PI)));
   }
 
   /** Converts a pose from WPILib 2027 {@link #CENTER_RED} to legacy {@link #BLUE_WALL}. */
@@ -72,16 +72,13 @@ public enum FieldCoordinateSystem {
     Objects.requireNonNull(centerRedPose, "centerRedPose must not be null");
     return new Pose2d(
         centerRedToBlueWall(centerRedPose.getTranslation(), fieldLengthMeters, fieldWidthMeters),
-        centerRedPose.getRotation().plus(Rotation2d.kPi));
+        centerRedPose.getRotation().plus(new Rotation2d(Math.PI)));
   }
 
   /** Converts field-relative velocities between {@link #BLUE_WALL} and {@link #CENTER_RED}. */
   public static ChassisVelocities rotateFieldVelocities180(ChassisVelocities velocities) {
     Objects.requireNonNull(velocities, "velocities must not be null");
-    return new ChassisVelocities(
-        -velocities.vxMetersPerSecond,
-        -velocities.vyMetersPerSecond,
-        velocities.omegaRadiansPerSecond);
+    return new ChassisVelocities(-velocities.vx, -velocities.vy, velocities.omega);
   }
 
   /**
@@ -111,9 +108,8 @@ public enum FieldCoordinateSystem {
   public Rotation2d flipRotation(Rotation2d rotation, AllianceFlipper.FlipMode mode) {
     Objects.requireNonNull(rotation, "rotation must not be null");
     Objects.requireNonNull(mode, "mode must not be null");
-    return mode == AllianceFlipper.FlipMode.ROTATIONAL_180
-        ? rotation.plus(Rotation2d.kPi)
-        : Rotation2d.kPi.minus(rotation);
+    Rotation2d pi = new Rotation2d(Math.PI);
+    return mode == AllianceFlipper.FlipMode.ROTATIONAL_180 ? rotation.plus(pi) : pi.minus(rotation);
   }
 
   /** Flips a pose to the opposing alliance in this coordinate system. */
