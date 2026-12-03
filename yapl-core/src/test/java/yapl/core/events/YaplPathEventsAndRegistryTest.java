@@ -18,23 +18,20 @@ import org.wpilib.math.geometry.Rotation2d;
 class YaplPathEventsAndRegistryTest {
 
   @Test
-  void registryExportsAllRegisteredCommandsToMultipleExternalPathers() {
+  void registryExportsAllRegisteredCommandsToMultipleReceivers() {
     YaplEventRegistry<String> registry = new YaplEventRegistry<>();
     registry
         .register("deployIntake", () -> "INTAKE_CMD")
         .register("spinUpShooter", () -> "SHOOTER_CMD");
 
-    Map<String, String> pathPlannerMap = new LinkedHashMap<>();
-    Map<String, String> externalMap = new LinkedHashMap<>();
-    Map<String, String> externalMap = new LinkedHashMap<>();
+    Map<String, String> primaryMap = new LinkedHashMap<>();
+    Map<String, String> secondaryMap = new LinkedHashMap<>();
 
-    assertEquals(2, registry.bindAllTo(pathPlannerMap::put));
-    assertEquals(2, registry.bindAllTo(externalMap::put));
-    assertEquals(2, registry.bindAllTo(externalMap::put));
+    assertEquals(2, registry.bindAllTo(primaryMap::put));
+    assertEquals(2, registry.bindAllTo(secondaryMap::put));
 
-    assertEquals(pathPlannerMap, externalMap);
-    assertEquals(pathPlannerMap, externalMap);
-    assertEquals("INTAKE_CMD", pathPlannerMap.get("deployIntake"));
+    assertEquals(primaryMap, secondaryMap);
+    assertEquals("INTAKE_CMD", primaryMap.get("deployIntake"));
   }
 
   @Test

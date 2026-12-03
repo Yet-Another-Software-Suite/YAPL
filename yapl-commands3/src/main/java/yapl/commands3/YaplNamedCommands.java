@@ -14,11 +14,11 @@ import yapl.core.events.YaplEventRegistry;
 import yapl.core.events.YaplEventTracker;
 
 /**
- * Unified WPILib 2027 Commands v3 registry for named mechanism commands.
+ * Unified WPILib 2027 Commands v3 registry for named mechanism commands in standalone YAPL.
  *
- * <p>Register each mechanism action once via {@link #register(String, Supplier)}, then bind all
- * registered commands to external path generators, external polyline planners, external trajectory generators, or YAPL's {@link YaplEventTracker} via {@link
- * #fireTriggered(YaplEventTracker, double, double, double, Pose2d, Consumer)}.
+ * <p>Register each mechanism action once via {@link #register(String, Supplier)}, then dispatch
+ * triggered events with {@link #fireTriggered(YaplEventTracker, double, double, double, Pose2d,
+ * Consumer)} or export registered entries via {@link #bindAllTo(BiConsumer)}.
  */
 public final class YaplNamedCommands {
 
@@ -26,7 +26,7 @@ public final class YaplNamedCommands {
 
   private YaplNamedCommands() {}
 
-  /** Registers a named Commands v3 factory once for use across YAPL and external pathers. */
+  /** Registers a named Commands v3 factory once for use across YAPL paths. */
   public static void register(String name, Supplier<Command> commandFactory) {
     GLOBAL.register(name, commandFactory);
   }
@@ -36,19 +36,9 @@ public final class YaplNamedCommands {
     return GLOBAL.create(name);
   }
 
-  /** Exports all registered commands to external path generators's {@code NamedCommands::registerCommand}. */
-  public static int bindAllToexternal path generators(BiConsumer<String, Command> pathPlannerRegistrar) {
-    return GLOBAL.bindAllTo(pathPlannerRegistrar);
-  }
-
-  /** Exports all registered commands to external polyline planners's {@code FollowPath::registerEventTrigger}. */
-  public static int bindAllToexternal polyline planners(BiConsumer<String, Command> externalRegistrar) {
-    return GLOBAL.bindAllTo(externalRegistrar);
-  }
-
-  /** Exports all registered commands to external trajectory generators's {@code autoFactory::bind}. */
-  public static int bindAllToexternal trajectory generators(BiConsumer<String, Command> externalRegistrar) {
-    return GLOBAL.bindAllTo(externalRegistrar);
+  /** Exports all registered named commands to a generic {@code (name, command)} consumer. */
+  public static int bindAllTo(BiConsumer<String, Command> registrar) {
+    return GLOBAL.bindAllTo(registrar);
   }
 
   /** Clears all globally registered commands (useful between unit tests). */

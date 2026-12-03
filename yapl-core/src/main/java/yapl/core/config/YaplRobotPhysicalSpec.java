@@ -66,7 +66,7 @@ public record YaplRobotPhysicalSpec(
     double defaultMaxAngAccelDegPerSec2) {
 
   /** Exact external path generators {@code driveMotorType} enum strings. */
-  public static final Set<String> VALID_PATHPLANNER_MOTORS =
+  public static final Set<String> VALID_DRIVE_MOTORS =
       Set.of(
           "krakenX60",
           "krakenX60FOC",
@@ -87,12 +87,12 @@ public record YaplRobotPhysicalSpec(
     requirePositiveFinite(maxDriveSpeedMps, "maxDriveSpeedMps");
     requirePositiveFinite(wheelCof, "wheelCof");
     Objects.requireNonNull(driveMotorType, "driveMotorType must not be null");
-    if (!VALID_PATHPLANNER_MOTORS.contains(driveMotorType)) {
+    if (!VALID_DRIVE_MOTORS.contains(driveMotorType)) {
       throw new IllegalArgumentException(
           "Unsupported external path generators driveMotorType: "
               + driveMotorType
               + " (valid: "
-              + VALID_PATHPLANNER_MOTORS
+              + VALID_DRIVE_MOTORS
               + ")");
     }
     requirePositiveFinite(driveCurrentLimitAmps, "driveCurrentLimitAmps");
