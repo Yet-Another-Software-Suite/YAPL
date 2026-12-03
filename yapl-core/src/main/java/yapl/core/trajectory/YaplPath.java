@@ -73,9 +73,7 @@ public final class YaplPath implements TrajectorySource {
     if (!samples.isEmpty()) {
       this.samples = List.copyOf(samples);
       this.waypoints =
-          waypoints.size() >= 2
-              ? List.copyOf(waypoints)
-              : extractBoundaryWaypoints(this.samples);
+          waypoints.size() >= 2 ? List.copyOf(waypoints) : extractBoundaryWaypoints(this.samples);
     } else {
       if (waypoints.size() < 2) {
         throw new IllegalArgumentException(
@@ -164,18 +162,26 @@ public final class YaplPath implements TrajectorySource {
     double alpha = Math.max(0.0, Math.min(1.0, (t - a.timestampSeconds()) / dt));
     double x = lerp(a.pose().getX(), b.pose().getX(), alpha);
     double y = lerp(a.pose().getY(), b.pose().getY(), alpha);
-    double heading = lerpAngle(a.pose().getRotation().getRadians(),
-        b.pose().getRotation().getRadians(), alpha);
-    double vx = lerp(a.feedforwardVelocity().vxMetersPerSecond,
-        b.feedforwardVelocity().vxMetersPerSecond, alpha);
-    double vy = lerp(a.feedforwardVelocity().vyMetersPerSecond,
-        b.feedforwardVelocity().vyMetersPerSecond, alpha);
-    double omega = lerp(a.feedforwardVelocity().omegaRadiansPerSecond,
-        b.feedforwardVelocity().omegaRadiansPerSecond, alpha);
+    double heading =
+        lerpAngle(
+            a.pose().getRotation().getRadians(), b.pose().getRotation().getRadians(), alpha);
+    double vx =
+        lerp(
+            a.feedforwardVelocity().vxMetersPerSecond,
+            b.feedforwardVelocity().vxMetersPerSecond,
+            alpha);
+    double vy =
+        lerp(
+            a.feedforwardVelocity().vyMetersPerSecond,
+            b.feedforwardVelocity().vyMetersPerSecond,
+            alpha);
+    double omega =
+        lerp(
+            a.feedforwardVelocity().omegaRadiansPerSecond,
+            b.feedforwardVelocity().omegaRadiansPerSecond,
+            alpha);
     return new TrajectorySample(
-        t,
-        new Pose2d(x, y, new Rotation2d(heading)),
-        new ChassisVelocities(vx, vy, omega));
+        t, new Pose2d(x, y, new Rotation2d(heading)), new ChassisVelocities(vx, vy, omega));
   }
 
   static TrajectorySample flipSample(TrajectorySample blue, AllianceFlipper flipper) {

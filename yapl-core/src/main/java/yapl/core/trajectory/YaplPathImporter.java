@@ -100,8 +100,7 @@ public final class YaplPathImporter {
 
     if (root instanceof List<?> array) {
       List<Pose2d> poses = parseGenericPoseList(array);
-      return new YaplPath(
-          safeFallback, poses, List.of(), List.of(), defaultCruiseSpeedMps, null);
+      return new YaplPath(safeFallback, poses, List.of(), List.of(), defaultCruiseSpeedMps, null);
     }
 
     if (!(root instanceof Map<?, ?> rawMap)) {
@@ -243,8 +242,7 @@ public final class YaplPathImporter {
       double vy = readDouble(s, "vy", "vyMetersPerSecond").orElse(0.0);
       double omega = readDouble(s, "omega", "omegaRadiansPerSecond", "angularVelocity").orElse(0.0);
       out.add(
-          new TrajectorySample(
-              t, new Pose2d(x, y, rot), new ChassisVelocities(vx, vy, omega)));
+          new TrajectorySample(t, new Pose2d(x, y, rot), new ChassisVelocities(vx, vy, omega)));
     }
     return out;
   }
@@ -387,8 +385,7 @@ public final class YaplPathImporter {
     return fallback;
   }
 
-  private static Optional<Rotation2d> readNestedRotation(
-      Map<String, Object> root, String key) {
+  private static Optional<Rotation2d> readNestedRotation(Map<String, Object> root, String key) {
     if (root.get(key) instanceof Map<?, ?> nested) {
       @SuppressWarnings("unchecked")
       Map<String, Object> m = (Map<String, Object>) nested;

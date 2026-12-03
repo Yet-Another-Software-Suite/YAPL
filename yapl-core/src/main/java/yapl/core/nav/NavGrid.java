@@ -212,8 +212,7 @@ public final class NavGrid {
    * Snaps {@code point} to the nearest walkable cell center, optionally ignoring dynamic obstacles.
    * Returns {@code point} unchanged if its cell is already walkable.
    */
-  public Optional<Translation2d> snapToNearestWalkable(
-      Translation2d point, boolean ignoreDynamic) {
+  public Optional<Translation2d> snapToNearestWalkable(Translation2d point, boolean ignoreDynamic) {
     Objects.requireNonNull(point, "point must not be null");
     if (!Double.isFinite(point.getX()) || !Double.isFinite(point.getY())) {
       return Optional.empty();

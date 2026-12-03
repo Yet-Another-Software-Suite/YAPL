@@ -63,8 +63,7 @@ public final class YaplUniversalConfig {
       importedFields = List.copyOf(Objects.requireNonNull(importedFields, "importedFields"));
       allMissingRequired =
           List.copyOf(Objects.requireNonNull(allMissingRequired, "allMissingRequired"));
-      missingOptional =
-          List.copyOf(Objects.requireNonNull(missingOptional, "missingOptional"));
+      missingOptional = List.copyOf(Objects.requireNonNull(missingOptional, "missingOptional"));
     }
 
     /** Returns true when all required YAPL configuration fields are present. */
@@ -218,8 +217,7 @@ public final class YaplUniversalConfig {
     root.put("maxLinearVelocityMps", motionProfile.maxLinearVelocityMps());
     root.put("maxLinearAccelerationMps2", motionProfile.maxLinearAccelerationMps2());
     root.put("maxAngularVelocityRadPerSec", motionProfile.maxAngularVelocityRadPerSec());
-    root.put(
-        "maxAngularAccelerationRadPerSec2", motionProfile.maxAngularAccelerationRadPerSec2());
+    root.put("maxAngularAccelerationRadPerSec2", motionProfile.maxAngularAccelerationRadPerSec2());
     root.put("wheelCof", physicalSpec.wheelCof());
     root.put("driveWheelRadiusMeters", physicalSpec.driveWheelRadiusMeters());
     root.put("driveGearing", physicalSpec.driveGearing());

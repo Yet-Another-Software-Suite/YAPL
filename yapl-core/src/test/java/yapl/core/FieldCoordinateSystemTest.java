@@ -64,15 +64,13 @@ class FieldCoordinateSystemTest {
     assertEquals(FieldCoordinateSystem.BLUE_WALL, legacy.getCoordinateSystem());
     assertEquals(0.0, legacy.getOriginXMeters(), 1e-9);
 
-    NavGrid centerGrid =
-        new NavGrid(FIELD_L, FIELD_W, 0.20, FieldCoordinateSystem.CENTER_RED);
+    NavGrid centerGrid = new NavGrid(FIELD_L, FIELD_W, 0.20, FieldCoordinateSystem.CENTER_RED);
     assertEquals(FieldCoordinateSystem.CENTER_RED, centerGrid.getCoordinateSystem());
     assertEquals(-0.5 * FIELD_L, centerGrid.getOriginXMeters(), 1e-9);
     assertEquals(-0.5 * FIELD_W, centerGrid.getOriginYMeters(), 1e-9);
 
     centerGrid.addStaticRect(-0.5, -0.5, 0.5, 0.5, 0.0);
-    assertTrue(
-        centerGrid.isStaticBlocked(centerGrid.worldToCol(0.0), centerGrid.worldToRow(0.0)));
+    assertTrue(centerGrid.isStaticBlocked(centerGrid.worldToCol(0.0), centerGrid.worldToRow(0.0)));
     assertFalse(
         centerGrid.isStaticBlocked(centerGrid.worldToCol(-4.0), centerGrid.worldToRow(-2.0)));
 
