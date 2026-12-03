@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAPL Studio — FRC 2026/2027 REBUILT Path Editor</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #151b23;
+    --surface-2: #1d2530;
+    --border: #2a3441;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #22c55e;
+    --accent-dim: rgba(34, 197, 94, 0.16);
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #052e16;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+  }
+  .brand h1 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn, select, input[type="number"], input[type="text"] {
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn {
+    cursor: pointer;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: #4b5563; background: #242e3b; }
+  .btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: #86efac;
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #052e16;
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: #16a34a; border-color: #16a34a; }
+  .btn.danger { color: #fda4af; }
+  .btn.danger:hover { border-color: var(--rose); background: rgba(244, 63, 94, 0.15); }
+  .btn.blue-active { background: rgba(59, 130, 246, 0.2); border-color: var(--blue); color: #93c5fd; }
+  .btn.red-active { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #fca5a5; }
+  .btn:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* Main Split Workspace */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    min-height: 0;
+  }
+  @media (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Field Canvas Area */
+  .canvas-column {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #0b0f14;
+  }
+  .canvas-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    min-height: 360px;
+  }
+  #fieldCanvas {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #232931;
+    cursor: crosshair;
+    touch-action: none;
+    display: block;
+  }
+  .canvas-hint {
+    position: absolute;
+    left: 20px;
+    bottom: 18px;
+    background: rgba(13, 17, 23, 0.86);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .coord-pill {
+    position: absolute;
+    right: 20px;
+    bottom: 18px;
+    background: rgba(13, 17, 23, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    pointer-events: none;
+  }
+
+  /* Playback & Telemetry Bar */
+  .playback-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .scrubber-wrap {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scrubber-wrap input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .time-readout {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-right: 8px;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .kpi-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .kpi-strip strong { color: var(--text); font-weight: 600; }
+  .badge-ok { color: #4ade80; font-weight: 600; }
+  .badge-warn { color: #fb7185; font-weight: 600; }
+
+  /* Right Inspector Panel */
+  .inspector {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  @media (max-width: 960px) {
+    .inspector {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 9px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    background: rgba(34, 197, 94, 0.06);
+  }
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-section {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .list-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+  }
+  .list-card.selected {
+    border-color: var(--accent);
+    background: rgba(34, 197, 94, 0.08);
+  }
+  .list-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .field-grid.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .field-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .field-label input {
+    width: 100%;
+    padding: 4px 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .toggle-row input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 13, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: 88vh;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .modal-content {
+    padding: 14px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .code-box {
+    width: 100%;
+    min-height: 300px;
+    background: #0b0f14;
+    color: #c9d1d9;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #16a34a;
+    color: #052e16;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Toolbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">Y</div>
+      <div>
+        <h1>YAPL Studio</h1>
+        <div class="brand-sub">FRC 2026/2027 REBUILT · Theta* Path Editor</div>
+      </div>
+    </div>
+
+    <div class="toolbar-group">
+      <select id="presetSelect" aria-label="Path preset">
+        <option value="auto2pass">Preset: 2-Pass Auto (Darwin)</option>
+        <option value="trenchShuttle">Preset: South Trench Sweep</option>
+        <option value="hubSprint">Preset: Hub-to-Neutral Sprint</option>
+        <option value="blank">Preset: Clean 2-Point Path</option>
+      </select>
+      <button id="allianceBtn" class="btn blue-active" type="button">Alliance: Blue</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="modeSelect" class="btn active" type="button">Select / Drag</button>
+      <button id="modeWaypoint" class="btn" type="button">+ Waypoint</button>
+      <button id="modeEvent" class="btn" type="button">+ Event</button>
+      <button id="modeObstacle" class="btn" type="button">+ Opponent</button>
+      <button id="optimizeBtn" class="btn" type="button" style="border-color:#22c55e;color:#86efac;">Auto-Optimize</button>
+      <button id="undoBtn" class="btn" type="button">Undo</button>
+      <button id="openDeployBtn" class="btn" type="button">Open deploy/</button>
+      <button id="exportBtn" class="btn primary" type="button">Export / Import</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Field Canvas + Playback -->
+    <section class="canvas-column">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="fieldCanvas" width="1100" height="546"></canvas>
+        <div class="canvas-hint" id="canvasHint">Drag waypoints, heading arrows, or red opponent circles. Shift-drag rotates heading.</div>
+        <div class="coord-pill" id="coordPill">X: 0.00 m · Y: 0.00 m</div>
+      </div>
+
+      <div class="playback-bar">
+        <button id="playBtn" class="btn primary" type="button">Play</button>
+        <button id="resetPlayBtn" class="btn" type="button">Reset</button>
+        <select id="speedSelect" aria-label="Playback speed">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="2">2.0x</option>
+        </select>
+        <div class="scrubber-wrap">
+          <input id="timeSlider" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline scrubber">
+          <div class="time-readout" id="timeReadout">0.00 / 0.00 s</div>
+        </div>
+        <div class="kpi-strip">
+          <span>Length: <strong id="kpiLen">0.00 m</strong></span>
+          <span>Theta*: <strong id="kpiLatency">0.0 ms</strong></span>
+          <span>Events: <strong id="kpiEvents">0</strong></span>
+          <span id="kpiMidline" class="badge-ok">Auto Midline OK</span>
+          <span id="kpiClearance" class="badge-ok">Clearance OK</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Inspector -->
+    <aside class="inspector">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="path" type="button">Path</button>
+        <button class="tab-btn" data-tab="events" type="button">Events &amp; Obs</button>
+        <button class="tab-btn" data-tab="robot" type="button">Robot &amp; Grid</button>
+      </div>
+
+      <!-- Path Tab -->
+      <div class="panel-body" id="tab-path">
+        <div class="panel-section">
+          <div class="section-head">
+            <span>Path Metadata</span>
+            <button id="addWpBtn" class="btn" type="button">+ Add End</button>
+          </div>
+          <label class="field-label">
+            Path Name
+            <input id="pathNameInput" type="text" value="darwin_auto_pass1">
+          </label>
+          <label class="toggle-row">
+            <span>Live Theta* Obstacle Routing</span>
+            <input id="thetaStarToggle" type="checkbox" checked>
+          </label>
+          <label class="toggle-row">
+            <span>Enforce Auto Midline (x = 8.27 m)</span>
+            <input id="midlineToggle" type="checkbox" checked>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span>Waypoints (<span id="wpCount">0</span>)</span>
+            <button id="reversePathBtn" class="btn" type="button">Reverse</button>
+          </div>
+          <div class="item-list" id="waypointList"></div>
+        </div>
+      </div>
+
+      <!-- Events & Obstacles Tab -->
+      <div class="panel-body hidden" id="tab-events">
+        <div class="panel-section">
+          <div class="section-head">
+            <span>Mid-Path Events (YaplPathEvent)</span>
+            <button id="addEventBtn" class="btn" type="button">+ Add</button>
+          </div>
+          <div class="item-list" id="eventList"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span>Dynamic Opponents (Live Detour)</span>
+            <button id="clearObsBtn" class="btn danger" type="button">Clear All</button>
+          </div>
+          <div class="item-list" id="obstacleList"></div>
+          <button id="addOppCenterBtn" class="btn" type="button">+ Drop Opponent on Path</button>
+        </div>
+      </div>
+
+      <!-- Robot & Grid Tab -->
+      <div class="panel-body hidden" id="tab-robot">
+        <div class="panel-section">
+          <div class="section-head"><span>YaplUniversalConfig (6328 Darwin)</span></div>
+          <div class="field-grid">
+            <label class="field-label">Bumper Len (m)<input id="cfgLen" type="number" step="0.02" value="0.84"></label>
+            <label class="field-label">Bumper Wid (m)<input id="cfgWid" type="number" step="0.02" value="0.86"></label>
+            <label class="field-label">Intake Ext (m)<input id="cfgIntake" type="number" step="0.02" value="0.30"></label>
+            <label class="field-label">Inflation (m)<input id="cfgInflation" type="number" step="0.02" value="0.36"></label>
+            <label class="field-label">Max Vel (m/s)<input id="cfgMaxVel" type="number" step="0.2" value="4.6"></label>
+            <label class="field-label">Max Accel (m/s²)<input id="cfgMaxAccel" type="number" step="0.5" value="6.0"></label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head"><span>Canvas Overlays</span></div>
+          <label class="toggle-row"><span>Show 1 m Field Grid</span><input id="showGridToggle" type="checkbox" checked></label>
+          <label class="toggle-row"><span>Show NavGrid Blocked Cells</span><input id="showNavGridToggle" type="checkbox"></label>
+          <label class="toggle-row"><span>Show Extended Intake Footprint</span><input id="showIntakeToggle" type="checkbox" checked></label>
+          <label class="toggle-row"><span>Show Raw Anchor Segments</span><input id="showRawToggle" type="checkbox" checked></label>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Export / Import Modal -->
+<div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <strong id="modalTitle">Export / Import YAPL Files</strong>
+      <button id="closeModalBtn" class="btn" type="button">Close</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="btn active" data-export-tab="yaplJson" type="button">YAPL Path JSON</button>
+      <button class="btn" data-export-tab="navgrid" type="button">navgrid.json</button>
+      <button class="btn" data-export-tab="java" type="button">Commands v3 Java</button>
+      <button class="btn" data-export-tab="import" type="button">Import JSON</button>
+    </div>
+    <div class="modal-content">
+      <div id="exportHint" style="font-size:12px;color:var(--muted);"></div>
+      <textarea id="exportCodeBox" class="code-box" spellcheck="false"></textarea>
+    </div>
+    <div class="modal-footer">
+      <div style="font-size:11px;color:var(--muted);" id="exportMeta">Ready</div>
+      <div class="toolbar-group">
+        <button id="applyImportBtn" class="btn primary hidden" type="button">Load JSON into Editor</button>
+        <button id="copyExportBtn" class="btn" type="button">Copy</button>
+        <button id="downloadExportBtn" class="btn primary" type="button">Download File</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<datalist id="manifestCmds"><option value="deployIntake"><option value="stowIntake"><option value="spinUpShooter"><option value="fireFuel"><option value="shuttleFuel"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const FIELD_W = 16.54;
+  const FIELD_H = 8.21;
+  const MIDLINE_X = 8.27;
+  const GRID_CELL = 0.25;
+  const GRID_COLS = Math.ceil(FIELD_W / GRID_CELL);
+  const GRID_ROWS = Math.ceil(FIELD_H / GRID_CELL);
+
+  // 2026 REBUILT chassis-blocking obstacles (Hubs + sealed Tower pockets)
+  const STATIC_OBSTACLES = [
+    { name: 'Blue Hub', minX: 4.02, minY: 3.43, maxX: 5.22, maxY: 4.63, color: '#1d4ed8' },
+    { name: 'Red Hub',  minX: 11.32, minY: 3.43, maxX: 12.52, maxY: 4.63, color: '#b91c1c' },
+    { name: 'Blue Tower Pocket', minX: 0.00, minY: 3.05, maxX: 1.15, maxY: 5.05, color: '#1e3a8a' },
+    { name: 'Red Tower Pocket',  minX: 15.39, minY: 3.05, maxX: 16.54, maxY: 5.05, color: '#7f1d1d' },
+    { name: 'Blue S Pillar', minX: 4.25, minY: 1.46, maxX: 5.00, maxY: 1.76, color: '#475569', shortLabel: '' },
+    { name: 'Blue N Pillar', minX: 4.25, minY: 6.45, maxX: 5.00, maxY: 6.75, color: '#475569', shortLabel: '' },
+    { name: 'Red S Pillar',  minX: 11.54, minY: 1.46, maxX: 12.29, maxY: 1.76, color: '#475569', shortLabel: '' },
+    { name: 'Red N Pillar',  minX: 11.54, minY: 6.45, maxX: 12.29, maxY: 6.75, color: '#475569', shortLabel: '' }
+  ];
+
+  // Command manifest metadata (mirrors future src/main/deploy/yapl/commands_manifest.json)
+  const COMMAND_MANIFEST = {
+    deployIntake:  { intakeDeployed: true,  label: 'Deploy Intake (+front ext)' },
+    stowIntake:    { intakeDeployed: false, label: 'Stow Intake (0 ext)' },
+    spinUpShooter: { intakeDeployed: null,  label: 'Spin Up Shooter (no ext change)' },
+    fireFuel:      { intakeDeployed: false, label: 'Fire FUEL (stows intake)' },
+    shuttleFuel:   { intakeDeployed: false, label: 'Shuttle FUEL (stows intake)' }
+  };
+
+  // Visual-only non-blocking structures (Bumps & Trenches)
+  const VISUAL_ZONES = [
+    { label: 'Blue Bump N', minX: 4.25, minY: 4.75, maxX: 5.00, maxY: 6.45, color: 'rgba(59,130,246,0.22)' },
+    { label: 'Blue Bump S', minX: 4.25, minY: 1.76, maxX: 5.00, maxY: 3.31, color: 'rgba(59,130,246,0.22)' },
+    { label: 'Red Bump N',  minX: 11.54, minY: 4.75, maxX: 12.29, maxY: 6.45, color: 'rgba(239,68,68,0.22)' },
+    { label: 'Red Bump S',  minX: 11.54, minY: 1.76, maxX: 12.29, maxY: 3.31, color: 'rgba(239,68,68,0.22)' },
+    { label: 'N Trench',    minX: 4.25, minY: 6.75, maxX: 5.00, maxY: 8.10, color: 'rgba(34,197,94,0.14)' },
+    { label: 'S Trench',    minX: 4.25, minY: 0.11, maxX: 5.00, maxY: 1.46, color: 'rgba(34,197,94,0.14)' },
+    { label: 'N Trench',    minX: 11.54, minY: 6.75, maxX: 12.29, maxY: 8.10, color: 'rgba(34,197,94,0.14)' },
+    { label: 'S Trench',    minX: 11.54, minY: 0.11, maxX: 12.29, maxY: 1.46, color: 'rgba(34,197,94,0.14)' }
+  ];
+
+  const PRESETS = {
+    auto2pass: {
+      name: 'darwin_auto_2pass',
+      waypoints: [
+        { id: 1, x: 2.20, y: 4.00, headingDeg: 0, maxVel: 4.6 },
+        { id: 2, x: 4.65, y: 0.85, headingDeg: 10, maxVel: 4.0 },
+        { id: 3, x: 7.45, y: 2.60, headingDeg: 75, maxVel: 3.8 },
+        { id: 4, x: 7.45, y: 5.65, headingDeg: 160, maxVel: 3.8 },
+        { id: 5, x: 2.90, y: 5.20, headingDeg: -32, maxVel: 4.2 }
+      ],
+      events: [
+        { id: 101, name: 'fireFuel', triggerType: 'ELAPSED_TIME', threshold: 0.15, x: 2.20, y: 4.00, radius: 0.65 },
+        { id: 102, name: 'deployIntake', triggerType: 'POSE_RADIUS', threshold: 0.0, x: 4.65, y: 0.85, radius: 0.75 },
+        { id: 103, name: 'spinUpShooter', triggerType: 'REMAINING_DISTANCE_METERS', threshold: 3.20, x: 5.00, y: 5.40, radius: 0.65 },
+        { id: 104, name: 'fireFuel', triggerType: 'PROGRESS_RATIO', threshold: 0.94, x: 3.10, y: 5.20, radius: 0.65 }
+      ],
+      obstacles: [{ id: 201, x: 6.20, y: 4.05, r: 0.58 }]
+    },
+    trenchShuttle: {
+      name: 'south_trench_sweep',
+      waypoints: [
+        { id: 1, x: 2.60, y: 2.80, headingDeg: -45, maxVel: 4.4 },
+        { id: 2, x: 4.65, y: 1.05, headingDeg: 0, maxVel: 3.6 },
+        { id: 3, x: 7.50, y: 1.35, headingDeg: 25, maxVel: 3.8 },
+        { id: 4, x: 3.10, y: 1.15, headingDeg: 180, maxVel: 4.2 }
+      ],
+      events: [
+        { id: 101, name: 'deployIntake', triggerType: 'POSE_RADIUS', threshold: 0.0, x: 4.65, y: 1.05, radius: 0.75 },
+        { id: 102, name: 'shuttleFuel', triggerType: 'PROGRESS_RATIO', threshold: 0.65, x: 7.50, y: 1.35, radius: 0.65 }
+      ],
+      obstacles: []
+    },
+    hubSprint: {
+      name: 'hub_to_neutral_sprint',
+      waypoints: [
+        { id: 1, x: 2.40, y: 5.40, headingDeg: 0, maxVel: 4.6 },
+        { id: 2, x: 7.60, y: 4.10, headingDeg: -15, maxVel: 4.6 }
+      ],
+      events: [{ id: 101, name: 'deployIntake', triggerType: 'REMAINING_DISTANCE_METERS', threshold: 2.50, x: 5.50, y: 4.60, radius: 0.70 }],
+      obstacles: [{ id: 201, x: 6.10, y: 5.30, r: 0.58 }]
+    },
+    blank: {
+      name: 'custom_yapl_path',
+      waypoints: [
+        { id: 1, x: 2.20, y: 4.00, headingDeg: 0, maxVel: 4.6 },
+        { id: 2, x: 6.80, y: 4.00, headingDeg: 0, maxVel: 4.6 }
+      ],
+      events: [],
+      obstacles: []
+    }
+  };
+
+  let nextId = 1000;
+  const state = {
+    pathName: 'darwin_auto_2pass',
+    alliance: 'BLUE',
+    mode: 'select', // select | waypoint | event | obstacle
+    useThetaStar: true,
+    enforceMidline: true,
+    showGrid: true,
+    showNavGrid: false,
+    showIntake: true,
+    showRaw: true,
+    robot: { len: 0.84, wid: 0.86, intakeExt: 0.30, inflation: 0.36, maxVel: 4.6, maxAccel: 6.0 },
+    waypoints: [],
+    events: [],
+    obstacles: [],
+    selectedWpId: null,
+    selectedEventId: null,
+    history: [],
+    // Computed trajectory
+    blockedGrid: new Uint8Array(GRID_COLS * GRID_ROWS),
+    routedPoints: [],
+    samples: [],
+    totalLength: 0,
+    totalTime: 0,
+    lastThetaMs: 0,
+    // Playback
+    playing: false,
+    playTime: 0,
+    playSpeed: 1.0,
+    lastFrameMs: 0,
+    rafId: null,
+    // Interaction
+    drag: null, // { type: 'wp'|'heading'|'obs'|'event', id }
+    exportTab: 'yaplJson'
+  };
+
+  // DOM refs
+  const canvas = document.getElementById('fieldCanvas');
+  const ctx = canvas.getContext('2d');
+  const coordPill = document.getElementById('coordPill');
+  const canvasHint = document.getElementById('canvasHint');
+  const timeSlider = document.getElementById('timeSlider');
+  const timeReadout = document.getElementById('timeReadout');
+  const playBtn = document.getElementById('playBtn');
+  const kpiLen = document.getElementById('kpiLen');
+  const kpiLatency = document.getElementById('kpiLatency');
+  const kpiEvents = document.getElementById('kpiEvents');
+  const kpiMidline = document.getElementById('kpiMidline');
+  const kpiClearance = document.getElementById('kpiClearance');
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2100);
+  }
+
+  function pushHistory() {
+    state.history.push(JSON.stringify({
+      waypoints: state.waypoints,
+      events: state.events,
+      obstacles: state.obstacles
+    }));
+    if (state.history.length > 35) state.history.shift();
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function wrapDeg(d) {
+    let r = ((d + 180) % 360 + 360) % 360 - 180;
+    return r;
+  }
+
+  // Coordinate transforms (field NWU meters -> canvas pixels, Blue on left X=0, Y=0 at bottom)
+  function fieldToCanvas(fx, fy) {
+    const pad = 16;
+    const w = canvas.width - pad * 2;
+    const h = canvas.height - pad * 2;
+    return {
+      cx: pad + (fx / FIELD_W) * w,
+      cy: pad + (1 - fy / FIELD_H) * h
+    };
+  }
+  function canvasToField(cx, cy) {
+    const pad = 16;
+    const w = canvas.width - pad * 2;
+    const h = canvas.height - pad * 2;
+    return {
+      x: clamp(((cx - pad) / w) * FIELD_W, 0.25, FIELD_W - 0.25),
+      y: clamp((1 - (cy - pad) / h) * FIELD_H, 0.25, FIELD_H - 0.25)
+    };
+  }
+
+  // =========================================================================
+  // Client-Side Any-Angle Theta* Pathfinder (mirrors YAPL BitSetThetaStar)
+  // =========================================================================
+  function buildNavGrid() {
+    const inf = state.robot.inflation + (state.showIntake ? state.robot.intakeExt * 0.75 : 0);
+    const grid = state.blockedGrid;
+    grid.fill(0);
+    for (let r = 0; r < GRID_ROWS; r++) {
+      const y = (r + 0.5) * GRID_CELL;
+      for (let c = 0; c < GRID_COLS; c++) {
+        const x = (c + 0.5) * GRID_CELL;
+        let blocked = false;
+        for (const o of STATIC_OBSTACLES) {
+          if (x >= o.minX - inf && x <= o.maxX + inf && y >= o.minY - inf && y <= o.maxY + inf) {
+            blocked = true;
+            break;
+          }
+        }
+        if (!blocked) {
+          for (const d of state.obstacles) {
+            if (Math.hypot(x - d.x, y - d.y) <= d.r + inf) {
+              blocked = true;
+              break;
+            }
+          }
+        }
+        grid[r * GRID_COLS + c] = blocked ? 1 : 0;
+      }
+    }
+  }
+
+  function isCellBlocked(c, r) {
+    if (c < 0 || c >= GRID_COLS || r < 0 || r >= GRID_ROWS) return true;
+    return state.blockedGrid[r * GRID_COLS + c] === 1;
+  }
+
+  function snapWalkable(c, r) {
+    c = clamp(c, 0, GRID_COLS - 1);
+    r = clamp(r, 0, GRID_ROWS - 1);
+    if (!isCellBlocked(c, r)) return { c, r };
+    for (let rad = 1; rad <= 10; rad++) {
+      for (let dr = -rad; dr <= rad; dr++) {
+        for (let dc = -rad; dc <= rad; dc++) {
+          if (Math.abs(dr) !== rad && Math.abs(dc) !== rad) continue;
+          if (!isCellBlocked(c + dc, r + dr)) return { c: c + dc, r: r + dr };
+        }
+      }
+    }
+    return { c, r };
+  }
+
+  // Supercover Bresenham line-of-sight check for any-angle Theta*
+  function lineOfSight(c0, r0, c1, r1) {
+    const steps = Math.max(Math.abs(c1 - c0), Math.abs(r1 - r0)) * 4;
+    if (steps === 0) return !isCellBlocked(c0, r0);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const fx = c0 + (c1 - c0) * t;
+      const fy = r0 + (r1 - r0) * t;
+      const cLo = Math.floor(fx), cHi = Math.ceil(fx);
+      const rLo = Math.floor(fy), rHi = Math.ceil(fy);
+      if (isCellBlocked(cLo, rLo) || isCellBlocked(cHi, rHi) || isCellBlocked(cLo, rHi) || isCellBlocked(cHi, rLo)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function runThetaStar(startPt, goalPt) {
+    const sc0 = Math.floor(startPt.x / GRID_CELL);
+    const sr0 = Math.floor(startPt.y / GRID_CELL);
+    const gc0 = Math.floor(goalPt.x / GRID_CELL);
+    const gr0 = Math.floor(goalPt.y / GRID_CELL);
+    const s = snapWalkable(sc0, sr0);
+    const g = snapWalkable(gc0, gr0);
+
+    if (lineOfSight(s.c, s.r, g.c, g.r)) {
+      return [startPt, goalPt];
+    }
+
+    const total = GRID_COLS * GRID_ROWS;
+    const gScore = new Float32Array(total).fill(1e9);
+    const parent = new Int32Array(total).fill(-1);
+    const closed = new Uint8Array(total);
+    const sIdx = s.r * GRID_COLS + s.c;
+    const gIdx = g.r * GRID_COLS + g.c;
+    gScore[sIdx] = 0;
+    parent[sIdx] = sIdx;
+
+    // Binary min-heap
+    const heapIdx = [sIdx];
+    const heapF = [Math.hypot(g.c - s.c, g.r - s.r)];
+    const pushHeap = (idx, f) => {
+      heapIdx.push(idx);
+      heapF.push(f);
+      let i = heapIdx.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= heapF[i]) break;
+        [heapIdx[p], heapIdx[i]] = [heapIdx[i], heapIdx[p]];
+        [heapF[p], heapF[i]] = [heapF[i], heapF[p]];
+        i = p;
+      }
+    };
+    const popHeap = () => {
+      const top = heapIdx[0];
+      const lastI = heapIdx.pop();
+      const lastF = heapF.pop();
+      if (heapIdx.length > 0) {
+        heapIdx[0] = lastI;
+        heapF[0] = lastF;
+        let i = 0;
+        const n = heapIdx.length;
+        while (true) {
+          let sm = i;
+          const l = (i << 1) + 1;
+          const r = l + 1;
+          if (l < n && heapF[l] < heapF[sm]) sm = l;
+          if (r < n && heapF[r] < heapF[sm]) sm = r;
+          if (sm === i) break;
+          [heapIdx[i], heapIdx[sm]] = [heapIdx[sm], heapIdx[i]];
+          [heapF[i], heapF[sm]] = [heapF[sm], heapF[i]];
+          i = sm;
+        }
+      }
+      return top;
+    };
+
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+    let found = false;
+    while (heapIdx.length > 0) {
+      const cur = popHeap();
+      if (cur === gIdx) { found = true; break; }
+      if (closed[cur]) continue;
+      closed[cur] = 1;
+      const cc = cur % GRID_COLS;
+      const cr = (cur / GRID_COLS) | 0;
+      const pIdx = parent[cur];
+      const pc = pIdx % GRID_COLS;
+      const pr = (pIdx / GRID_COLS) | 0;
+
+      for (const [dc, dr] of dirs) {
+        const nc = cc + dc;
+        const nr = cr + dr;
+        if (isCellBlocked(nc, nr)) continue;
+        if (dc !== 0 && dr !== 0 && (isCellBlocked(cc + dc, cr) || isCellBlocked(cc, cr + dr))) continue;
+        const nIdx = nr * GRID_COLS + nc;
+        if (closed[nIdx]) continue;
+
+        let candParent = cur;
+        let candG = gScore[cur] + Math.hypot(dc, dr);
+        if (lineOfSight(pc, pr, nc, nr)) {
+          const losG = gScore[pIdx] + Math.hypot(nc - pc, nr - pr);
+          if (losG < candG) {
+            candParent = pIdx;
+            candG = losG;
+          }
+        }
+        if (candG < gScore[nIdx]) {
+          gScore[nIdx] = candG;
+          parent[nIdx] = candParent;
+          pushHeap(nIdx, candG + Math.hypot(g.c - nc, g.r - nr));
+        }
+      }
+    }
+
+    if (!found) return [startPt, goalPt];
+    const pts = [];
+    let cur = gIdx;
+    while (cur !== sIdx && cur >= 0) {
+      const cc = cur % GRID_COLS;
+      const cr = (cur / GRID_COLS) | 0;
+      pts.push({ x: (cc + 0.5) * GRID_CELL, y: (cr + 0.5) * GRID_CELL });
+      cur = parent[cur];
+    }
+    pts.reverse();
+    const out = [startPt];
+    for (let i = 0; i < pts.length - 1; i++) out.push(pts[i]);
+    out.push(goalPt);
+    return out;
+  }
+
+  // Recompute full routed trajectory + trapezoidal velocity profile samples
+  function recomputePath() {
+    const t0 = performance.now();
+    buildNavGrid();
+
+    const wps = state.waypoints;
+    if (wps.length < 2) {
+      state.routedPoints = wps.map(w => ({ x: w.x, y: w.y, headingDeg: w.headingDeg, maxVel: w.maxVel }));
+      state.samples = [];
+      state.totalLength = 0;
+      state.totalTime = 0;
+      state.lastThetaMs = performance.now() - t0;
+      updateKPIs();
+      return;
+    }
+
+    const routed = [];
+    for (let i = 0; i < wps.length - 1; i++) {
+      const a = wps[i];
+      const b = wps[i + 1];
+      const seg = state.useThetaStar ? runThetaStar(a, b) : [a, b];
+      for (let j = 0; j < seg.length; j++) {
+        if (i > 0 && j === 0) continue;
+        const frac = seg.length > 1 ? j / (seg.length - 1) : 0;
+        const dH = wrapDeg(b.headingDeg - a.headingDeg);
+        routed.push({
+          x: seg[j].x,
+          y: seg[j].y,
+          headingDeg: wrapDeg(a.headingDeg + dH * frac),
+          maxVel: Math.min(state.robot.maxVel, Math.min(a.maxVel, b.maxVel))
+        });
+      }
+    }
+    state.routedPoints = routed;
+    state.lastThetaMs = performance.now() - t0;
+
+    // Sample uniformly along polyline with simple trapezoidal speed profile
+    let totalLen = 0;
+    const cumLen = [0];
+    for (let i = 1; i < routed.length; i++) {
+      totalLen += dist(routed[i - 1], routed[i]);
+      cumLen.push(totalLen);
+    }
+    state.totalLength = totalLen;
+
+    const sampleCount = Math.max(40, Math.ceil(totalLen / 0.08));
+    const samples = [];
+    const maxA = Math.max(1.0, state.robot.maxAccel);
+    let t = 0;
+    for (let s = 0; s <= sampleCount; s++) {
+      const targetD = (s / sampleCount) * totalLen;
+      let segIdx = 0;
+      while (segIdx < cumLen.length - 2 && cumLen[segIdx + 1] < targetD) segIdx++;
+      const segLen = Math.max(1e-6, cumLen[segIdx + 1] - cumLen[segIdx]);
+      const f = clamp((targetD - cumLen[segIdx]) / segLen, 0, 1);
+      const p0 = routed[segIdx];
+      const p1 = routed[segIdx + 1];
+      const x = p0.x + (p1.x - p0.x) * f;
+      const y = p0.y + (p1.y - p0.y) * f;
+      const headingDeg = wrapDeg(p0.headingDeg + wrapDeg(p1.headingDeg - p0.headingDeg) * f);
+      const vCap = Math.min(state.robot.maxVel, p0.maxVel);
+      const vAccel = Math.sqrt(2 * maxA * Math.max(0.05, targetD));
+      const vDecel = Math.sqrt(2 * maxA * Math.max(0.05, totalLen - targetD));
+      let vCorner = vCap;
+      if (segIdx > 0 && segIdx < routed.length - 1) {
+        const prevPt = routed[segIdx - 1];
+        const a1 = Math.atan2(p0.y - prevPt.y, p0.x - prevPt.x);
+        const a2 = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+        const turnRad = Math.abs(wrapDeg((a2 - a1) * 180 / Math.PI)) * Math.PI / 180;
+        if (turnRad > 0.12 && f < 0.35) {
+          vCorner = Math.max(0.9, vCap * Math.cos(Math.min(1.35, turnRad * 0.65)));
+        }
+      }
+      const vel = Math.max(0.35, Math.min(vCap, vAccel, vDecel, vCorner));
+      if (s > 0) {
+        const ds = targetD - samples[s - 1].d;
+        const avgV = 0.5 * (vel + samples[s - 1].vel);
+        t += ds / Math.max(0.2, avgV);
+      }
+      samples.push({ x, y, headingDeg, vel, d: targetD, t });
+    }
+    state.samples = samples;
+    state.totalTime = samples.length ? samples[samples.length - 1].t : 0;
+    state.playTime = clamp(state.playTime, 0, state.totalTime);
+    updateKPIs();
+  }
+
+  function sampleAtFraction(frac) {
+    if (!state.samples.length) return null;
+    const idx = clamp(Math.round(frac * (state.samples.length - 1)), 0, state.samples.length - 1);
+    return state.samples[idx];
+  }
+
+  function sampleAtTime(tSec) {
+    const samples = state.samples;
+    if (!samples.length) return null;
+    if (tSec <= 0) return samples[0];
+    if (tSec >= state.totalTime) return samples[samples.length - 1];
+    let lo = 0, hi = samples.length - 1;
+    while (lo < hi - 1) {
+      const mid = (lo + hi) >> 1;
+      if (samples[mid].t <= tSec) lo = mid; else hi = mid;
+    }
+    const a = samples[lo], b = samples[hi];
+    const f = clamp((tSec - a.t) / Math.max(1e-6, b.t - a.t), 0, 1);
+    return {
+      x: a.x + (b.x - a.x) * f,
+      y: a.y + (b.y - a.y) * f,
+      headingDeg: wrapDeg(a.headingDeg + wrapDeg(b.headingDeg - a.headingDeg) * f),
+      vel: a.vel + (b.vel - a.vel) * f
+    };
+  }
+
+  function resolveEventTrigger(ev) {
+    const samples = state.samples;
+    if (!samples.length) return { triggered: false, sample: null, tSec: Infinity, frac: 1 };
+    const n = samples.length;
+    if (ev.triggerType === 'PROGRESS_RATIO') {
+      const f = clamp(Number(ev.threshold) || 0, 0, 1);
+      const idx = clamp(Math.round(f * (n - 1)), 0, n - 1);
+      return { triggered: true, sample: samples[idx], tSec: samples[idx].t, frac: idx / Math.max(1, n - 1) };
+    }
+    if (ev.triggerType === 'REMAINING_DISTANCE_METERS') {
+      const remThresh = Math.max(0, Number(ev.threshold) || 0);
+      for (let i = 0; i < n; i++) {
+        if (state.totalLength - samples[i].d <= remThresh + 1e-6) {
+          return { triggered: true, sample: samples[i], tSec: samples[i].t, frac: i / Math.max(1, n - 1) };
+        }
+      }
+      return { triggered: false, sample: samples[n - 1], tSec: Infinity, frac: 1 };
+    }
+    if (ev.triggerType === 'ELAPSED_TIME') {
+      const tThresh = Math.max(0, Number(ev.threshold) || 0);
+      for (let i = 0; i < n; i++) {
+        if (samples[i].t >= tThresh - 1e-6) {
+          return { triggered: true, sample: samples[i], tSec: samples[i].t, frac: i / Math.max(1, n - 1) };
+        }
+      }
+      return { triggered: false, sample: null, tSec: Infinity, frac: 1 };
+    }
+    if (ev.triggerType === 'POSE_RADIUS') {
+      const rad = Math.max(0.1, Number(ev.radius) || 0.65);
+      for (let i = 0; i < n; i++) {
+        if (Math.hypot(samples[i].x - ev.x, samples[i].y - ev.y) <= rad) {
+          return { triggered: true, sample: samples[i], tSec: samples[i].t, frac: i / Math.max(1, n - 1) };
+        }
+      }
+      return { triggered: false, sample: null, tSec: Infinity, frac: 1 };
+    }
+    return { triggered: false, sample: null, tSec: Infinity, frac: 1 };
+  }
+
+  function sortEventsChronologically() {
+    state.events.sort((a, b) => resolveEventTrigger(a).tSec - resolveEventTrigger(b).tSec);
+  }
+
+  function isIntakeDeployedAtFrac(frac) {
+    if (!state.showIntake || state.robot.intakeExt <= 0) return false;
+    const resolved = state.events
+      .map(ev => ({ ev, res: resolveEventTrigger(ev) }))
+      .filter(x => x.res.triggered)
+      .sort((a, b) => a.res.tSec - b.res.tSec);
+    let hasManifestIntakeCtrl = false;
+    let deployed = false;
+    for (const { ev, res } of resolved) {
+      const meta = COMMAND_MANIFEST[ev.name];
+      if (meta && meta.intakeDeployed !== null) {
+        hasManifestIntakeCtrl = true;
+        if (frac >= res.frac) deployed = meta.intakeDeployed;
+      }
+    }
+    return hasManifestIntakeCtrl ? deployed : true;
+  }
+
+  function checkFootprintClip(sample, intakeDeployed) {
+    const rad = (sample.headingDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const rearX = -state.robot.len * 0.5;
+    const frontX = state.robot.len * 0.5 + (intakeDeployed ? state.robot.intakeExt : 0);
+    const halfY = state.robot.wid * 0.5;
+    // Sample perimeter + interior points of bumper + extended intake
+    const testPts = [
+      [rearX, -halfY], [rearX, halfY], [frontX, -halfY * 0.84], [frontX, halfY * 0.84],
+      [frontX, 0], [state.robot.len * 0.5, -halfY], [state.robot.len * 0.5, halfY],
+      [0.5 * (rearX + frontX), -halfY], [0.5 * (rearX + frontX), halfY]
+    ];
+    for (const [lx, ly] of testPts) {
+      const wx = sample.x + lx * cos - ly * sin;
+      const wy = sample.y + lx * sin + ly * cos;
+      if (wx < 0.0 || wx > FIELD_W || wy < 0.0 || wy > FIELD_H) {
+        return 'Field Wall';
+      }
+      for (const o of STATIC_OBSTACLES) {
+        if (wx >= o.minX && wx <= o.maxX && wy >= o.minY && wy <= o.maxY) {
+          return o.name.replace(' Pocket', '');
+        }
+      }
+      for (const d of state.obstacles) {
+        if (Math.hypot(wx - d.x, wy - d.y) <= d.r) {
+          return 'Opponent';
+        }
+      }
+    }
+    return null;
+  }
+
+  function updateKPIs() {
+    kpiLen.textContent = state.totalLength.toFixed(2) + ' m';
+    kpiLatency.textContent = state.lastThetaMs.toFixed(2) + ' ms';
+    kpiEvents.textContent = String(state.events.length);
+    timeReadout.textContent = state.playTime.toFixed(2) + ' / ' + state.totalTime.toFixed(2) + ' s';
+    timeSlider.value = state.totalTime > 0 ? String(state.playTime / state.totalTime) : '0';
+
+    const rPad = state.robot.len * 0.5;
+    let crossesMid = false;
+    for (const pt of state.routedPoints) {
+      if (state.alliance === 'BLUE' && pt.x > MIDLINE_X - rPad) { crossesMid = true; break; }
+      if (state.alliance === 'RED' && pt.x < MIDLINE_X + rPad) { crossesMid = true; break; }
+    }
+    if (!state.enforceMidline) {
+      kpiMidline.textContent = 'Teleop (Free Field)';
+      kpiMidline.className = 'badge-ok';
+    } else if (crossesMid) {
+      kpiMidline.textContent = 'Crosses Auto Midline!';
+      kpiMidline.className = 'badge-warn';
+    } else {
+      kpiMidline.textContent = 'Auto Midline Legal';
+      kpiMidline.className = 'badge-ok';
+    }
+
+    let clipHit = null;
+    const nSamp = state.samples.length;
+    for (let i = 0; i < nSamp; i++) {
+      const frac = nSamp > 1 ? i / (nSamp - 1) : 0;
+      const hit = checkFootprintClip(state.samples[i], isIntakeDeployedAtFrac(frac));
+      if (hit) { clipHit = hit; break; }
+    }
+    if (clipHit) {
+      kpiClearance.textContent = 'Clips ' + clipHit + '!';
+      kpiClearance.className = 'badge-warn';
+    } else {
+      kpiClearance.textContent = 'Clearance OK';
+      kpiClearance.className = 'badge-ok';
+    }
+  }
+
+  // =========================================================================
+  // Canvas Renderer
+  // =========================================================================
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Field floor
+    const tl = fieldToCanvas(0, FIELD_H);
+    const br = fieldToCanvas(FIELD_W, 0);
+    const fw = br.cx - tl.cx;
+    const fh = br.cy - tl.cy;
+    ctx.fillStyle = '#252b34';
+    ctx.fillRect(tl.cx, tl.cy, fw, fh);
+
+    // Optional NavGrid blocked cells
+    if (state.showNavGrid) {
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          if (state.blockedGrid[r * GRID_COLS + c]) {
+            const p1 = fieldToCanvas(c * GRID_CELL, (r + 1) * GRID_CELL);
+            const p2 = fieldToCanvas((c + 1) * GRID_CELL, r * GRID_CELL);
+            ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+          }
+        }
+      }
+    }
+
+    // 1 m Grid
+    if (state.showGrid) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      for (let x = 1; x < FIELD_W; x += 1) {
+        const a = fieldToCanvas(x, 0), b = fieldToCanvas(x, FIELD_H);
+        ctx.beginPath(); ctx.moveTo(a.cx, a.cy); ctx.lineTo(b.cx, b.cy); ctx.stroke();
+      }
+      for (let y = 1; y < FIELD_H; y += 1) {
+        const a = fieldToCanvas(0, y), b = fieldToCanvas(FIELD_W, y);
+        ctx.beginPath(); ctx.moveTo(a.cx, a.cy); ctx.lineTo(b.cx, b.cy); ctx.stroke();
+      }
+    }
+
+    // Midline
+    const mTop = fieldToCanvas(MIDLINE_X, FIELD_H);
+    const mBot = fieldToCanvas(MIDLINE_X, 0);
+    ctx.save();
+    ctx.strokeStyle = state.enforceMidline ? 'rgba(234, 179, 8, 0.65)' : 'rgba(148, 163, 184, 0.35)';
+    ctx.setLineDash([7, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(mTop.cx, mTop.cy); ctx.lineTo(mBot.cx, mBot.cy); ctx.stroke();
+    ctx.restore();
+
+    // Visual zones (Bumps & Trenches)
+    for (const z of VISUAL_ZONES) {
+      const p1 = fieldToCanvas(z.minX, z.maxY);
+      const p2 = fieldToCanvas(z.maxX, z.minY);
+      ctx.fillStyle = z.color;
+      ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+    }
+
+    // Static obstacles (Hubs & Towers)
+    for (const o of STATIC_OBSTACLES) {
+      const p1 = fieldToCanvas(o.minX, o.maxY);
+      const p2 = fieldToCanvas(o.maxX, o.minY);
+      ctx.fillStyle = o.color;
+      ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+      ctx.fillStyle = '#e6edf3';
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      const lbl = o.shortLabel !== undefined ? o.shortLabel : o.name.replace(' Pocket', '');
+      if (lbl) ctx.fillText(lbl, (p1.cx + p2.cx) / 2, (p1.cy + p2.cy) / 2 + 3);
+    }
+
+    // Field border
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tl.cx, tl.cy, fw, fh);
+
+    // Dynamic Opponents
+    const pxPerM = fw / FIELD_W;
+    for (const obs of state.obstacles) {
+      const p = fieldToCanvas(obs.x, obs.y);
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, (obs.r + 0.12) * pxPerM, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, obs.r * pxPerM, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.fill();
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('OPP', p.cx, p.cy + 3);
+    }
+
+    // Raw anchor polyline (faint dashed)
+    if (state.showRaw && state.waypoints.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      state.waypoints.forEach((w, idx) => {
+        const p = fieldToCanvas(w.x, w.y);
+        if (idx === 0) ctx.moveTo(p.cx, p.cy); else ctx.lineTo(p.cx, p.cy);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // YAPL Theta* Routed Path (crisp green)
+    if (state.routedPoints.length >= 2) {
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      state.routedPoints.forEach((pt, idx) => {
+        const p = fieldToCanvas(pt.x, pt.y);
+        if (idx === 0) ctx.moveTo(p.cx, p.cy); else ctx.lineTo(p.cx, p.cy);
+      });
+      ctx.stroke();
+    }
+
+    // Mid-path Event Markers (all 4 YaplPathEvent.TriggerType modes)
+    for (const ev of state.events) {
+      const res = resolveEventTrigger(ev);
+      if (ev.triggerType === 'POSE_RADIUS') {
+        const zp = fieldToCanvas(ev.x, ev.y);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(zp.cx, zp.cy, (ev.radius || 0.65) * pxPerM, 0, Math.PI * 2);
+        ctx.fillStyle = res.triggered ? 'rgba(245, 158, 11, 0.14)' : 'rgba(244, 63, 94, 0.14)';
+        ctx.fill();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = res.triggered ? '#f59e0b' : '#fb7185';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+      const markerPos = res.sample ? { x: res.sample.x, y: res.sample.y } : (ev.triggerType === 'POSE_RADIUS' ? { x: ev.x, y: ev.y } : null);
+      if (!markerPos) continue;
+      const p = fieldToCanvas(markerPos.x, markerPos.y);
+      ctx.save();
+      ctx.translate(p.cx, p.cy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = !res.triggered ? '#fb7185' : (ev.id === state.selectedEventId ? '#fde047' : '#f59e0b');
+      ctx.strokeStyle = '#0d1117';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-5.5, -5.5, 11, 11);
+      ctx.strokeRect(-5.5, -5.5, 11, 11);
+      ctx.restore();
+      ctx.fillStyle = res.triggered ? '#fde68a' : '#fda4af';
+      ctx.font = '600 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ev.name, p.cx, p.cy - 11);
+    }
+
+    // Waypoints + Heading Handles
+    state.waypoints.forEach((w, idx) => {
+      const p = fieldToCanvas(w.x, w.y);
+      const rad = (w.headingDeg * Math.PI) / 180;
+      const hx = p.cx + Math.cos(rad) * 26;
+      const hy = p.cy - Math.sin(rad) * 26;
+
+      // Heading handle stem + knob
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(p.cx, p.cy); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#60a5fa'; ctx.fill();
+
+      // Anchor dot
+      const isSel = w.id === state.selectedWpId;
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, isSel ? 9 : 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = idx === 0 ? '#22c55e' : (idx === state.waypoints.length - 1 ? '#3b82f6' : '#151b23');
+      ctx.fill();
+      ctx.strokeStyle = isSel ? '#fde047' : '#e6edf3';
+      ctx.lineWidth = isSel ? 2.5 : 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(idx + 1), p.cx, p.cy + 3.5);
+    });
+
+    // Animated Robot Footprint at playTime
+    const cur = sampleAtTime(state.playTime);
+    if (cur) {
+      const p = fieldToCanvas(cur.x, cur.y);
+      const rad = (cur.headingDeg * Math.PI) / 180;
+      const rLen = state.robot.len * pxPerM;
+      const rWid = state.robot.wid * pxPerM;
+      const ext = state.robot.intakeExt * pxPerM;
+
+      ctx.save();
+      ctx.translate(p.cx, p.cy);
+      ctx.rotate(-rad);
+
+      // Extended front intake (+X) — follows deployIntake/stowIntake/fireFuel events & flags obstacle clips
+      const curFrac = state.totalTime > 0 ? clamp(state.playTime / state.totalTime, 0, 1) : 0;
+      const intakeOut = isIntakeDeployedAtFrac(curFrac);
+      const curClip = checkFootprintClip(cur, intakeOut);
+      if (intakeOut && ext > 0) {
+        ctx.fillStyle = curClip ? 'rgba(244, 63, 94, 0.38)' : 'rgba(34, 197, 94, 0.28)';
+        ctx.strokeStyle = curClip ? '#fb7185' : '#4ade80';
+        ctx.lineWidth = curClip ? 2.2 : 1.5;
+        ctx.fillRect(rLen / 2, -rWid * 0.42, ext, rWid * 0.84);
+        ctx.strokeRect(rLen / 2, -rWid * 0.42, ext, rWid * 0.84);
+      }
+
+      // Bumper box
+      ctx.fillStyle = state.alliance === 'BLUE' ? 'rgba(59, 130, 246, 0.35)' : 'rgba(239, 68, 68, 0.35)';
+      ctx.strokeStyle = state.alliance === 'BLUE' ? '#60a5fa' : '#f87171';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-rLen / 2, -rWid / 2, rLen, rWid);
+      ctx.strokeRect(-rLen / 2, -rWid / 2, rLen, rWid);
+
+      // Front heading chevron
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(rLen * 0.38, 0);
+      ctx.lineTo(rLen * 0.10, -7);
+      ctx.lineTo(rLen * 0.10, 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // Inspector Rendering
+  // =========================================================================
+  function renderInspector() {
+    document.getElementById('wpCount').textContent = String(state.waypoints.length);
+    const wpList = document.getElementById('waypointList');
+    wpList.innerHTML = '';
+    state.waypoints.forEach((w, idx) => {
+      const card = document.createElement('div');
+      card.className = 'list-card' + (w.id === state.selectedWpId ? ' selected' : '');
+      card.innerHTML = `
+        <div class="list-card-top">
+          <span>#${idx + 1} ${idx === 0 ? '(Start)' : idx === state.waypoints.length - 1 ? '(Goal)' : '(Anchor)'}</span>
+          <button class="btn danger" data-del-wp="${w.id}" type="button" style="padding:2px 6px;font-size:11px;">Remove</button>
+        </div>
+        <div class="field-grid three">
+          <label class="field-label">X (m)<input type="number" step="0.05" data-wp-field="x" data-wp-id="${w.id}" value="${w.x.toFixed(2)}"></label>
+          <label class="field-label">Y (m)<input type="number" step="0.05" data-wp-field="y" data-wp-id="${w.id}" value="${w.y.toFixed(2)}"></label>
+          <label class="field-label">Yaw (°)<input type="number" step="5" data-wp-field="headingDeg" data-wp-id="${w.id}" value="${Math.round(w.headingDeg)}"></label>
+        </div>
+      `;
+      card.addEventListener('click', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+        state.selectedWpId = w.id;
+        renderInspector();
+        draw();
+      });
+      wpList.appendChild(card);
+    });
+
+    wpList.querySelectorAll('[data-del-wp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.waypoints.length <= 2) { showToast('Need at least 2 waypoints'); return; }
+        pushHistory();
+        const id = Number(btn.getAttribute('data-del-wp'));
+        state.waypoints = state.waypoints.filter(w => w.id !== id);
+        if (state.selectedWpId === id) state.selectedWpId = state.waypoints[0].id;
+        recomputePath(); renderInspector(); draw();
+      });
+    });
+
+    wpList.querySelectorAll('[data-wp-field]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const id = Number(inp.getAttribute('data-wp-id'));
+        const field = inp.getAttribute('data-wp-field');
+        const wp = state.waypoints.find(w => w.id === id);
+        if (!wp) return;
+        pushHistory();
+        const val = Number(inp.value);
+        if (!Number.isFinite(val)) return;
+        if (field === 'x') wp.x = clamp(val, 0.25, FIELD_W - 0.25);
+        if (field === 'y') wp.y = clamp(val, 0.25, FIELD_H - 0.25);
+        if (field === 'headingDeg') wp.headingDeg = wrapDeg(val);
+        recomputePath(); renderInspector(); draw();
+      });
+    });
+
+    // Events list (auto-sorted chronologically by resolved execution time across all 4 trigger types)
+    sortEventsChronologically();
+    const evList = document.getElementById('eventList');
+    evList.innerHTML = '';
+    if (!state.events.length) {
+      evList.innerHTML = '<div style="font-size:11px;color:var(--muted);">No mid-path events yet. Click + Add or use + Event mode.</div>';
+    }
+    state.events.forEach((ev, idx) => {
+      const res = resolveEventTrigger(ev);
+      const timeBadge = res.triggered ? `#${idx + 1} @ ${res.tSec.toFixed(2)}s` : `#${idx + 1} · Not hit`;
+      const badgeColor = res.triggered ? 'var(--amber)' : 'var(--rose)';
+      const meta = COMMAND_MANIFEST[ev.name];
+      const metaBadge = meta ? meta.label : 'Custom command';
+      let paramHtml = '';
+      if (ev.triggerType === 'PROGRESS_RATIO') {
+        paramHtml = `<label class="field-label">Progress Ratio (${(ev.threshold * 100).toFixed(0)}%)<input type="range" min="0" max="1" step="0.01" data-ev-thresh="${ev.id}" value="${ev.threshold}"></label>`;
+      } else if (ev.triggerType === 'REMAINING_DISTANCE_METERS') {
+        paramHtml = `<label class="field-label">Remaining Distance to Goal (m)<input type="number" min="0" max="30" step="0.1" data-ev-thresh="${ev.id}" value="${Number(ev.threshold).toFixed(2)}"></label>`;
+      } else if (ev.triggerType === 'ELAPSED_TIME') {
+        paramHtml = `<label class="field-label">Elapsed Time (s)<input type="number" min="0" max="30" step="0.05" data-ev-thresh="${ev.id}" value="${Number(ev.threshold).toFixed(2)}"></label>`;
+      } else {
+        paramHtml = `<div class="field-grid three">
+          <label class="field-label">Zone X (m)<input type="number" step="0.1" data-ev-pos="x" data-ev-id="${ev.id}" value="${Number(ev.x).toFixed(2)}"></label>
+          <label class="field-label">Zone Y (m)<input type="number" step="0.1" data-ev-pos="y" data-ev-id="${ev.id}" value="${Number(ev.y).toFixed(2)}"></label>
+          <label class="field-label">Radius (m)<input type="number" min="0.15" max="3.0" step="0.05" data-ev-pos="radius" data-ev-id="${ev.id}" value="${Number(ev.radius).toFixed(2)}"></label>
+        </div>`;
+      }
+      const card = document.createElement('div');
+      card.className = 'list-card' + (ev.id === state.selectedEventId ? ' selected' : '');
+      card.innerHTML = `
+        <div class="list-card-top">
+          <span style="font-family:var(--font-mono);color:${badgeColor};font-size:11px;">${timeBadge}</span>
+          <button class="btn danger" data-del-ev="${ev.id}" type="button" style="padding:2px 6px;font-size:11px;">Remove</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:5px;">
+          <input type="text" list="manifestCmds" data-ev-name="${ev.id}" value="${ev.name}" style="flex:1;padding:3px 6px;font-family:var(--font-mono);">
+        </div>
+        <label class="field-label" style="margin-bottom:5px;">
+          Trigger Type (YaplPathEvent)
+          <select data-ev-type="${ev.id}" style="padding:3px 6px;font-size:11px;">
+            <option value="PROGRESS_RATIO" ${ev.triggerType === 'PROGRESS_RATIO' ? 'selected' : ''}>Progress Ratio (atProgress)</option>
+            <option value="REMAINING_DISTANCE_METERS" ${ev.triggerType === 'REMAINING_DISTANCE_METERS' ? 'selected' : ''}>Remaining Distance (atRemainingDistance)</option>
+            <option value="ELAPSED_TIME" ${ev.triggerType === 'ELAPSED_TIME' ? 'selected' : ''}>Elapsed Time (atTime)</option>
+            <option value="POSE_RADIUS" ${ev.triggerType === 'POSE_RADIUS' ? 'selected' : ''}>Pose Radius Zone (atPose)</option>
+          </select>
+        </label>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">${metaBadge}</div>
+        ${paramHtml}
+      `;
+      evList.appendChild(card);
+    });
+
+    evList.querySelectorAll('[data-ev-name]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const ev = state.events.find(e => e.id === Number(inp.getAttribute('data-ev-name')));
+        if (ev) { ev.name = inp.value.trim() || 'customEvent'; updateKPIs(); renderInspector(); draw(); }
+      });
+    });
+    evList.querySelectorAll('[data-ev-type]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const ev = state.events.find(e => e.id === Number(sel.getAttribute('data-ev-type')));
+        if (!ev) return;
+        const prevRes = resolveEventTrigger(ev);
+        ev.triggerType = sel.value;
+        if (ev.triggerType === 'PROGRESS_RATIO') {
+          ev.threshold = Number((prevRes.triggered ? prevRes.frac : 0.5).toFixed(2));
+        } else if (ev.triggerType === 'REMAINING_DISTANCE_METERS') {
+          ev.threshold = Number((prevRes.sample ? Math.max(0.2, state.totalLength - prevRes.sample.d) : 2.0).toFixed(2));
+        } else if (ev.triggerType === 'ELAPSED_TIME') {
+          ev.threshold = Number((prevRes.triggered ? prevRes.tSec : 1.0).toFixed(2));
+        } else if (ev.triggerType === 'POSE_RADIUS') {
+          const pt = prevRes.sample || sampleAtFraction(0.5) || { x: 5.0, y: 4.0 };
+          ev.x = Number(pt.x.toFixed(2));
+          ev.y = Number(pt.y.toFixed(2));
+          ev.radius = ev.radius || 0.75;
+        }
+        updateKPIs(); renderInspector(); draw();
+      });
+    });
+    evList.querySelectorAll('[data-ev-thresh]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const ev = state.events.find(e => e.id === Number(inp.getAttribute('data-ev-thresh')));
+        if (ev && Number.isFinite(Number(inp.value))) { ev.threshold = Number(inp.value); updateKPIs(); draw(); }
+      });
+      inp.addEventListener('change', () => {
+        sortEventsChronologically();
+        updateKPIs(); renderInspector(); draw();
+      });
+    });
+    evList.querySelectorAll('[data-ev-pos]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const ev = state.events.find(e => e.id === Number(inp.getAttribute('data-ev-id')));
+        const field = inp.getAttribute('data-ev-pos');
+        const v = Number(inp.value);
+        if (!ev || !Number.isFinite(v)) return;
+        if (field === 'x') ev.x = clamp(v, 0.2, FIELD_W - 0.2);
+        if (field === 'y') ev.y = clamp(v, 0.2, FIELD_H - 0.2);
+        if (field === 'radius') ev.radius = clamp(v, 0.15, 3.0);
+        sortEventsChronologically(); updateKPIs(); renderInspector(); draw();
+      });
+    });
+    evList.querySelectorAll('[data-del-ev]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushHistory();
+        state.events = state.events.filter(e => e.id !== Number(btn.getAttribute('data-del-ev')));
+        updateKPIs(); renderInspector(); draw();
+      });
+    });
+
+    // Dynamic obstacles list
+    const obsList = document.getElementById('obstacleList');
+    obsList.innerHTML = '';
+    if (!state.obstacles.length) {
+      obsList.innerHTML = '<div style="font-size:11px;color:var(--muted);">No dynamic opponents. Use + Opponent mode to test live Theta* detours.</div>';
+    }
+    state.obstacles.forEach((o, idx) => {
+      const card = document.createElement('div');
+      card.className = 'list-card';
+      card.innerHTML = `
+        <div class="list-card-top">
+          <span>Opponent #${idx + 1} (${o.x.toFixed(2)}, ${o.y.toFixed(2)})</span>
+          <button class="btn danger" data-del-obs="${o.id}" type="button" style="padding:2px 6px;font-size:11px;">Remove</button>
+        </div>
+      `;
+      obsList.appendChild(card);
+    });
+    obsList.querySelectorAll('[data-del-obs]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushHistory();
+        state.obstacles = state.obstacles.filter(o => o.id !== Number(btn.getAttribute('data-del-obs')));
+        recomputePath(); renderInspector(); draw();
+      });
+    });
+  }
+
+  // =========================================================================
+  // Pointer Interaction on Canvas
+  // =========================================================================
+  function getCanvasPos(evt) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      cx: (evt.clientX - rect.left) * scaleX,
+      cy: (evt.clientY - rect.top) * scaleY
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (evt) => {
+    canvas.setPointerCapture(evt.pointerId);
+    const { cx, cy } = getCanvasPos(evt);
+    const f = canvasToField(cx, cy);
+
+    if (state.mode === 'waypoint') {
+      pushHistory();
+      const prev = state.waypoints[state.waypoints.length - 1];
+      const yaw = prev ? Math.atan2(f.y - prev.y, f.x - prev.x) * 180 / Math.PI : 0;
+      const wp = { id: ++nextId, x: Number(f.x.toFixed(2)), y: Number(f.y.toFixed(2)), headingDeg: Math.round(yaw), maxVel: state.robot.maxVel };
+      state.waypoints.push(wp);
+      state.selectedWpId = wp.id;
+      recomputePath(); renderInspector(); draw();
+      return;
+    }
+
+    if (state.mode === 'obstacle') {
+      pushHistory();
+      state.obstacles.push({ id: ++nextId, x: Number(f.x.toFixed(2)), y: Number(f.y.toFixed(2)), r: 0.58 });
+      recomputePath(); renderInspector(); draw();
+      return;
+    }
+
+    if (state.mode === 'event') {
+      if (state.samples.length < 2) return;
+      let bestT = 0.5, bestD = 1e9;
+      state.samples.forEach((s, idx) => {
+        const d = Math.hypot(s.x - f.x, s.y - f.y);
+        if (d < bestD) { bestD = d; bestT = idx / (state.samples.length - 1); }
+      });
+      pushHistory();
+      const ev = { id: ++nextId, name: 'deployIntake', triggerType: 'POSE_RADIUS', threshold: Number(bestT.toFixed(2)), x: Number(f.x.toFixed(2)), y: Number(f.y.toFixed(2)), radius: 0.75 };
+      state.events.push(ev);
+      state.selectedEventId = ev.id;
+      updateKPIs(); renderInspector(); draw();
+      return;
+    }
+
+    // Select / Drag mode: hit-test heading handles, waypoints, dynamic opponents
+    for (const w of state.waypoints) {
+      const p = fieldToCanvas(w.x, w.y);
+      const rad = (w.headingDeg * Math.PI) / 180;
+      const hx = p.cx + Math.cos(rad) * 26;
+      const hy = p.cy - Math.sin(rad) * 26;
+      if (Math.hypot(cx - hx, cy - hy) <= 10) {
+        pushHistory();
+        state.selectedWpId = w.id;
+        state.drag = { type: 'heading', id: w.id };
+        renderInspector(); draw();
+        return;
+      }
+      if (Math.hypot(cx - p.cx, cy - p.cy) <= 13) {
+        pushHistory();
+        state.selectedWpId = w.id;
+        state.drag = { type: evt.shiftKey ? 'heading' : 'wp', id: w.id };
+        renderInspector(); draw();
+        return;
+      }
+    }
+    for (const o of state.obstacles) {
+      const p = fieldToCanvas(o.x, o.y);
+      if (Math.hypot(cx - p.cx, cy - p.cy) <= 22) {
+        pushHistory();
+        state.drag = { type: 'obs', id: o.id };
+        return;
+      }
+    }
+    for (const ev of state.events) {
+      if (ev.triggerType !== 'POSE_RADIUS') continue;
+      const p = fieldToCanvas(ev.x, ev.y);
+      if (Math.hypot(cx - p.cx, cy - p.cy) <= 18) {
+        pushHistory();
+        state.selectedEventId = ev.id;
+        state.drag = { type: 'eventPose', id: ev.id };
+        renderInspector(); draw();
+        return;
+      }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (evt) => {
+    const { cx, cy } = getCanvasPos(evt);
+    const f = canvasToField(cx, cy);
+    coordPill.textContent = `X: ${f.x.toFixed(2)} m · Y: ${f.y.toFixed(2)} m`;
+    if (!state.drag) return;
+
+    if (state.drag.type === 'wp') {
+      const wp = state.waypoints.find(w => w.id === state.drag.id);
+      if (wp) {
+        wp.x = Number(f.x.toFixed(2));
+        wp.y = Number(f.y.toFixed(2));
+        recomputePath(); renderInspector(); draw();
+      }
+    } else if (state.drag.type === 'heading') {
+      const wp = state.waypoints.find(w => w.id === state.drag.id);
+      if (wp) {
+        wp.headingDeg = Math.round(Math.atan2(f.y - wp.y, f.x - wp.x) * 180 / Math.PI);
+        recomputePath(); renderInspector(); draw();
+      }
+    } else if (state.drag.type === 'obs') {
+      const obs = state.obstacles.find(o => o.id === state.drag.id);
+      if (obs) {
+        obs.x = Number(f.x.toFixed(2));
+        obs.y = Number(f.y.toFixed(2));
+        recomputePath(); renderInspector(); draw();
+      }
+    } else if (state.drag.type === 'eventPose') {
+      const ev = state.events.find(e => e.id === state.drag.id);
+      if (ev) {
+        ev.x = Number(f.x.toFixed(2));
+        ev.y = Number(f.y.toFixed(2));
+        updateKPIs(); renderInspector(); draw();
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', () => { state.drag = null; });
+  canvas.addEventListener('pointercancel', () => { state.drag = null; });
+
+  // =========================================================================
+  // Export / Import Builders
+  // =========================================================================
+  function buildYaplJson() {
+    return JSON.stringify({
+      version: '2027.0.0-alpha8',
+      format: 'yapl-path',
+      name: state.pathName,
+      alliance: state.alliance,
+      thetaStarEnabled: state.useThetaStar,
+      enforceAutoMidline: state.enforceMidline,
+      robotConfig: state.robot,
+      waypoints: state.waypoints.map(w => ({
+        xMeters: Number(w.x.toFixed(3)),
+        yMeters: Number(w.y.toFixed(3)),
+        headingDeg: Math.round(w.headingDeg),
+        maxVelocityMps: w.maxVel
+      })),
+      events: state.events.map(e => (
+        e.triggerType === 'POSE_RADIUS'
+          ? { name: e.name, triggerType: e.triggerType, pose: { xMeters: Number(e.x.toFixed(3)), yMeters: Number(e.y.toFixed(3)) }, radiusMeters: Number(e.radius.toFixed(3)) }
+          : { name: e.name, triggerType: e.triggerType, threshold: Number(Number(e.threshold).toFixed(3)) }
+      )),
+      estimatedDurationSec: Number(state.totalTime.toFixed(2)),
+      pathLengthMeters: Number(state.totalLength.toFixed(2))
+    }, null, 2);
+  }
+
+  function buildNavGridJson() {
+    const nodeSize = 0.20;
+    const cols = Math.ceil(FIELD_W / nodeSize);
+    const rows = Math.ceil(FIELD_H / nodeSize);
+    const inf = state.robot.inflation;
+    const grid = [];
+    for (let r = 0; r < rows; r++) {
+      const y = (r + 0.5) * nodeSize;
+      const row = [];
+      for (let c = 0; c < cols; c++) {
+        const x = (c + 0.5) * nodeSize;
+        let blocked = false;
+        for (const o of STATIC_OBSTACLES) {
+          if (x >= o.minX - inf && x <= o.maxX + inf && y >= o.minY - inf && y <= o.maxY + inf) {
+            blocked = true;
+            break;
+          }
+        }
+        row.push(blocked);
+      }
+      grid.push(row);
+    }
+    return JSON.stringify({ field_size: { x: FIELD_W, y: FIELD_H }, nodeSizeMeters: nodeSize, grid }, null, 2);
+  }
+
+  function buildJavaSnippet() {
+    const wpLines = state.waypoints.map(w =>
+      `        new Pose2d(${w.x.toFixed(2)}, ${w.y.toFixed(2)}, Rotation2d.fromDegrees(${Math.round(w.headingDeg)}))`
+    ).join(',\n');
+    const evLines = state.events.length
+      ? state.events.map(e => {
+          if (e.triggerType === 'PROGRESS_RATIO') return `    events.register(YaplPathEvent.atProgress(${Number(e.threshold).toFixed(2)}, "${e.name}"));`;
+          if (e.triggerType === 'REMAINING_DISTANCE_METERS') return `    events.register(YaplPathEvent.atRemainingDistance(${Number(e.threshold).toFixed(2)}, "${e.name}"));`;
+          if (e.triggerType === 'ELAPSED_TIME') return `    events.register(YaplPathEvent.atTime(${Number(e.threshold).toFixed(2)}, "${e.name}"));`;
+          return `    events.register(YaplPathEvent.atPose(new Pose2d(${Number(e.x).toFixed(2)}, ${Number(e.y).toFixed(2)}, new Rotation2d()), ${Number(e.radius).toFixed(2)}, "${e.name}"));`;
+        }).join('\n')
+      : '    // No mid-path events configured';
+    return `// Generated by YAPL Studio (WPILib 2027 Commands v3)
+package first.robot.autos;
+
+import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import yapl.core.events.YaplEventRegistry;
+import yapl.core.events.YaplPathEvent;
+import yapl.core.nav.DynamicAvoidanceConfig;
+import yapl.core.nav.DynamicPathFollower;
+import yapl.core.nav.DynamicPathFollowerConfig;
+import yapl.core.nav.NavGrid;
+
+public final class ${state.pathName.replace(/[^a-zA-Z0-9]/g, '_')} {
+  public static final List<Pose2d> WAYPOINTS = List.of(
+${wpLines}
+  );
+
+  public static DynamicPathFollower createFollower(NavGrid navGrid) {
+    DynamicPathFollowerConfig cfg = DynamicPathFollowerConfig.builder()
+        .maxLinearSpeedMps(${state.robot.maxVel.toFixed(2)})
+        .build();
+    return new DynamicPathFollower(navGrid, DynamicAvoidanceConfig.defaults(), cfg);
+  }
+
+  public static void registerEvents(YaplEventRegistry events) {
+${evLines}
+  }
+}`;
+  }
+
+  function refreshExportModal() {
+    const box = document.getElementById('exportCodeBox');
+    const hint = document.getElementById('exportHint');
+    const meta = document.getElementById('exportMeta');
+    const applyBtn = document.getElementById('applyImportBtn');
+    const copyBtn = document.getElementById('copyExportBtn');
+    const dlBtn = document.getElementById('downloadExportBtn');
+
+    applyBtn.classList.toggle('hidden', state.exportTab !== 'import');
+    copyBtn.classList.toggle('hidden', state.exportTab === 'import');
+    dlBtn.classList.toggle('hidden', state.exportTab === 'import');
+
+    if (state.exportTab === 'yaplJson') {
+      hint.textContent = `Save into src/main/deploy/yapl/paths/${state.pathName}.json`;
+      box.readOnly = true;
+      box.value = buildYaplJson();
+      meta.textContent = `${state.waypoints.length} waypoints · ${state.events.length} events`;
+    } else if (state.exportTab === 'navgrid') {
+      hint.textContent = 'Save into src/main/deploy/pathplanner/navgrid.json (0.20 m resolution, exact REBUILT obstacles).';
+      box.readOnly = true;
+      box.value = buildNavGridJson();
+      meta.textContent = '83 × 42 cells (0.20 m)';
+    } else if (state.exportTab === 'java') {
+      hint.textContent = 'Drop directly into your WPILib 2027 Commands v3 robot project.';
+      box.readOnly = true;
+      box.value = buildJavaSnippet();
+      meta.textContent = 'WPILib 2027 · Java 25';
+    } else {
+      hint.textContent = 'Paste a YAPL Path JSON (or PathPlanner .path JSON with waypoints[].anchor) and click Load.';
+      box.readOnly = false;
+      box.value = '';
+      box.placeholder = '{ "waypoints": [ { "xMeters": 2.2, "yMeters": 4.0, "headingDeg": 0 } ] }';
+      meta.textContent = 'Import mode';
+    }
+  }
+
+  // =========================================================================
+  // Playback Loop
+  // =========================================================================
+  function startPlayback() {
+    if (state.totalTime <= 0) return;
+    if (state.playTime >= state.totalTime) state.playTime = 0;
+    state.playing = true;
+    playBtn.textContent = 'Pause';
+    state.lastFrameMs = performance.now();
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    const tick = (now) => {
+      if (!state.playing) return;
+      const dt = Math.min(0.05, (now - state.lastFrameMs) / 1000) * state.playSpeed;
+      state.lastFrameMs = now;
+      state.playTime += dt;
+      if (state.playTime >= state.totalTime) {
+        state.playTime = state.totalTime;
+        stopPlayback();
+      }
+      updateKPIs();
+      draw();
+      if (state.playing) state.rafId = requestAnimationFrame(tick);
+    };
+    state.rafId = requestAnimationFrame(tick);
+  }
+
+  function stopPlayback() {
+    state.playing = false;
+    playBtn.textContent = 'Play';
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+  }
+
+  // =========================================================================
+  // Controls & Event Listeners
+  // =========================================================================
+  // =========================================================================
+  // Auto-Optimizer (Time-Optimal Anchor Smoothing + Travel-Aligned Headings)
+  // =========================================================================
+  function evaluateCurrentPathClean() {
+    recomputePath();
+    const rPad = state.robot.len * 0.5;
+    if (state.enforceMidline) {
+      for (const pt of state.routedPoints) {
+        if (state.alliance === 'BLUE' && pt.x > MIDLINE_X - rPad) return { valid: false, cost: 1e9 };
+        if (state.alliance === 'RED' && pt.x < MIDLINE_X + rPad) return { valid: false, cost: 1e9 };
+      }
+    }
+    const nSamp = state.samples.length;
+    for (let i = 0; i < nSamp; i++) {
+      const frac = nSamp > 1 ? i / (nSamp - 1) : 0;
+      if (checkFootprintClip(state.samples[i], isIntakeDeployedAtFrac(frac))) {
+        return { valid: false, cost: 1e9 };
+      }
+    }
+    // Penalize excessive heading-vs-travel misalignment when intake is deployed
+    let headingPenalty = 0;
+    for (let i = 1; i < nSamp; i++) {
+      const frac = i / Math.max(1, nSamp - 1);
+      if (!isIntakeDeployedAtFrac(frac)) continue;
+      const dx = state.samples[i].x - state.samples[i - 1].x;
+      const dy = state.samples[i].y - state.samples[i - 1].y;
+      if (Math.hypot(dx, dy) < 1e-3) continue;
+      const travelDeg = Math.atan2(dy, dx) * 180 / Math.PI;
+      const errDeg = Math.abs(wrapDeg(state.samples[i].headingDeg - travelDeg));
+      headingPenalty += (errDeg / 180) * 0.008;
+    }
+    return { valid: true, cost: state.totalTime + headingPenalty };
+  }
+
+  function autoOptimizePath() {
+    if (state.waypoints.length < 2) {
+      showToast('Add at least 2 waypoints to optimize');
+      return;
+    }
+    stopPlayback();
+    pushHistory();
+    recomputePath();
+    const beforeTime = state.totalTime;
+    const beforeLen = state.totalLength;
+
+    // Remember which POSE_RADIUS events were hit so optimization preserves them
+    const hitPoseEventIds = new Set(
+      state.events
+        .filter(e => e.triggerType === 'POSE_RADIUS' && resolveEventTrigger(e).triggered)
+        .map(e => e.id)
+    );
+    const preservesPoseEvents = () => {
+      for (const id of hitPoseEventIds) {
+        const ev = state.events.find(e => e.id === id);
+        if (ev && !resolveEventTrigger(ev).triggered) return false;
+      }
+      return true;
+    };
+
+    // Stage 1: Coordinate-descent smoothing of intermediate anchor positions
+    const dirs8 = [[1,0],[-1,0],[0,1],[0,-1],[0.707,0.707],[-0.707,0.707],[0.707,-0.707],[-0.707,-0.707]];
+    let bestEval = evaluateCurrentPathClean();
+    const steps = [0.28, 0.14, 0.06];
+    for (const step of steps) {
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 1; i < state.waypoints.length - 1; i++) {
+          const wp = state.waypoints[i];
+          const origX = wp.x, origY = wp.y;
+          let bestX = origX, bestY = origY;
+          for (const [dx, dy] of dirs8) {
+            const nx = clamp(origX + dx * step, 0.55, FIELD_W - 0.55);
+            const ny = clamp(origY + dy * step, 0.55, FIELD_H - 0.55);
+            wp.x = Number(nx.toFixed(2));
+            wp.y = Number(ny.toFixed(2));
+            const ev = evaluateCurrentPathClean();
+            if (ev.valid && preservesPoseEvents() && ev.cost + 1e-4 < bestEval.cost) {
+              bestEval = ev;
+              bestX = wp.x;
+              bestY = wp.y;
+            }
+          }
+          wp.x = bestX;
+          wp.y = bestY;
+        }
+      }
+    }
+
+    // Stage 2: Align anchor headings to smooth travel tangent (intake-first) and aim Goal at Hub if scoring
+    recomputePath();
+    const hub = state.alliance === 'BLUE' ? { x: 4.62, y: 4.03 } : { x: 11.92, y: 4.03 };
+    const hasFireAtEnd = state.events.some(e => /^fireFuel$/i.test(e.name) && resolveEventTrigger(e).frac > 0.75);
+    for (let i = 0; i < state.waypoints.length; i++) {
+      const wp = state.waypoints[i];
+      const prevHeading = wp.headingDeg;
+      let targetDeg;
+      if (i === 0) {
+        const next = state.routedPoints[1] || state.waypoints[1];
+        targetDeg = Math.round(Math.atan2(next.y - wp.y, next.x - wp.x) * 180 / Math.PI);
+      } else if (i === state.waypoints.length - 1) {
+        if (hasFireAtEnd) {
+          targetDeg = Math.round(Math.atan2(hub.y - wp.y, hub.x - wp.x) * 180 / Math.PI);
+        } else {
+          const prev = state.waypoints[i - 1];
+          targetDeg = Math.round(Math.atan2(wp.y - prev.y, wp.x - prev.x) * 180 / Math.PI);
+        }
+      } else {
+        const prev = state.waypoints[i - 1];
+        const next = state.waypoints[i + 1];
+        targetDeg = Math.round(Math.atan2(next.y - prev.y, next.x - prev.x) * 180 / Math.PI);
+      }
+      wp.headingDeg = wrapDeg(targetDeg);
+      const check = evaluateCurrentPathClean();
+      if (!check.valid) {
+        wp.headingDeg = prevHeading;
+      }
+    }
+
+    recomputePath();
+    renderInspector();
+    draw();
+    const dtSaved = beforeTime - state.totalTime;
+    const dlSaved = beforeLen - state.totalLength;
+    const sign = dtSaved >= 0 ? '-' : '+';
+    showToast(`Optimized: ${beforeTime.toFixed(2)}s → ${state.totalTime.toFixed(2)}s (${sign}${Math.abs(dtSaved).toFixed(2)}s, ${dlSaved >= 0 ? '-' : '+'}${Math.abs(dlSaved).toFixed(2)}m) · headings aligned`);
+  }
+
+  function loadPreset(key) {
+    const p = PRESETS[key] || PRESETS.auto2pass;
+    stopPlayback();
+    state.pathName = p.name;
+    document.getElementById('pathNameInput').value = p.name;
+    state.waypoints = p.waypoints.map(w => ({ ...w, id: ++nextId }));
+    state.events = p.events.map(e => ({ ...e, id: ++nextId }));
+    state.obstacles = p.obstacles.map(o => ({ ...o, id: ++nextId }));
+    if (state.alliance === 'RED') flipGeometryX();
+    state.selectedWpId = state.waypoints[0] ? state.waypoints[0].id : null;
+    state.playTime = 0;
+    recomputePath(); renderInspector(); draw();
+  }
+
+  function flipGeometryX() {
+    state.waypoints.forEach(w => {
+      w.x = Number((FIELD_W - w.x).toFixed(2));
+      w.headingDeg = wrapDeg(180 - w.headingDeg);
+    });
+    state.obstacles.forEach(o => {
+      o.x = Number((FIELD_W - o.x).toFixed(2));
+    });
+    state.events.forEach(e => {
+      if (e.triggerType === 'POSE_RADIUS') e.x = Number((FIELD_W - e.x).toFixed(2));
+    });
+  }
+
+  function setMode(m) {
+    state.mode = m;
+    ['Select', 'Waypoint', 'Event', 'Obstacle'].forEach(k => {
+      document.getElementById('mode' + k).classList.toggle('active', k.toLowerCase() === m);
+    });
+    const hints = {
+      select: 'Drag waypoints, heading arrows, or red opponent circles. Shift-drag rotates heading.',
+      waypoint: 'Click anywhere on the field to append a new anchor waypoint.',
+      event: 'Click near the green path to drop a mid-path YaplPathEvent trigger.',
+      obstacle: 'Click anywhere on the field to drop a dynamic opponent circle and watch Theta* reroute.'
+    };
+    canvasHint.textContent = hints[m];
+  }
+
+  document.getElementById('modeSelect').addEventListener('click', () => setMode('select'));
+  document.getElementById('modeWaypoint').addEventListener('click', () => setMode('waypoint'));
+  document.getElementById('modeEvent').addEventListener('click', () => setMode('event'));
+  document.getElementById('modeObstacle').addEventListener('click', () => setMode('obstacle'));
+
+  document.getElementById('presetSelect').addEventListener('change', (e) => loadPreset(e.target.value));
+
+  document.getElementById('allianceBtn').addEventListener('click', () => {
+    pushHistory();
+    state.alliance = state.alliance === 'BLUE' ? 'RED' : 'BLUE';
+    flipGeometryX();
+    const btn = document.getElementById('allianceBtn');
+    btn.textContent = 'Alliance: ' + (state.alliance === 'BLUE' ? 'Blue' : 'Red');
+    btn.className = 'btn ' + (state.alliance === 'BLUE' ? 'blue-active' : 'red-active');
+    recomputePath(); renderInspector(); draw();
+  });
+
+  document.getElementById('optimizeBtn').addEventListener('click', autoOptimizePath);
+
+  document.getElementById('undoBtn').addEventListener('click', () => {
+    if (!state.history.length) { showToast('Nothing to undo'); return; }
+    const snap = JSON.parse(state.history.pop());
+    state.waypoints = snap.waypoints;
+    state.events = snap.events;
+    state.obstacles = snap.obstacles;
+    recomputePath(); renderInspector(); draw();
+  });
+
+  playBtn.addEventListener('click', () => state.playing ? stopPlayback() : startPlayback());
+  document.getElementById('resetPlayBtn').addEventListener('click', () => {
+    stopPlayback(); state.playTime = 0; updateKPIs(); draw();
+  });
+  document.getElementById('speedSelect').addEventListener('change', (e) => {
+    state.playSpeed = Number(e.target.value);
+  });
+  timeSlider.addEventListener('input', () => {
+    stopPlayback();
+    state.playTime = Number(timeSlider.value) * state.totalTime;
+    updateKPIs(); draw();
+  });
+
+  // Inspector Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.getAttribute('data-tab');
+      ['path', 'events', 'robot'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+      });
+    });
+  });
+
+  document.getElementById('pathNameInput').addEventListener('change', (e) => {
+    state.pathName = e.target.value.trim() || 'yapl_path';
+  });
+  document.getElementById('thetaStarToggle').addEventListener('change', (e) => {
+    state.useThetaStar = e.target.checked; recomputePath(); draw();
+  });
+  document.getElementById('midlineToggle').addEventListener('change', (e) => {
+    state.enforceMidline = e.target.checked; updateKPIs(); draw();
+  });
+  document.getElementById('addWpBtn').addEventListener('click', () => {
+    pushHistory();
+    const last = state.waypoints[state.waypoints.length - 1] || { x: 2.2, y: 4.0, headingDeg: 0 };
+    const nx = clamp(last.x + (state.alliance === 'BLUE' ? 1.5 : -1.5), 0.5, FIELD_W - 0.5);
+    const wp = { id: ++nextId, x: Number(nx.toFixed(2)), y: last.y, headingDeg: last.headingDeg, maxVel: state.robot.maxVel };
+    state.waypoints.push(wp); state.selectedWpId = wp.id;
+    recomputePath(); renderInspector(); draw();
+  });
+  document.getElementById('reversePathBtn').addEventListener('click', () => {
+    pushHistory();
+    state.waypoints.reverse();
+    state.events.forEach(e => {
+      if (e.triggerType === 'PROGRESS_RATIO') e.threshold = Number((1 - e.threshold).toFixed(2));
+    });
+    recomputePath(); renderInspector(); draw();
+  });
+
+  document.getElementById('addEventBtn').addEventListener('click', () => {
+    pushHistory();
+    const mid = sampleAtFraction(0.5) || { x: 5.0, y: 4.0 };
+    const ev = { id: ++nextId, name: 'spinUpShooter', triggerType: 'PROGRESS_RATIO', threshold: 0.50, x: Number(mid.x.toFixed(2)), y: Number(mid.y.toFixed(2)), radius: 0.75 };
+    state.events.push(ev); state.selectedEventId = ev.id;
+    updateKPIs(); renderInspector(); draw();
+  });
+  document.getElementById('clearObsBtn').addEventListener('click', () => {
+    pushHistory(); state.obstacles = []; recomputePath(); renderInspector(); draw();
+  });
+  document.getElementById('addOppCenterBtn').addEventListener('click', () => {
+    const mid = sampleAtFraction(0.5) || { x: 6.0, y: 4.0 };
+    pushHistory();
+    state.obstacles.push({ id: ++nextId, x: Number(mid.x.toFixed(2)), y: Number(mid.y.toFixed(2)), r: 0.58 });
+    recomputePath(); renderInspector(); draw();
+  });
+
+  // Robot & Grid config inputs
+  const bindNum = (id, key) => {
+    document.getElementById(id).addEventListener('change', (e) => {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v) && v >= 0) {
+        state.robot[key] = v; recomputePath(); draw();
+      }
+    });
+  };
+  bindNum('cfgLen', 'len');
+  bindNum('cfgWid', 'wid');
+  bindNum('cfgIntake', 'intakeExt');
+  bindNum('cfgInflation', 'inflation');
+  bindNum('cfgMaxVel', 'maxVel');
+  bindNum('cfgMaxAccel', 'maxAccel');
+
+  document.getElementById('showGridToggle').addEventListener('change', (e) => { state.showGrid = e.target.checked; draw(); });
+  document.getElementById('showNavGridToggle').addEventListener('change', (e) => { state.showNavGrid = e.target.checked; draw(); });
+  document.getElementById('showIntakeToggle').addEventListener('change', (e) => { state.showIntake = e.target.checked; recomputePath(); draw(); });
+  document.getElementById('showRawToggle').addEventListener('change', (e) => { state.showRaw = e.target.checked; draw(); });
+
+  // Export Modal
+  const exportModal = document.getElementById('exportModal');
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    exportModal.classList.add('open');
+    refreshExportModal();
+  });
+  document.getElementById('closeModalBtn').addEventListener('click', () => exportModal.classList.remove('open'));
+  exportModal.addEventListener('click', (e) => { if (e.target === exportModal) exportModal.classList.remove('open'); });
+  document.querySelectorAll('[data-export-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-export-tab]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.exportTab = btn.getAttribute('data-export-tab');
+      refreshExportModal();
+    });
+  });
+
+  document.getElementById('copyExportBtn').addEventListener('click', () => {
+    const text = document.getElementById('exportCodeBox').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+  function fallbackCopy(text) {
+    const ta = document.getElementById('exportCodeBox');
+    ta.select();
+    try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (_) { showToast('Select text and press Ctrl+C'); }
+  }
+
+  document.getElementById('downloadExportBtn').addEventListener('click', () => {
+    const text = document.getElementById('exportCodeBox').value;
+    const names = {
+      yaplJson: state.pathName + '.json',
+      navgrid: 'navgrid.json',
+      java: state.pathName.replace(/[^a-zA-Z0-9]/g, '_') + '.java'
+    };
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = names[state.exportTab] || 'yapl_export.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Downloaded ' + a.download);
+  });
+
+  document.getElementById('applyImportBtn').addEventListener('click', () => {
+    try {
+      const raw = JSON.parse(document.getElementById('exportCodeBox').value);
+      const importedWps = [];
+      if (Array.isArray(raw.waypoints)) {
+        for (const w of raw.waypoints) {
+          if (w.anchor && typeof w.anchor.x === 'number') {
+            importedWps.push({ id: ++nextId, x: clamp(w.anchor.x, 0.25, FIELD_W - 0.25), y: clamp(w.anchor.y, 0.25, FIELD_H - 0.25), headingDeg: 0, maxVel: state.robot.maxVel });
+          } else if (typeof w.xMeters === 'number' && typeof w.yMeters === 'number') {
+            importedWps.push({ id: ++nextId, x: clamp(w.xMeters, 0.25, FIELD_W - 0.25), y: clamp(w.yMeters, 0.25, FIELD_H - 0.25), headingDeg: Number(w.headingDeg || 0), maxVel: Number(w.maxVelocityMps || state.robot.maxVel) });
+          }
+        }
+      }
+      if (importedWps.length < 2) { showToast('Need at least 2 valid waypoints in JSON'); return; }
+      pushHistory();
+      state.waypoints = importedWps;
+      if (Array.isArray(raw.events)) {
+        state.events = raw.events.map(e => ({
+          id: ++nextId,
+          name: String(e.name || 'event'),
+          triggerType: e.triggerType || 'PROGRESS_RATIO',
+          threshold: Number(e.threshold !== undefined ? e.threshold : (e.tRatio || 0.5)),
+          x: e.pose ? Number(e.pose.xMeters || 5.0) : 5.0,
+          y: e.pose ? Number(e.pose.yMeters || 4.0) : 4.0,
+          radius: Number(e.radiusMeters || 0.75)
+        }));
+      }
+      if (raw.name) {
+        state.pathName = String(raw.name);
+        document.getElementById('pathNameInput').value = state.pathName;
+      }
+      recomputePath(); renderInspector(); draw();
+      exportModal.classList.remove('open');
+      showToast(`Imported ${importedWps.length} waypoints`);
+    } catch (err) {
+      showToast('Invalid JSON: ' + err.message);
+    }
+  });
+
+  // File System Access API: Open a team's src/main/deploy/ folder directly in Chrome/Edge
+  let deployDirHandle = null;
+  async function readJsonFromDir(rootHandle, relParts) {
+    try {
+      let cur = rootHandle;
+      for (let i = 0; i < relParts.length - 1; i++) {
+        cur = await cur.getDirectoryHandle(relParts[i]);
+      }
+      const fh = await cur.getFileHandle(relParts[relParts.length - 1]);
+      const file = await fh.getFile();
+      return JSON.parse(await file.text());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  document.getElementById('openDeployBtn').addEventListener('click', async () => {
+    if (!window.showDirectoryPicker) {
+      showToast('Folder sync requires Chrome or Edge; use Export / Import on this browser.');
+      return;
+    }
+    try {
+      deployDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      const loaded = [];
+
+      const yaplCfg = await readJsonFromDir(deployDirHandle, ['yapl', 'yapl_config.json']);
+      const ppCfg = await readJsonFromDir(deployDirHandle, ['pathplanner', 'settings.json']);
+      const blineCfg = await readJsonFromDir(deployDirHandle, ['autos', 'config.json']);
+
+      const cfgSrc = yaplCfg || ppCfg || blineCfg;
+      if (cfgSrc) {
+        const len = cfgSrc.bumperLengthMeters || cfgSrc.robotLength || cfgSrc.bumperLength;
+        const wid = cfgSrc.bumperWidthMeters || cfgSrc.robotWidth || cfgSrc.bumperWidth;
+        const vel = cfgSrc.maxLinearVelocityMps || cfgSrc.defaultMaxVel || cfgSrc.maxVelocity;
+        const acc = cfgSrc.maxLinearAccelerationMps2 || cfgSrc.defaultMaxAccel || cfgSrc.maxAcceleration;
+        const ext = cfgSrc.intakeExtensionMeters;
+        if (Number.isFinite(Number(len))) { state.robot.len = Number(len); document.getElementById('cfgLen').value = state.robot.len; }
+        if (Number.isFinite(Number(wid))) { state.robot.wid = Number(wid); document.getElementById('cfgWid').value = state.robot.wid; }
+        if (Number.isFinite(Number(vel))) { state.robot.maxVel = Number(vel); document.getElementById('cfgMaxVel').value = state.robot.maxVel; }
+        if (Number.isFinite(Number(acc))) { state.robot.maxAccel = Number(acc); document.getElementById('cfgMaxAccel').value = state.robot.maxAccel; }
+        if (Number.isFinite(Number(ext))) { state.robot.intakeExt = Number(ext); document.getElementById('cfgIntake').value = state.robot.intakeExt; }
+        loaded.push(yaplCfg ? 'yapl_config.json' : (ppCfg ? 'settings.json' : 'autos/config.json'));
+      }
+
+      const manifest = await readJsonFromDir(deployDirHandle, ['yapl', 'commands_manifest.json']);
+      if (manifest && Array.isArray(manifest.commands)) {
+        const dl = document.getElementById('manifestCmds');
+        dl.innerHTML = '';
+        for (const c of manifest.commands) {
+          if (!c.name) continue;
+          COMMAND_MANIFEST[c.name] = {
+            intakeDeployed: typeof c.intakeDeployed === 'boolean' ? c.intakeDeployed : null,
+            label: c.label || c.name
+          };
+          const opt = document.createElement('option');
+          opt.value = c.name;
+          dl.appendChild(opt);
+        }
+        loaded.push(`commands_manifest.json (${manifest.commands.length})`);
+      }
+
+      recomputePath(); renderInspector(); draw();
+      showToast(loaded.length ? 'Loaded: ' + loaded.join(', ') : 'Opened deploy/ folder (no config found yet)');
+    } catch (err) {
+      if (err && err.name !== 'AbortError') showToast('Could not open folder: ' + err.message);
+    }
+  });
+
+  // Boot
+  loadPreset('auto2pass');
+})();
+</script>
+</body>
+</html>
