@@ -234,8 +234,7 @@ public final class YaplTelemetry implements AutoCloseable {
 
   public void publish(
       MotionState state, Pose2d goalPose, double distanceMeters, double crossTrackErrorMeters) {
-    publishSnapshot(
-        state, null, goalPose, null, distanceMeters, crossTrackErrorMeters, 0, 0.0);
+    publishSnapshot(state, null, goalPose, null, distanceMeters, crossTrackErrorMeters, 0, 0.0);
   }
 
   public void publishSnapshot(
