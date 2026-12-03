@@ -3,7 +3,7 @@
 Before touching a real robot battery, verify your entire YAPL path in desktop simulation and inspect every signal in **AdvantageScope**.
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## Key terms
@@ -16,7 +16,7 @@ Before touching a real robot battery, verify your entire YAPL path in desktop si
 {% step %}
 ### Publish YAPL telemetry every 20 ms
 
-Create one `YaplTelemetry` instance at robot startup and call `telemetry.publish(...)` inside your periodic loop:
+Create one `YaplTelemetryLoop` helper and call `telemetryLoop.update(...)` inside `robotPeriodic()` in `first.robot.Robot`:
 
 ```java
 package first.robot;
@@ -43,7 +43,19 @@ public final class YaplTelemetryLoop implements AutoCloseable {
 }
 ```
 
-**Check it:** Launch desktop simulation (`./gradlew simulateJava`), switch Driver Station to **Autonomous -> Enable**, and confirm the `YAPL` table appears in NetworkTables.
+Wire it into `first.robot.Robot`:
+
+```java
+// Fragment inside first.robot.Robot
+private final YaplTelemetryLoop telemetryLoop = new YaplTelemetryLoop();
+
+@Override
+public void robotPeriodic() {
+  telemetryLoop.update(controller, drive.getPose());
+}
+```
+
+**Check it:** Launch desktop simulation (`./gradlew simulateJava`), switch Driver Station to **Autonomous**, click **Enable**, and confirm the `YAPL` table appears in NetworkTables.
 {% endstep %}
 
 {% step %}
@@ -55,14 +67,19 @@ Open **AdvantageScope**, connect to `localhost` (NT4), open the **2D Field** (or
 * `YAPL/ActiveGoal` onto the field as a ghost robot.
 * `YAPL/CrossTrackErrorMeters` and `YAPL/State` onto a **Line Graph** tab.
 
-**Check it:** Confirm the robot clears the static obstacle from Step 2, `YAPL/State` transitions from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN` to `FINISHED`, `YAPL/CrossTrackErrorMeters` stays under `0.10 m`, and switching Driver Station to **Red 1** flips the path cleanly.
+**Check it:** Confirm all four behaviors:
+
+* The robot clears the static obstacle from [Controller and NavGrid](step-2-controller-and-navgrid.md).
+* `YAPL/State` transitions smoothly from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN` to `FINISHED`.
+* `YAPL/CrossTrackErrorMeters` stays under `0.10 m` in desktop sim.
+* Switching Driver Station to **Red 1** flips the path cleanly to the Red side.
 {% endstep %}
 {% endstepper %}
 
 ## Troubleshooting
 
 * **AdvantageScope shows no `YAPL` table:** Call `telemetryLoop.update(...)` every 20 ms in `robotPeriodic()` and connect AdvantageScope to `127.0.0.1` (NT4).
-* **Robot oscillates near the goal pose:** Start with `PolarDriveToPose.defaultSwerve()` and `0.05 m` / `3 deg` tolerances before tightening.
+* **Robot oscillates near the goal pose:** Start with [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md)`.defaultSwerve()` and `0.05 m` / `3 deg` tolerances before tightening.
 * **Path stays on the Blue side on Red alliance:** Switch the Sim GUI Driver Station dropdown to **Red 1** before enabling Autonomous.
 
 ## Read more

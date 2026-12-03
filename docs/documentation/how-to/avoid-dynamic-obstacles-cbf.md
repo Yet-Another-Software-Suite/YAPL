@@ -3,13 +3,13 @@
 Static [`NavGrid`](load-navgrid-json.md) maps protect you from field walls, but during a match opponents and stalled robots move across your lanes. YAPL provides three layered defenses that run at **50 to 250 Hz** with zero third-party dependencies.
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## Key terms
 
-* **CBF (Control Barrier Function):** A real-time velocity filter ([`CbfObstacleFilter`](../../api-reference/packages/yapl-core-safety.md)) that projects your desired `ChassisVelocities` onto the closest safe velocity outside an obstacle circle.
-* **aTTC-CBF (adversarial Time-to-Collision CBF):** An upgraded filter ([`AttcCbfSafetyFilter`](../../api-reference/packages/yapl-core-safety.md)) that expands a moving opponent's safety bubble along its velocity vector so your robot steers clear early.
+* **CBF (Control Barrier Function):** A real-time velocity filter ([`CbfObstacleFilter`](../../api-reference/packages/yapl-core-safety.md)) that projects your desired field-relative `ChassisVelocities` onto the closest safe velocity outside an obstacle circle.
+* **aTTC-CBF (adversarial Time-to-Collision CBF):** An upgraded filter ([`AttcCbfSafetyFilter`](../../api-reference/packages/yapl-core-safety.md)) that expands an opponent's safety radius using their worst-case acceleration and uncertainty margin so your robot steers clear early.
 * **[`DisabledRobotObstaclePromoter`](../../api-reference/packages/yapl-core-nav.md):** Stamps a confirmed stalled robot into your [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) so [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) routes cleanly around it.
 * **Alpha gain (`alpha`):** Controls how firmly the filter slows as you approach the obstacle boundary (`2.0` to `4.0` is a solid starting range).
 
@@ -19,17 +19,12 @@ Static [`NavGrid`](load-navgrid-json.md) maps protect you from field walls, but 
 {% step %}
 ### Feed live opponent circles into `YaplMotionController`
 
-Every 20 ms tick, convert tracked opponent positions into [`CbfObstacleFilter.CircularObstacle`](../../api-reference/packages/yapl-core-safety.md) records and pass them to `controller.setDynamicObstacles(...)`:
+Add this fragment inside your 20 ms `periodic()` method, converting tracked opponent positions into [`CbfObstacleFilter.CircularObstacle`](../../api-reference/packages/yapl-core-safety.md) records:
 
 ```java
-import java.util.List;
-import org.wpilib.math.geometry.Translation2d;
-import yapl.core.YaplMotionController;
-import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
-
-// Clearance radius = opponent bumper radius + your bumper radius + safety margin
-List<CircularObstacle> liveOpponents =
-    List.of(new CircularObstacle(new Translation2d(6.5, 3.25), 0.95));
+// Fragment inside your 20 ms periodic() method (controller is your YaplMotionController)
+List<CbfObstacleFilter.CircularObstacle> liveOpponents =
+    List.of(new CbfObstacleFilter.CircularObstacle(new Translation2d(6.5, 3.25), 0.95));
 controller.setDynamicObstacles(liveOpponents);
 ```
 
@@ -37,39 +32,31 @@ controller.setDynamicObstacles(liveOpponents);
 {% endstep %}
 
 {% step %}
-### Upgrade to `AttcCbfSafetyFilter` for fast moving defenders
+### Upgrade to `AttcCbfSafetyFilter` for moving defenders
 
-When you have opponent velocity estimates (`vx`, `vy`), filter commanded `ChassisVelocities` through [`AttcCbfSafetyFilter`](../../api-reference/packages/yapl-core-safety.md) so the safety radius grows along the opponent's motion:
+When you track opponent velocities (`vx`, `vy`), filter field-relative `ChassisVelocities` through [`AttcCbfSafetyFilter`](../../api-reference/packages/yapl-core-safety.md) inside your drive loop:
 
 ```java
-import java.util.List;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
-import yapl.core.safety.AttcCbfSafetyFilter;
-import yapl.core.safety.AttcCbfSafetyFilter.AdversarialObstacle;
-
+// Fragment inside your drive loop (currentPose and desiredFieldSpeeds from your swerve drive)
 AttcCbfSafetyFilter attcFilter = new AttcCbfSafetyFilter(3.0, 0.35, 4.5);
+AttcCbfSafetyFilter.AdversarialObstacle obs =
+    new AttcCbfSafetyFilter.AdversarialObstacle(
+        new Translation2d(6.5, 3.25), -1.8, 0.4, 0.95, 3.0, 0.10);
 
-ChassisVelocities safe =
-    attcFilter.filter(
-        currentPose.getTranslation(),
-        desiredSpeeds,
-        List.of(new AdversarialObstacle(new Translation2d(6.5, 3.25), -1.8, 0.4, 0.95)));
+ChassisVelocities safeFieldSpeeds =
+    attcFilter.filter(currentPose.getTranslation(), desiredFieldSpeeds, List.of(obs));
 ```
 
-**Check it:** Verify `attcFilter.effectiveTubeRadiusMeters(obs)` grows above `0.95 m` when the opponent moves, and that passing `Double.NaN` speeds fails closed to zero velocity.
+**Check it:** Verify `attcFilter.effectiveTubeRadiusMeters(obs)` is larger than `0.95 m` (expanded by `maxAdversarialAccelMps2` and `uncertaintyMarginMeters`), and that passing `Double.NaN` speeds fails closed to zero velocity.
 {% endstep %}
 
 {% step %}
 ### Promote stalled robots into the `NavGrid`
 
-If an opponent stalls mid-field, promote it with [`DisabledRobotObstaclePromoter`](../../api-reference/packages/yapl-core-nav.md) so global Theta* replans around it instead of pushing against the local CBF bubble:
+If an opponent stalls mid-field, stamp it into your [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) with [`DisabledRobotObstaclePromoter`](../../api-reference/packages/yapl-core-nav.md) so global Theta* replans around it:
 
 ```java
-import org.wpilib.math.geometry.Translation2d;
-import yapl.core.nav.DisabledRobotObstaclePromoter;
-import yapl.core.nav.NavGrid;
-
+// Fragment when a stalled robot is detected (navGrid is your shared NavGrid)
 DisabledRobotObstaclePromoter promoter = new DisabledRobotObstaclePromoter(0.45, 0.10);
 promoter.promote("opp-254", new Translation2d(6.5, 3.25), 0.45);
 promoter.stampIntoNavGrid(navGrid);
@@ -81,6 +68,6 @@ promoter.stampIntoNavGrid(navGrid);
 
 ## Troubleshooting
 
-* **Robot oscillates in front of a dead robot:** Stamp stalled robots into [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) via [`DisabledRobotObstaclePromoter`](../../api-reference/packages/yapl-core-nav.md) and bump your path cache epoch.
-* **Robot stops too far from opponents:** Set `clearanceRadiusMeters` to `selfRadius + opponentRadius + 0.08 m` (do not double-count both radii) and start `alpha` between `2.5` and `3.5`.
-* **Robot ignores obstacles during custom trajectory following:** Pass your commanded `ChassisVelocities` through `cbfFilter.filter(...)` or `DynamicPathFollower` before sending them to `driveFieldRelative(...)`.
+* **Robot oscillates in front of a dead robot:** Stamp stalled robots into [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) via [`DisabledRobotObstaclePromoter`](../../api-reference/packages/yapl-core-nav.md) and clear your [`BoundedPathCache`](../../api-reference/packages/yapl-core-nav.md) so Theta* replans immediately.
+* **Robot stops too far from opponents:** Set `baseRadiusMeters` to `selfRadius + opponentRadius + 0.08 m` (don't double-count both radii) and start `alpha` between `2.5` and `3.5`.
+* **Robot drives in circles when filtering custom trajectories:** `AttcCbfSafetyFilter.filter(...)` returns **field-relative** `ChassisVelocities`; convert to robot-relative via `ChassisVelocities.fromFieldRelativeSpeeds(...)` before passing to your swerve `DriveInterface`.

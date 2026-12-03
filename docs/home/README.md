@@ -3,7 +3,7 @@
 Standalone FRC 2027 path generation, live obstacle avoidance, and path following built for **SystemCore**, Java 25, and WPILib **Commands v3**.
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## Start here
@@ -15,9 +15,10 @@ Pick the path that fits what you need right now:
 * **Import existing JSON paths:** Read [Import Exported Paths](../documentation/how-to/import-external-paths.md) to load any exported JSON path with `YaplPathImporter.importPath(...)`.
 * **Prepare for 2027 coordinates:** Read [WPILib 2027 Coordinate System](../documentation/understanding/coordinate-systems-2027.md).
 
-## Four core layers
+## Core architecture
 
-* **YAPL Studio:** Browser-based editor (`studio/index.html`) for waypoints, live Theta* routing, Auto-Optimize, and event triggers.
-* **Navigation & Safety (`yapl-core`):** `NavGrid`, `BitSetThetaStarPathfinder`, `DynamicPathFollower`, and `AttcCbfSafetyFilter` with zero `wpilibj` dependencies.
-* **Paths & Config (`yapl-core`):** `YaplPath`, source-agnostic `YaplPathImporter`, and `YaplUniversalConfig` (with YAGSL, YAMS, and CTRE swerve hardware importers).
-* **Commands v3 (`yapl-commands3`):** Coroutine commands (`YaplCommands3`) and named event triggers (`YaplNamedCommands`) that stop the drivetrain cleanly on cancel.
+<figure><img src=".gitbook/assets/yapl-standalone-architecture.png" alt="Standalone YAPL architecture showing YAPL Studio, YaplPathImporter, YaplUniversalConfig, FieldCoordinateSystem, NavGrid Theta*, DynamicPathFollower, AttcCbfSafetyFilter, Commands v3, and SystemCore AdvantageScope"><figcaption><p>Standalone YAPL pipeline from browser authoring and generic JSON import through live obstacle avoidance on SystemCore.</p></figcaption></figure>
+
+* **Authoring & Config:** Browser-based YAPL Studio (`studio/index.html`), source-agnostic `YaplPathImporter`, and `YaplUniversalConfig` (with YAGSL, YAMS, and CTRE swerve hardware importers).
+* **Navigation & Safety (`yapl-core`):** `FieldCoordinateSystem`, `NavGrid`, `BitSetThetaStarPathfinder`, `DynamicPathFollower`, and `AttcCbfSafetyFilter` with zero `wpilibj` dependencies.
+* **Commands v3 & Telemetry (`yapl-commands3`):** Coroutine commands (`YaplCommands3`), named event triggers (`YaplNamedCommands`), and `YaplTelemetry` for AdvantageScope.

@@ -58,4 +58,4 @@ public final class FieldNavGridLoader {
 
 * **`NoSuchFileException` on SystemCore:** Move `navgrid.json` into `src/main/deploy/yapl/navgrid.json` and redeploy.
 * **Robot clips corners of field structures:** Inflate static obstacles by at least `hypot(length / 2, width / 2) + 0.05 m` (see [Alliance Flipping & NavGrid Inflation](../understanding/alliance-flipping-and-inflation.md)).
-* **Pathfinding feels sluggish:** Use `0.10 m` to `0.20 m` cells in `nodeSizeMeters` for sub-500 us [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries.
+* **Pathfinding feels sluggish:** Use `0.10 m` to `0.20 m` cells in `nodeSizeMeters` for sub-500 µs (microseconds) [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries.

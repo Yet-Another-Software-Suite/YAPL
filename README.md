@@ -2,11 +2,12 @@
 
 Standalone FRC 2027 path generation, obstacle avoidance, and path following for **SystemCore**, Java 25, and WPILib **Commands v3**.
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
+> [!NOTE]
+> **WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 
 ## What YAPL includes
+
+<p align="center"><img src="docs/documentation/.gitbook/assets/yapl-standalone-architecture.png" alt="Standalone YAPL architecture showing YAPL Studio, YaplPathImporter, YaplUniversalConfig, FieldCoordinateSystem, NavGrid Theta*, DynamicPathFollower, AttcCbfSafetyFilter, Commands v3, and SystemCore AdvantageScope" width="900"></p>
 
 * **YAPL Studio (`studio/index.html`):** Standalone browser path editor with live any-angle Theta* obstacle routing, all four `YaplPathEvent` trigger modes, two-stage Auto-Optimize, and Commands v3 Java export.
 * **Fast replanning (`yapl.core.nav`):** Compact `BitSet` `NavGrid`, `BitSetThetaStarPathfinder`, `BoundedPathCache`, and high-level `DynamicPathFollower` with corridor hysteresis and anti-stall recovery.

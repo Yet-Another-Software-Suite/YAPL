@@ -10,7 +10,7 @@ Bugs in autonomous math are expensive to discover on a competition field. YAPL s
 
 * **Involution:** Flipping a Blue pose to Red and flipping it a second time returns the exact original Blue pose (`flip(flip(pose)) == pose`).
 * **Swept obstacle clearance:** Checking that every interpolated point between waypoints stays clear of blocked [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cells.
-* **Warm-JVM latency budget:** Timing hot-loop calls after Java's **JIT** (Just-In-Time) compiler warms up so you measure real SystemCore match performance (`< 500 us/op`).
+* **Warm-JVM latency budget:** Timing hot-loop calls after Java's **JIT** (Just-In-Time) compiler warms up so you measure real SystemCore match performance (`< 500 µs/op`).
 
 {% stepper %}
 {% step %}
@@ -25,7 +25,7 @@ Run formatting, compilation, JUnit tests, and Javadoc verification in one comman
 **Check it:** Confirm `BUILD SUCCESSFUL`, including:
 * `FieldCoordinateSystemTest` (exact `BLUE_WALL` / `CENTER_RED` round-trip transforms and `NavGrid` origin checks).
 * `PathingSafetyInvariantsTest` (1,000-trial alliance-flip involution, swept `0.02 m` obstacle clearance, and 500-trial accel-limiter/handoff fuzz bounds).
-* `YaplConcurrencyAndLatencyBudgetTest` (sub-500 us/op warm-JVM budget across 50,000 iterations).
+* `YaplConcurrencyAndLatencyBudgetTest` (sub-500 µs (microseconds)/op warm-JVM budget across 50,000 iterations).
 * `YaplPathImporterTest` (generic JSON schema auto-detection and Red-alliance flipping).
 {% endstep %}
 
