@@ -78,6 +78,6 @@ Open **AdvantageScope**, connect to `localhost` (NT4), open the **2D Field** (or
 
 Now that your first simulated auto path works end-to-end, explore:
 
-* [How do I use PathPlanner, BLine, or Choreo with YAPL?](../../how-to/adapt-choreo-and-pathplanner.md)
+* [How do I import exported paths into YAPL?](../../how-to/import-external-paths.md)
 * [How do I avoid dynamic opponents with CBF?](../../how-to/avoid-dynamic-obstacles-cbf.md)
 * [How the Pure-FSM & Polyline Follower Work](../../understanding/pure-fsm-and-polyline-following.md)

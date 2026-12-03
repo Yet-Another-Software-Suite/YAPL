@@ -25,15 +25,15 @@ class YaplPathEventsAndRegistryTest {
         .register("spinUpShooter", () -> "SHOOTER_CMD");
 
     Map<String, String> pathPlannerMap = new LinkedHashMap<>();
-    Map<String, String> blineMap = new LinkedHashMap<>();
-    Map<String, String> choreoMap = new LinkedHashMap<>();
+    Map<String, String> externalMap = new LinkedHashMap<>();
+    Map<String, String> externalMap = new LinkedHashMap<>();
 
     assertEquals(2, registry.bindAllTo(pathPlannerMap::put));
-    assertEquals(2, registry.bindAllTo(blineMap::put));
-    assertEquals(2, registry.bindAllTo(choreoMap::put));
+    assertEquals(2, registry.bindAllTo(externalMap::put));
+    assertEquals(2, registry.bindAllTo(externalMap::put));
 
-    assertEquals(pathPlannerMap, blineMap);
-    assertEquals(pathPlannerMap, choreoMap);
+    assertEquals(pathPlannerMap, externalMap);
+    assertEquals(pathPlannerMap, externalMap);
     assertEquals("INTAKE_CMD", pathPlannerMap.get("deployIntake"));
   }
 

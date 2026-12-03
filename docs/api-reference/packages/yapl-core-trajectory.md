@@ -1,17 +1,33 @@
 # `yapl.core.trajectory`
 
-Zero-dependency adapter layer allowing [`YaplMotionController`](yapl-core.md) to follow Choreo, PathPlanner, BLine, or custom waypoint trajectories without pulling external JARs into `yapl-core`. See [How do I use PathPlanner, BLine, or Choreo with YAPL?](../../documentation/how-to/adapt-choreo-and-pathplanner.md).
+Zero-dependency standalone path and trajectory layer for [`YaplMotionController`](yapl-core.md).
+See [How do I import exported paths into YAPL?](../../documentation/how-to/import-external-paths.md).
 
 ## `TrajectorySample`
 
-Immutable record holding sample timestamp (`s`), target field `Pose2d`, and feedforward `ChassisVelocities`.
+Immutable record holding sample timestamp (`s`), target field `Pose2d`, and feedforward
+`ChassisVelocities`.
 
 ## `TrajectorySource`
 
-Minimal interface (`sampleAt(double timestampSeconds, boolean flipForRed)` and `totalTimeSeconds()`) implemented by all external trajectory adapters.
+Minimal interface (`sampleAt(double timestampSeconds, boolean flipForRed)` and
+`totalTimeSeconds()`) implemented by [`YaplPath`](#yaplpath) and custom trajectory sources.
 
-## `ExternalTrajectoryAdapters`
+## `YaplPath`
 
-* `fromChoreoSampler(double totalTimeSeconds, ...)`: Wraps Choreo's `sampleAt(timeSec, flipForRed)` into a `TrajectorySource`.
-* `fromBlueOriginSampler(double totalTimeSeconds, AllianceFlipper flipper, ...)`: Wraps any Blue-only sampler and flips both pose and velocities for Red automatically.
-* `fromPolylineWaypoints(List<Pose2d> blueWaypoints, double cruiseSpeedMps)`: Converts a BLine-style waypoint list into a smooth `TrajectorySource`.
+Immutable standalone path implementing `TrajectorySource` directly. Holds Blue-origin waypoints,
+time-parameterized `TrajectorySample` points, and scheduled [`YaplPathEvent`](yapl-core-events.md)
+triggers, with built-in Red-alliance flipping via `AllianceFlipper`.
+
+## `YaplPathImporter`
+
+* `importPath(Path jsonFile)` / `importPath(Path jsonFile, double defaultCruiseSpeedMps)`:
+  Generic, source-agnostic JSON importer that auto-detects native YAPL Studio paths, sampled
+  trajectories, anchor-waypoint files, and generic pose/point arrays.
+* `importPathJson(String json, String fallbackName)`: Parses an in-memory JSON string into a
+  `YaplPath`.
+* `fromWaypoints(String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps)`: Builds a smooth
+  `YaplPath` directly from Blue-origin waypoints in Java.
+* `fromBlueOriginSampler(double totalTimeSeconds, AllianceFlipper flipper, DoubleFunction<Optional<TrajectorySample>> blueSampler)`:
+  Wraps any custom Blue-origin functional sampler with automatic Red-alliance pose and velocity
+  flipping.

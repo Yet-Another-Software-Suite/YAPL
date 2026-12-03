@@ -2,7 +2,7 @@
 icon: map-location-dot
 description: >-
   Load static field obstacle maps from navgrid.json at robot startup on SystemCore, or export
-  a YAPL NavGrid back to PathPlanner's navgrid.json format.
+  a YAPL NavGrid back to external path generators's navgrid.json format.
 ---
 
 # How do I load a field NavGrid from JSON?
@@ -12,15 +12,15 @@ A **[`NavGrid`](../../api-reference/packages/yapl-core-nav.md)** is a 2D occupan
 ## Key Terms on This Page
 
 * **[`NavGrid`](../../api-reference/packages/yapl-core-nav.md):** 2D boolean grid (`cols x rows`) separating permanent static walls from temporary dynamic obstacles.
-* **[`NavGridJsonLoader`](../../api-reference/packages/yapl-core-nav.md):** Pure-Java parser that reads `navgrid.json` (PathPlanner format or YAPL format) with zero third-party JSON JARs.
+* **[`NavGridJsonLoader`](../../api-reference/packages/yapl-core-nav.md):** Pure-Java parser that reads `navgrid.json` (external path generators format or YAPL format) with zero third-party JSON JARs.
 * **Deploy directory (`Filesystem.getDeployDirectory()`):** The folder WPILib copies onto **SystemCore** (or reads locally during desktop simulation).
-* **[`PathPlannerConfigSync.exportNavGridJson`](../../api-reference/packages/yapl-core-config.md):** Exports a Java-built [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) back out to a `navgrid.json` file.
+* **[`external path generatorsConfigSync.exportNavGridJson`](../../api-reference/packages/yapl-core-config.md):** Exports a Java-built [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) back out to a `navgrid.json` file.
 
 {% stepper %}
 {% step %}
 ### Place `navgrid.json` in `src/main/deploy/`
 
-Put your field's `navgrid.json` inside `src/main/deploy/pathplanner/navgrid.json` (or `src/main/deploy/yapl/navgrid.json`).
+Put your field's `navgrid.json` inside `src/main/deploy/yapl/navgrid.json` (or `src/main/deploy/yapl/navgrid.json`).
 
 **Check it:** Confirm the file contains `field_size` (`x`, `y` in meters), `nodeSizeMeters`, and the `grid` 2D boolean array.
 {% endstep %}
@@ -44,7 +44,7 @@ public final class FieldNavGridLoader {
 
   public static NavGrid loadFromDeploy() {
     Path navgridPath =
-        Filesystem.getDeployDirectory().toPath().resolve("pathplanner/navgrid.json");
+        Filesystem.getDeployDirectory().toPath().resolve("yapl/navgrid.json");
     try {
       return NavGridJsonLoader.fromPath(navgridPath);
     } catch (IOException e) {
@@ -60,20 +60,20 @@ public final class FieldNavGridLoader {
 {% step %}
 ### Optional: Export a Java-built `NavGrid` back to JSON
 
-If you define obstacles in Java via `navGrid.addStaticRect(...)` and want PathPlanner's GUI to share the exact same map, export it with [`PathPlannerConfigSync.exportNavGridJson(navGrid)`](../../api-reference/packages/yapl-core-config.md):
+If you define obstacles in Java via `navGrid.addStaticRect(...)` and want external path generators's GUI to share the exact same map, export it with [`external path generatorsConfigSync.exportNavGridJson(navGrid)`](../../api-reference/packages/yapl-core-config.md):
 
 ```java
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import yapl.core.config.PathPlannerConfigSync;
+import yapl.core.config.external path generatorsConfigSync;
 
-String json = PathPlannerConfigSync.exportNavGridJson(navGrid);
+String json = external path generatorsConfigSync.exportNavGridJson(navGrid);
 Files.writeString(
-    Path.of("src/main/deploy/pathplanner/navgrid.json"), json, StandardCharsets.UTF_8);
+    Path.of("src/main/deploy/yapl/navgrid.json"), json, StandardCharsets.UTF_8);
 ```
 
-**Check it:** Open the exported file in PathPlanner or reload it with [`NavGridJsonLoader.fromPath(...)`](../../api-reference/packages/yapl-core-nav.md) and confirm blocked cell counts match identically.
+**Check it:** Open the exported file in external path generators or reload it with [`NavGridJsonLoader.fromPath(...)`](../../api-reference/packages/yapl-core-nav.md) and confirm blocked cell counts match identically.
 {% endstep %}
 {% endstepper %}
 
@@ -81,6 +81,6 @@ Files.writeString(
 
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
-| `NoSuchFileException` on SystemCore | `navgrid.json` was placed outside `src/main/deploy/` | Move the file into `src/main/deploy/pathplanner/navgrid.json` and redeploy. |
+| `NoSuchFileException` on SystemCore | `navgrid.json` was placed outside `src/main/deploy/` | Move the file into `src/main/deploy/yapl/navgrid.json` and redeploy. |
 | Robot clips corners of field structures | `navgrid.json` was not inflated by the robot's half-diagonal bumper radius | Inflate obstacles by at least `hypot(length/2, width/2) + 0.05 m` (see [Alliance Flipping & NavGrid Inflation](../understanding/alliance-flipping-and-inflation.md)). |
 | Pathfinding feels sluggish | `nodeSizeMeters` is overly fine (for example `0.02 m`) | Use `0.10 m` to `0.20 m` cells for sub-500 us [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries. |

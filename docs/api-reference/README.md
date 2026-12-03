@@ -18,7 +18,7 @@ description: >-
 | Package | Artifact | What It Provides |
 | --- | --- | --- |
 | [`yapl.core`](packages/yapl-core.md) | `yapl-core` | `YaplMotionController`, `DriveInterface`, `MotionConstraints`, `AllianceFlipper` |
-| [`yapl.core.config`](packages/yapl-core-config.md) | `yapl-core` | `YaplRobotPhysicalSpec`, `YaplUnifiedSetup`, `PathPlannerConfigSync`, `ChoreoConfigSync`, `YaplConfigDriftChecker` |
+| [`yapl.core.config`](packages/yapl-core-config.md) | `yapl-core` | `YaplRobotPhysicalSpec`, `YaplUnifiedSetup`, `external path generatorsConfigSync`, `external trajectory generatorsConfigSync`, `YaplConfigDriftChecker` |
 | [`yapl.core.control`](packages/yapl-core-control.md) | `yapl-core` | `PolylineFollower`, `PolarDriveToPose`, `CoupledSwerveAccelLimiter`, `AutoHandoffGenerator` |
 | [`yapl.core.events`](packages/yapl-core-events.md) | `yapl-core` | `YaplPathEvent`, `YaplEventRegistry`, `YaplEventTracker` |
 | [`yapl.core.nav`](packages/yapl-core-nav.md) | `yapl-core` | `NavGrid`, `NavGridJsonLoader`, `BitSetThetaStarPathfinder`, `BoundedPathCache`, `DisabledRobotObstaclePromoter`, `Pathfinder` |
@@ -28,4 +28,4 @@ description: >-
 | [`yapl.commands3`](packages/yapl-commands3.md) | `yapl-commands3` | `YaplCommands3`, `YaplNamedCommands` |
 | [`yapl.commands2`](packages/yapl-commands2.md) | `yapl-commands2` | `YaplCommands2` |
 
-New to YAPL? Start with [Your First Auto Path](../documentation/tutorials/first-auto-path/README.md) or [How do I use PathPlanner, BLine, or Choreo with YAPL?](../documentation/how-to/adapt-choreo-and-pathplanner.md).
+New to YAPL? Start with [Your First Auto Path](../documentation/tutorials/first-auto-path/README.md) or [How do I import exported paths into YAPL?](../documentation/how-to/import-external-paths.md).

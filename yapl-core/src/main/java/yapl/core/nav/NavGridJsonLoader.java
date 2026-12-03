@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Zero-dependency JSON loader for {@link NavGrid} supporting both PathPlanner {@code navgrid.json}
+ * Zero-dependency JSON loader for {@link NavGrid} supporting both external path generators {@code navgrid.json}
  * boolean matrices and YACS {@code onshape-field-exporter} rectangular obstacle lists.
  */
 public final class NavGridJsonLoader {

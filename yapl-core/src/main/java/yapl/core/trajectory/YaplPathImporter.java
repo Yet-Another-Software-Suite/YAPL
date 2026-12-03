@@ -1,0 +1,473 @@
+// Copyright (c) 2026 Yet Another Pathing Library (YAPL) Contributors
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+package yapl.core.trajectory;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.DoubleFunction;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import yapl.core.AllianceFlipper;
+import yapl.core.events.YaplPathEvent;
+
+/**
+ * Generic, source-agnostic path importer for standalone YAPL.
+ *
+ * <p>Accepts exported JSON paths from YAPL Studio or any external path generator by inspecting the
+ * JSON structure automatically:
+ *
+ * <ul>
+ *   <li>Native YAPL Studio JSON ({@code waypoints[]} with {@code x}, {@code y}, {@code headingDeg}
+ *       plus optional {@code events[]} and {@code constraints})
+ *   <li>Sampled trajectory JSON ({@code trajectory.samples[]} or top-level {@code samples[]} with
+ *       timestamped poses and optional velocities)
+ *   <li>Anchor-waypoint JSON ({@code waypoints[]} with nested {@code anchor: {x, y}} objects and
+ *       optional start/end heading states)
+ *   <li>Generic pose or point arrays (top-level JSON array or {@code poses}/{@code points}/{@code
+ *       path} array of objects or {@code [x, y]} / {@code [x, y, heading]} tuples)
+ * </ul>
+ */
+public final class YaplPathImporter {
+  /** Default cruise speed in m/s when an imported file does not declare motion constraints. */
+  public static final double DEFAULT_CRUISE_SPEED_MPS = 3.5;
+
+  private YaplPathImporter() {}
+
+  /**
+   * Imports a path from any supported exported JSON file on disk.
+   *
+   * @param jsonFile path to an exported JSON file
+   * @return immutable standalone {@link YaplPath}
+   * @throws IOException if the file cannot be read
+   */
+  public static YaplPath importPath(Path jsonFile) throws IOException {
+    return importPath(jsonFile, DEFAULT_CRUISE_SPEED_MPS);
+  }
+
+  /**
+   * Imports a path from any supported exported JSON file on disk with a custom fallback cruise
+   * speed.
+   *
+   * @param jsonFile path to an exported JSON file
+   * @param defaultCruiseSpeedMps fallback cruise speed in m/s when the file omits speed limits
+   * @return immutable standalone {@link YaplPath}
+   * @throws IOException if the file cannot be read
+   */
+  public static YaplPath importPath(Path jsonFile, double defaultCruiseSpeedMps)
+      throws IOException {
+    Objects.requireNonNull(jsonFile, "jsonFile must not be null");
+    String raw = Files.readString(jsonFile, StandardCharsets.UTF_8);
+    String fileName = jsonFile.getFileName() != null ? jsonFile.getFileName().toString() : "path";
+    int dot = fileName.lastIndexOf('.');
+    String fallbackName = dot > 0 ? fileName.substring(0, dot) : fileName;
+    return importPathJson(raw, fallbackName, defaultCruiseSpeedMps);
+  }
+
+  /**
+   * Imports a path from any supported exported JSON string.
+   *
+   * @param json raw JSON content
+   * @param fallbackName name used if the JSON does not include a {@code name} field
+   * @return immutable standalone {@link YaplPath}
+   */
+  public static YaplPath importPathJson(String json, String fallbackName) {
+    return importPathJson(json, fallbackName, DEFAULT_CRUISE_SPEED_MPS);
+  }
+
+  /**
+   * Imports a path from any supported exported JSON string with a custom fallback cruise speed.
+   *
+   * @param json raw JSON content
+   * @param fallbackName name used if the JSON does not include a {@code name} field
+   * @param defaultCruiseSpeedMps fallback cruise speed in m/s when the JSON omits speed limits
+   * @return immutable standalone {@link YaplPath}
+   */
+  public static YaplPath importPathJson(
+      String json, String fallbackName, double defaultCruiseSpeedMps) {
+    Objects.requireNonNull(json, "json must not be null");
+    String safeFallback =
+        fallbackName != null && !fallbackName.isBlank() ? fallbackName : "imported_path";
+    Object root = PathJsonParser.parse(json);
+
+    if (root instanceof List<?> array) {
+      List<Pose2d> poses = parseGenericPoseList(array);
+      return new YaplPath(
+          safeFallback, poses, List.of(), List.of(), defaultCruiseSpeedMps, null);
+    }
+
+    if (!(root instanceof Map<?, ?> rawMap)) {
+      throw new IllegalArgumentException(
+          "Unsupported path JSON root: expected JSON object or array");
+    }
+    @SuppressWarnings("unchecked")
+    Map<String, Object> obj = (Map<String, Object>) rawMap;
+    String name = readString(obj, "name").orElse(safeFallback);
+    double cruiseSpeed = extractCruiseSpeed(obj, defaultCruiseSpeedMps);
+    List<YaplPathEvent> events = extractEvents(obj);
+
+    // 1. Sampled trajectory schema: trajectory.samples[] or samples[]
+    List<?> sampleList = findSampleArray(obj);
+    if (sampleList != null && !sampleList.isEmpty()) {
+      List<TrajectorySample> samples = parseTrajectorySamples(sampleList);
+      List<Pose2d> waypoints = extractOptionalWaypoints(obj);
+      return new YaplPath(name, waypoints, samples, events, cruiseSpeed, null);
+    }
+
+    // 2. Waypoint schema: native YAPL waypoints[] or nested anchor-waypoint objects
+    Object waypointsObj = obj.get("waypoints");
+    if (waypointsObj instanceof List<?> wpList && !wpList.isEmpty()) {
+      List<Pose2d> waypoints = parseWaypoints(wpList, obj);
+      return new YaplPath(name, waypoints, List.of(), events, cruiseSpeed, null);
+    }
+
+    // 3. Generic pose/point array fields: poses[], points[], path[]
+    for (String key : List.of("poses", "points", "path")) {
+      Object candidate = obj.get(key);
+      if (candidate instanceof List<?> list && !list.isEmpty()) {
+        List<Pose2d> poses = parseGenericPoseList(list);
+        return new YaplPath(name, poses, List.of(), events, cruiseSpeed, null);
+      }
+    }
+
+    throw new IllegalArgumentException(
+        "Could not detect waypoints or trajectory samples in path JSON");
+  }
+
+  /**
+   * Builds a standalone {@link YaplPath} directly from Blue-origin waypoints in Java.
+   *
+   * @param name human-readable path name
+   * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
+   * @param cruiseSpeedMps nominal cruise speed in m/s
+   * @return immutable {@link YaplPath}
+   */
+  public static YaplPath fromWaypoints(
+      String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps) {
+    return new YaplPath(name, blueWaypoints, List.of(), List.of(), cruiseSpeedMps, null);
+  }
+
+  /**
+   * Builds a standalone {@link YaplPath} from Blue-origin waypoints and {@link YaplPathEvent}
+   * triggers.
+   *
+   * @param name human-readable path name
+   * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
+   * @param cruiseSpeedMps nominal cruise speed in m/s
+   * @param events scheduled path events
+   * @return immutable {@link YaplPath}
+   */
+  public static YaplPath fromWaypoints(
+      String name,
+      List<Pose2d> blueWaypoints,
+      double cruiseSpeedMps,
+      List<YaplPathEvent> events) {
+    return new YaplPath(name, blueWaypoints, List.of(), events, cruiseSpeedMps, null);
+  }
+
+  /**
+   * Wraps any Blue-origin functional trajectory sampler into a {@link TrajectorySource} that flips
+   * poses and velocities for Red automatically.
+   *
+   * @param totalTimeSeconds total duration in seconds (&gt;= 0)
+   * @param flipper alliance flipper used when {@code flipForRed} is true
+   * @param blueSampler sampler returning a Blue-origin {@link TrajectorySample} at {@code t}
+   * @return alliance-aware {@link TrajectorySource}
+   */
+  public static TrajectorySource fromBlueOriginSampler(
+      double totalTimeSeconds,
+      AllianceFlipper flipper,
+      DoubleFunction<Optional<TrajectorySample>> blueSampler) {
+    if (!Double.isFinite(totalTimeSeconds) || totalTimeSeconds < 0.0) {
+      throw new IllegalArgumentException(
+          "totalTimeSeconds must be finite and >= 0, got " + totalTimeSeconds);
+    }
+    Objects.requireNonNull(flipper, "flipper must not be null");
+    Objects.requireNonNull(blueSampler, "blueSampler must not be null");
+    return new TrajectorySource() {
+      @Override
+      public Optional<TrajectorySample> sampleAt(double timestampSeconds, boolean flipForRed) {
+        return blueSampler
+            .apply(timestampSeconds)
+            .map(sample -> flipForRed ? YaplPath.flipSample(sample, flipper) : sample);
+      }
+
+      @Override
+      public double totalTimeSeconds() {
+        return totalTimeSeconds;
+      }
+    };
+  }
+
+  private static List<?> findSampleArray(Map<String, Object> root) {
+    if (root.get("samples") instanceof List<?> direct) {
+      return direct;
+    }
+    if (root.get("trajectory") instanceof Map<?, ?> trajMap) {
+      Object nested = trajMap.get("samples");
+      if (nested instanceof List<?> nestedList) {
+        return nestedList;
+      }
+    }
+    return null;
+  }
+
+  private static List<Pose2d> extractOptionalWaypoints(Map<String, Object> root) {
+    if (root.get("waypoints") instanceof List<?> wp && wp.size() >= 2) {
+      try {
+        return parseWaypoints(wp, root);
+      } catch (IllegalArgumentException ignored) {
+        return List.of();
+      }
+    }
+    return List.of();
+  }
+
+  private static List<TrajectorySample> parseTrajectorySamples(List<?> rawSamples) {
+    List<TrajectorySample> out = new ArrayList<>(rawSamples.size());
+    for (int i = 0; i < rawSamples.size(); i++) {
+      Map<String, Object> s = asObject(rawSamples.get(i), "samples[" + i + "]");
+      double t = readDouble(s, "t", "timestamp", "timestampSeconds", "time").orElse(i * 0.02);
+      double x = requireDouble(s, "samples[" + i + "].x", "x");
+      double y = requireDouble(s, "samples[" + i + "].y", "y");
+      Rotation2d rot = readRotation(s, Rotation2d.kZero);
+      double vx = readDouble(s, "vx", "vxMetersPerSecond").orElse(0.0);
+      double vy = readDouble(s, "vy", "vyMetersPerSecond").orElse(0.0);
+      double omega = readDouble(s, "omega", "omegaRadiansPerSecond", "angularVelocity").orElse(0.0);
+      out.add(
+          new TrajectorySample(
+              t, new Pose2d(x, y, rot), new ChassisVelocities(vx, vy, omega)));
+    }
+    return out;
+  }
+
+  private static List<Pose2d> parseWaypoints(List<?> rawWaypoints, Map<String, Object> root) {
+    Optional<Rotation2d> startOverride = readNestedRotation(root, "idealStartingState");
+    Optional<Rotation2d> goalOverride = readNestedRotation(root, "goalEndState");
+    List<Pose2d> poses = new ArrayList<>(rawWaypoints.size());
+    for (int i = 0; i < rawWaypoints.size(); i++) {
+      Object item = rawWaypoints.get(i);
+      if (item instanceof Map<?, ?>) {
+        Map<String, Object> m = asObject(item, "waypoints[" + i + "]");
+        if (m.get("anchor") instanceof Map<?, ?>) {
+          Map<String, Object> anchor = asObject(m.get("anchor"), "waypoints[" + i + "].anchor");
+          double x = requireDouble(anchor, "anchor.x", "x");
+          double y = requireDouble(anchor, "anchor.y", "y");
+          Rotation2d fallback = Rotation2d.kZero;
+          if (i == 0 && startOverride.isPresent()) {
+            fallback = startOverride.get();
+          } else if (i == rawWaypoints.size() - 1 && goalOverride.isPresent()) {
+            fallback = goalOverride.get();
+          }
+          poses.add(new Pose2d(x, y, readRotation(m, fallback)));
+        } else {
+          poses.add(parsePoseObject(m, "waypoints[" + i + "]"));
+        }
+      } else {
+        poses.add(parsePoseItem(item, "waypoints[" + i + "]"));
+      }
+    }
+    return poses;
+  }
+
+  private static List<Pose2d> parseGenericPoseList(List<?> rawList) {
+    List<Pose2d> poses = new ArrayList<>(rawList.size());
+    for (int i = 0; i < rawList.size(); i++) {
+      poses.add(parsePoseItem(rawList.get(i), "poses[" + i + "]"));
+    }
+    return poses;
+  }
+
+  private static Pose2d parsePoseItem(Object item, String label) {
+    if (item instanceof Map<?, ?>) {
+      return parsePoseObject(asObject(item, label), label);
+    }
+    if (item instanceof List<?> tuple && tuple.size() >= 2) {
+      double x = asDouble(tuple.get(0), label + "[0]");
+      double y = asDouble(tuple.get(1), label + "[1]");
+      double theta = tuple.size() >= 3 ? asDouble(tuple.get(2), label + "[2]") : 0.0;
+      return new Pose2d(x, y, new Rotation2d(theta));
+    }
+    throw new IllegalArgumentException("Invalid pose entry at " + label);
+  }
+
+  private static Pose2d parsePoseObject(Map<String, Object> m, String label) {
+    if (m.get("translation") instanceof Map<?, ?>) {
+      Map<String, Object> trans = asObject(m.get("translation"), label + ".translation");
+      double x = requireDouble(trans, label + ".translation.x", "x");
+      double y = requireDouble(trans, label + ".translation.y", "y");
+      Rotation2d rot = readRotation(m, Rotation2d.kZero);
+      return new Pose2d(x, y, rot);
+    }
+    double x = requireDouble(m, label + ".x", "x");
+    double y = requireDouble(m, label + ".y", "y");
+    Rotation2d rot = readRotation(m, Rotation2d.kZero);
+    return new Pose2d(x, y, rot);
+  }
+
+  private static List<YaplPathEvent> extractEvents(Map<String, Object> root) {
+    List<YaplPathEvent> out = new ArrayList<>();
+    Object raw = root.get("events");
+    if (!(raw instanceof List<?> list)) {
+      raw = root.get("eventMarkers");
+    }
+    if (!(raw instanceof List<?> list)) {
+      return out;
+    }
+    for (int i = 0; i < list.size(); i++) {
+      if (!(list.get(i) instanceof Map<?, ?>)) {
+        continue;
+      }
+      Map<String, Object> ev = asObject(list.get(i), "events[" + i + "]");
+      Optional<String> nameOpt = readString(ev, "name");
+      if (nameOpt.isEmpty() || nameOpt.get().isBlank()) {
+        continue;
+      }
+      String evName = nameOpt.get();
+      String triggerType = readString(ev, "triggerType").orElse("").toUpperCase();
+      switch (triggerType) {
+        case "PROGRESS_RATIO" -> {
+          double ratio = clamp01(readDouble(ev, "value", "progress").orElse(0.5));
+          out.add(YaplPathEvent.atProgress(ratio, evName));
+        }
+        case "REMAINING_DISTANCE_METERS" -> {
+          double meters = Math.max(0.0, readDouble(ev, "value", "metersFromGoal").orElse(0.5));
+          out.add(YaplPathEvent.atRemainingDistance(meters, evName));
+        }
+        case "ELAPSED_TIME" -> {
+          double sec = Math.max(0.0, readDouble(ev, "value", "time", "timestamp").orElse(0.0));
+          out.add(YaplPathEvent.atTime(sec, evName));
+        }
+        case "POSE_RADIUS" -> {
+          double x = readDouble(ev, "x").orElse(0.0);
+          double y = readDouble(ev, "y").orElse(0.0);
+          double radius = Math.max(0.05, readDouble(ev, "radius", "value").orElse(0.5));
+          out.add(YaplPathEvent.atPose(new Pose2d(x, y, Rotation2d.kZero), radius, evName));
+        }
+        default -> {
+          Optional<Double> tOpt = readDouble(ev, "time", "timestamp", "timestampSeconds");
+          if (tOpt.isPresent()) {
+            out.add(YaplPathEvent.atTime(Math.max(0.0, tOpt.get()), evName));
+          } else {
+            double ratio =
+                clamp01(readDouble(ev, "progress", "waypointRelativePos", "value").orElse(0.5));
+            out.add(YaplPathEvent.atProgress(ratio, evName));
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  private static double extractCruiseSpeed(Map<String, Object> root, double fallback) {
+    if (root.get("constraints") instanceof Map<?, ?> cMap) {
+      @SuppressWarnings("unchecked")
+      Map<String, Object> c = (Map<String, Object>) cMap;
+      Optional<Double> v = readDouble(c, "maxVelocityMps", "maxVelocity", "cruiseSpeedMps");
+      if (v.isPresent() && v.get() > 0.0) {
+        return v.get();
+      }
+    }
+    if (root.get("globalConstraints") instanceof Map<?, ?> gMap) {
+      @SuppressWarnings("unchecked")
+      Map<String, Object> g = (Map<String, Object>) gMap;
+      Optional<Double> v = readDouble(g, "maxVelocity", "maxVelocityMps");
+      if (v.isPresent() && v.get() > 0.0) {
+        return v.get();
+      }
+    }
+    return fallback;
+  }
+
+  private static Optional<Rotation2d> readNestedRotation(
+      Map<String, Object> root, String key) {
+    if (root.get(key) instanceof Map<?, ?> nested) {
+      @SuppressWarnings("unchecked")
+      Map<String, Object> m = (Map<String, Object>) nested;
+      Optional<Double> deg = readDouble(m, "rotation", "headingDeg", "degrees");
+      if (deg.isPresent()) {
+        return Optional.of(Rotation2d.fromDegrees(deg.get()));
+      }
+      Optional<Double> rad = readDouble(m, "headingRad", "radians", "heading", "theta");
+      if (rad.isPresent()) {
+        return Optional.of(new Rotation2d(rad.get()));
+      }
+    }
+    return Optional.empty();
+  }
+
+  private static Rotation2d readRotation(Map<String, Object> m, Rotation2d fallback) {
+    Optional<Double> deg = readDouble(m, "headingDeg", "rotationDeg", "degrees");
+    if (deg.isPresent()) {
+      return Rotation2d.fromDegrees(deg.get());
+    }
+    Optional<Double> rad = readDouble(m, "headingRad", "heading", "theta", "radians");
+    if (rad.isPresent()) {
+      return new Rotation2d(rad.get());
+    }
+    Object rotObj = m.get("rotation");
+    if (rotObj instanceof Number n) {
+      return Rotation2d.fromDegrees(n.doubleValue());
+    }
+    if (rotObj instanceof Map<?, ?> rotMap) {
+      @SuppressWarnings("unchecked")
+      Map<String, Object> rm = (Map<String, Object>) rotMap;
+      Optional<Double> rRad = readDouble(rm, "radians", "value");
+      if (rRad.isPresent()) {
+        return new Rotation2d(rRad.get());
+      }
+      Optional<Double> rDeg = readDouble(rm, "degrees");
+      if (rDeg.isPresent()) {
+        return Rotation2d.fromDegrees(rDeg.get());
+      }
+    }
+    return fallback;
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> asObject(Object obj, String label) {
+    if (!(obj instanceof Map<?, ?> m)) {
+      throw new IllegalArgumentException("Expected JSON object at " + label);
+    }
+    return (Map<String, Object>) m;
+  }
+
+  private static Optional<String> readString(Map<String, Object> m, String key) {
+    Object v = m.get(key);
+    return v instanceof String s ? Optional.of(s) : Optional.empty();
+  }
+
+  private static Optional<Double> readDouble(Map<String, Object> m, String... keys) {
+    for (String key : keys) {
+      Object v = m.get(key);
+      if (v instanceof Number n && Double.isFinite(n.doubleValue())) {
+        return Optional.of(n.doubleValue());
+      }
+    }
+    return Optional.empty();
+  }
+
+  private static double requireDouble(Map<String, Object> m, String label, String... keys) {
+    return readDouble(m, keys)
+        .orElseThrow(() -> new IllegalArgumentException("Missing numeric field: " + label));
+  }
+
+  private static double asDouble(Object v, String label) {
+    if (v instanceof Number n && Double.isFinite(n.doubleValue())) {
+      return n.doubleValue();
+    }
+    throw new IllegalArgumentException("Expected finite number at " + label);
+  }
+
+  private static double clamp01(double value) {
+    return Math.max(0.0, Math.min(1.0, value));
+  }
+}

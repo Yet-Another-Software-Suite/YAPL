@@ -15,7 +15,7 @@
 
 ## `NavGridJsonLoader`
 
-* `NavGridJsonLoader.fromPath(Path path)` / `NavGridJsonLoader.fromString(String json)`: Zero-dependency JSON loader supporting PathPlanner and YAPL `navgrid.json` files.
+* `NavGridJsonLoader.fromPath(Path path)` / `NavGridJsonLoader.fromString(String json)`: Zero-dependency JSON loader supporting external path generators and YAPL `navgrid.json` files.
 
 ## `Pathfinder` & `BitSetThetaStarPathfinder`
 

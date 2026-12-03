@@ -4,10 +4,11 @@
 package yapl.core.config;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,14 +16,14 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Single source of truth for a team's drivetrain, motion limits, and controller gains across
- * PathPlanner, BLine, Choreo, and YAPL.
+ * Single source of truth for a team's drivetrain geometry, motion limits, and controller gains in
+ * standalone YAPL.
  *
  * <p>Teams can either declare everything directly in Java via {@link #builder()} or pull existing
  * hardware values from their swerve drive configuration via {@link #builderFromYagsl(Path)}, {@link
  * #builderFromYams(Object)}, or {@link #builderFromCtre(Object, Object, Object, Object)}, then
- * supply only the remaining fields and attach optional per-library {@link YaplConfigOverride}
- * modifiers.
+ * export {@code src/main/deploy/yapl/yapl_config.json} for YAPL Studio via {@link
+ * #writeYaplConfig(Path)}.
  */
 public final class YaplUniversalConfig {
 
@@ -36,7 +37,7 @@ public final class YaplUniversalConfig {
 
   /**
    * Describes a single configuration field, its builder method, whether it is currently populated,
-   * and which library or YAPL capability uses it.
+   * and which YAPL capability uses it.
    */
   public record FieldRequirement(
       String fieldName, String builderMethod, boolean present, String capabilityNote) {
@@ -47,53 +48,34 @@ public final class YaplUniversalConfig {
     }
   }
 
-  /** Per-tool readiness summary showing missing required and optional fields. */
-  public record ToolReadiness(
-      YaplLibraryConfig.Target target,
-      boolean ready,
-      List<FieldRequirement> missingRequired,
-      List<FieldRequirement> missingOptional) {
-    public ToolReadiness {
-      Objects.requireNonNull(target, "target must not be null");
-      missingRequired = List.copyOf(Objects.requireNonNull(missingRequired, "missingRequired"));
-      missingOptional = List.copyOf(Objects.requireNonNull(missingOptional, "missingOptional"));
-    }
-  }
-
   /**
    * Structured completeness report produced by {@link Builder#inspectCompleteness()} showing what
-   * was imported automatically, what is still missing overall, and readiness for PathPlanner,
-   * BLine, Choreo, and YAPL.
+   * was imported automatically and what is still missing for YAPL.
    */
   public record ConfigCompletenessReport(
       ImportSource source,
       List<String> importedFields,
       List<FieldRequirement> allMissingRequired,
-      Map<YaplLibraryConfig.Target, ToolReadiness> toolReadiness) {
+      List<FieldRequirement> missingOptional) {
 
     public ConfigCompletenessReport {
       Objects.requireNonNull(source, "source must not be null");
       importedFields = List.copyOf(Objects.requireNonNull(importedFields, "importedFields"));
       allMissingRequired =
           List.copyOf(Objects.requireNonNull(allMissingRequired, "allMissingRequired"));
-      toolReadiness = Collections.unmodifiableMap(new EnumMap<>(toolReadiness));
+      missingOptional =
+          List.copyOf(Objects.requireNonNull(missingOptional, "missingOptional"));
     }
 
-    /** Returns true when all required universal configuration fields are present. */
+    /** Returns true when all required YAPL configuration fields are present. */
     public boolean isComplete() {
       return allMissingRequired.isEmpty();
     }
 
-    /** Returns true when every required field for {@code target} is present. */
-    public boolean isReadyFor(YaplLibraryConfig.Target target) {
-      ToolReadiness r = toolReadiness.get(target);
-      return r != null && r.ready();
-    }
-
-    /** Formats a human-readable checklist of imported fields, missing fields, and tool status. */
+    /** Formats a human-readable checklist of imported fields and missing requirements. */
     public String formatSummary() {
       StringBuilder sb = new StringBuilder();
-      sb.append("YAPL Universal Config Completeness (source=").append(source).append(")\n");
+      sb.append("YAPL Config Completeness (source=").append(source).append(")\n");
       if (!importedFields.isEmpty()) {
         sb.append("Imported automatically: ")
             .append(String.join(", ", importedFields))
@@ -113,300 +95,147 @@ public final class YaplUniversalConfig {
               .append(")\n");
         }
       }
-      for (YaplLibraryConfig.Target target : YaplLibraryConfig.Target.values()) {
-        ToolReadiness tr = toolReadiness.get(target);
-        if (tr == null) {
-          continue;
-        }
-        sb.append("Target ").append(target).append(": ").append(tr.ready() ? "READY" : "MISSING");
-        if (!tr.missingRequired().isEmpty()) {
-          sb.append(" [required: ");
-          for (int i = 0; i < tr.missingRequired().size(); i++) {
-            if (i > 0) {
-              sb.append(", ");
-            }
-            sb.append(tr.missingRequired().get(i).builderMethod());
-          }
-          sb.append(']');
-        }
-        if (!tr.missingOptional().isEmpty()) {
-          sb.append(" [optional for full features: ");
-          for (int i = 0; i < tr.missingOptional().size(); i++) {
-            if (i > 0) {
-              sb.append(", ");
-            }
-            sb.append(tr.missingOptional().get(i).builderMethod());
-          }
-          sb.append(']');
-        }
-        sb.append('\n');
-      }
       return sb.toString();
     }
   }
 
   private final ImportSource source;
-  private final YaplRobotPhysicalSpec basePhysicalSpec;
-  private final YaplMotionProfile baseMotionProfile;
-  private final YaplPidGains baseTranslationPid;
-  private final YaplPidGains baseRotationPid;
-  private final YaplPidGains baseCrossTrackPid;
-  private final Map<YaplLibraryConfig.Target, YaplConfigOverride> overrides;
+  private final YaplRobotPhysicalSpec physicalSpec;
+  private final YaplMotionProfile motionProfile;
+  private final YaplPidGains translationPid;
+  private final YaplPidGains rotationPid;
+  private final YaplPidGains crossTrackPid;
 
   private YaplUniversalConfig(
       ImportSource source,
-      YaplRobotPhysicalSpec basePhysicalSpec,
-      YaplMotionProfile baseMotionProfile,
-      YaplPidGains baseTranslationPid,
-      YaplPidGains baseRotationPid,
-      YaplPidGains baseCrossTrackPid,
-      Map<YaplLibraryConfig.Target, YaplConfigOverride> overrides) {
-    this.source = source;
-    this.basePhysicalSpec = basePhysicalSpec;
-    this.baseMotionProfile = baseMotionProfile;
-    this.baseTranslationPid = baseTranslationPid;
-    this.baseRotationPid = baseRotationPid;
-    this.baseCrossTrackPid = baseCrossTrackPid;
-    this.overrides = Collections.unmodifiableMap(new EnumMap<>(overrides));
+      YaplRobotPhysicalSpec physicalSpec,
+      YaplMotionProfile motionProfile,
+      YaplPidGains translationPid,
+      YaplPidGains rotationPid,
+      YaplPidGains crossTrackPid) {
+    this.source = Objects.requireNonNull(source, "source");
+    this.physicalSpec = Objects.requireNonNull(physicalSpec, "physicalSpec");
+    this.motionProfile = Objects.requireNonNull(motionProfile, "motionProfile");
+    this.translationPid = Objects.requireNonNull(translationPid, "translationPid");
+    this.rotationPid = Objects.requireNonNull(rotationPid, "rotationPid");
+    this.crossTrackPid = Objects.requireNonNull(crossTrackPid, "crossTrackPid");
   }
 
-  /**
-   * Starts a standalone hardcoded {@link Builder} with no external config imports.
-   *
-   * <p><b>Imported automatically:</b> None (all values are declared directly in Java).
-   *
-   * <p><b>Tool &amp; YAPL capability requirements:</b>
-   *
-   * <ul>
-   *   <li><b>PathPlanner:</b> {@code robotMassKg}, {@code robotMoiKgM2}, {@code
-   *       driveWheelRadiusMeters}, {@code driveGearing}, {@code maxDriveSpeedMps}, {@code
-   *       wheelCof}, {@code driveMotorType}, {@code driveCurrentLimitAmps}, {@code
-   *       moduleLocations}, {@code bumperSizeMeters}, {@code maxLinearVelocityMps}, {@code
-   *       maxLinearAccelerationMps2}, {@code maxAngularVelocityRadPerSec}, {@code
-   *       maxAngularAccelerationRadPerSec2}. Optional: {@code bumperOffsetMeters}, {@code
-   *       nominalVoltage}, {@code translationPid}, {@code rotationPid}.
-   *   <li><b>BLine:</b> {@code maxLinearVelocityMps}, {@code maxLinearAccelerationMps2}, {@code
-   *       maxAngularVelocityRadPerSec}, {@code maxAngularAccelerationRadPerSec2}, {@code
-   *       bumperSizeMeters} (for {@code project.json}). Optional (defaults provided): {@code
-   *       endTranslationToleranceMeters}, {@code endRotationToleranceRad}, {@code
-   *       intermediateHandoffRadiusMeters}, {@code translationPid}, {@code rotationPid}, {@code
-   *       crossTrackPid}.
-   *   <li><b>Choreo:</b> {@code robotMassKg}, {@code robotMoiKgM2}, {@code
-   *       driveWheelRadiusMeters}, {@code driveGearing}, {@code wheelCof}, {@code
-   *       motorMaxAngularVelocityRadPerSec}, {@code motorMaxTorqueNm}, left-right symmetric {@code
-   *       moduleLocations}, {@code bumperSizeMeters}. Optional: {@code bumperOffsetMeters}, {@code
-   *       translationPid}, {@code rotationPid}.
-   *   <li><b>YAPL (full built-in capabilities):</b> Core physical and motion limits plus optional
-   *       {@code bumperOffsetMeters} (asymmetric bumper inflation), {@code crossTrackPid} and
-   *       {@code intermediateHandoffRadiusMeters} (polyline/t-ratio handoffs), and {@code
-   *       robotMassKg}/{@code robotMoiKgM2}/{@code wheelCof} (coupled swerve acceleration
-   *       limiting).
-   * </ul>
-   */
+  /** Starts a fresh hardcoded {@link Builder}. */
   public static Builder builder() {
     return new Builder(ImportSource.HARDCODED);
   }
 
-  /**
-   * Starts a {@link Builder} pre-populated from a team's YAGSL {@code deploy/swerve/} directory
-   * (supports both YAGSL 2027 and pre-2026.8.05 legacy JSON schemas).
-   *
-   * <p><b>Imported automatically from YAGSL:</b> {@code driveWheelRadiusMeters}, {@code
-   * driveGearing}, {@code driveCurrentLimitAmps}, all four {@code moduleLocations}, {@code
-   * driveMotorType} (mapped from device type string), and when present in legacy schemas: {@code
-   * robotMassKg}, {@code wheelCof}, {@code nominalVoltage}, {@code maxDriveSpeedMps}, and {@code
-   * rotationPid}.
-   *
-   * <p><b>Typically still required after import:</b> {@code robotMassKg}, {@code robotMoiKgM2},
-   * {@code wheelCof}, {@code maxDriveSpeedMps}, {@code motorMaxAngularVelocityRadPerSec}, {@code
-   * motorMaxTorqueNm}, {@code bumperSizeMeters}, {@code maxLinearVelocityMps}, {@code
-   * maxLinearAccelerationMps2}, {@code maxAngularVelocityRadPerSec}, and {@code
-   * maxAngularAccelerationRadPerSec2}. Call {@link Builder#inspectCompleteness()} to print the
-   * exact missing fields for your directory.
-   *
-   * <p><b>Optional for full YAPL / BLine / PathPlanner / Choreo features:</b> {@code
-   * bumperOffsetMeters}, {@code translationPid}, {@code rotationPid}, {@code crossTrackPid}, {@code
-   * endTranslationToleranceMeters}, {@code endRotationToleranceRad}, and {@code
-   * intermediateHandoffRadiusMeters}.
-   *
-   * @param swerveDir path to {@code src/main/deploy/swerve}
-   * @throws IOException if {@code swervedrive.json} cannot be read
-   */
+  /** Starts a {@link Builder} pre-populated from a YAGSL {@code deploy/swerve/} directory. */
   public static Builder builderFromYagsl(Path swerveDir) throws IOException {
-    Builder b = new Builder(ImportSource.YAGSL);
-    return YagslConfigImporter.importInto(swerveDir, b);
+    Builder builder = new Builder(ImportSource.YAGSL);
+    return YagslConfigImporter.importInto(swerveDir, builder);
   }
 
-  /**
-   * Starts a {@link Builder} pre-populated from a YAMS {@code SwerveDriveConfig} (Commands v2 or
-   * Commands v3) using zero-dependency reflection.
-   *
-   * <p><b>Imported automatically from YAMS (when configured on the drive config):</b> all four
-   * {@code moduleLocations}, {@code driveWheelRadiusMeters}, {@code driveGearing}, {@code
-   * driveCurrentLimitAmps}, {@code maxDriveSpeedMps}, {@code translationPid}, and {@code
-   * rotationPid}.
-   *
-   * <p><b>Still required after import:</b> {@code robotMassKg}, {@code robotMoiKgM2}, {@code
-   * wheelCof}, {@code driveMotorType}, {@code motorMaxAngularVelocityRadPerSec}, {@code
-   * motorMaxTorqueNm}, {@code bumperSizeMeters}, {@code maxLinearVelocityMps}, {@code
-   * maxLinearAccelerationMps2}, {@code maxAngularVelocityRadPerSec}, and {@code
-   * maxAngularAccelerationRadPerSec2}. Call {@link Builder#inspectCompleteness()} to inspect
-   * readiness per tool.
-   *
-   * <p><b>Optional for full YAPL / BLine features:</b> {@code bumperOffsetMeters}, {@code
-   * crossTrackPid}, {@code nominalVoltage}, {@code endTranslationToleranceMeters}, {@code
-   * endRotationToleranceRad}, and {@code intermediateHandoffRadiusMeters}.
-   *
-   * @param yamsSwerveDriveConfig team's YAMS {@code SwerveDriveConfig} object
-   */
+  /** Starts a {@link Builder} pre-populated from a YAMS {@code SwerveDriveConfiguration}. */
   public static Builder builderFromYams(Object yamsSwerveDriveConfig) {
-    Builder b = new Builder(ImportSource.YAMS);
-    return YamsSwerveConfigImporter.importInto(yamsSwerveDriveConfig, b);
+    Builder builder = new Builder(ImportSource.YAMS);
+    return YamsSwerveConfigImporter.importInto(yamsSwerveDriveConfig, builder);
   }
 
-  /**
-   * Starts a {@link Builder} pre-populated from CTRE Phoenix 6 {@code TunerConstants} ({@code
-   * FrontLeft}, {@code FrontRight}, {@code BackLeft}, {@code BackRight} {@code
-   * SwerveModuleConstants}) using zero-dependency reflection.
-   *
-   * <p><b>Imported automatically from CTRE {@code SwerveModuleConstants}:</b> all four {@code
-   * moduleLocations} ({@code LocationX}/{@code LocationY}), {@code driveWheelRadiusMeters} ({@code
-   * WheelRadius}), {@code driveGearing} ({@code DriveMotorGearRatio}), {@code
-   * driveCurrentLimitAmps} ({@code SlipCurrent}), and {@code maxDriveSpeedMps} ({@code
-   * SpeedAt12Volts}).
-   *
-   * <p><b>Still required after import:</b> {@code robotMassKg}, {@code robotMoiKgM2}, {@code
-   * wheelCof}, {@code driveMotorType} (e.g. {@code "krakenX60FOC"}), {@code
-   * motorMaxAngularVelocityRadPerSec}, {@code motorMaxTorqueNm}, {@code bumperSizeMeters}, {@code
-   * maxLinearVelocityMps}, {@code maxLinearAccelerationMps2}, {@code maxAngularVelocityRadPerSec},
-   * and {@code maxAngularAccelerationRadPerSec2}. Call {@link Builder#inspectCompleteness()} to
-   * verify readiness per tool.
-   *
-   * <p><b>Optional for full YAPL / BLine / PathPlanner / Choreo features:</b> {@code
-   * bumperOffsetMeters}, {@code translationPid}, {@code rotationPid}, {@code crossTrackPid}, {@code
-   * nominalVoltage}, {@code endTranslationToleranceMeters}, {@code endRotationToleranceRad}, and
-   * {@code intermediateHandoffRadiusMeters}.
-   *
-   * @param frontLeft CTRE {@code TunerConstants.FrontLeft}
-   * @param frontRight CTRE {@code TunerConstants.FrontRight}
-   * @param backLeft CTRE {@code TunerConstants.BackLeft}
-   * @param backRight CTRE {@code TunerConstants.BackRight}
-   */
+  /** Starts a {@link Builder} pre-populated from CTRE Phoenix 6 {@code TunerConstants}. */
   public static Builder builderFromCtre(
-      Object frontLeft, Object frontRight, Object backLeft, Object backRight) {
-    Builder b = new Builder(ImportSource.CTRE);
-    return CtreSwerveConfigImporter.importInto(frontLeft, frontRight, backLeft, backRight, b);
+      Object frontLeftConstants,
+      Object frontRightConstants,
+      Object backLeftConstants,
+      Object backRightConstants) {
+    Builder builder = new Builder(ImportSource.CTRE);
+    return CtreSwerveConfigImporter.importInto(
+        frontLeftConstants, frontRightConstants, backLeftConstants, backRightConstants, builder);
   }
 
-  /** Returns the source used to build this universal configuration. */
+  /** Returns the import source used to construct this config. */
   public ImportSource source() {
     return source;
   }
 
-  /** Returns the base (un-overridden) physical robot specification. */
+  /** Returns the robot physical specification. */
+  public YaplRobotPhysicalSpec physicalSpec() {
+    return physicalSpec;
+  }
+
+  /** Alias for {@link #physicalSpec()}. */
   public YaplRobotPhysicalSpec basePhysicalSpec() {
-    return basePhysicalSpec;
+    return physicalSpec;
   }
 
-  /** Returns the base (un-overridden) motion profile. */
+  /** Returns the default motion constraints and tolerances. */
+  public YaplMotionProfile motionProfile() {
+    return motionProfile;
+  }
+
+  /** Alias for {@link #motionProfile()}. */
   public YaplMotionProfile baseMotionProfile() {
-    return baseMotionProfile;
+    return motionProfile;
   }
 
-  /** Returns the base translation PID gains. */
+  /** Returns the translation PID gains. */
+  public YaplPidGains translationPid() {
+    return translationPid;
+  }
+
+  /** Alias for {@link #translationPid()}. */
   public YaplPidGains baseTranslationPid() {
-    return baseTranslationPid;
+    return translationPid;
   }
 
-  /** Returns the base rotation PID gains. */
+  /** Returns the rotation PID gains. */
+  public YaplPidGains rotationPid() {
+    return rotationPid;
+  }
+
+  /** Alias for {@link #rotationPid()}. */
   public YaplPidGains baseRotationPid() {
-    return baseRotationPid;
+    return rotationPid;
   }
 
-  /** Returns the base cross-track PID gains. */
+  /** Returns the cross-track PID gains. */
+  public YaplPidGains crossTrackPid() {
+    return crossTrackPid;
+  }
+
+  /** Alias for {@link #crossTrackPid()}. */
   public YaplPidGains baseCrossTrackPid() {
-    return baseCrossTrackPid;
+    return crossTrackPid;
   }
 
-  /** Returns a new {@link YaplUniversalConfig} with an additional PathPlanner override chained. */
-  public YaplUniversalConfig withPathPlannerOverride(YaplConfigOverride override) {
-    return withOverride(YaplLibraryConfig.Target.PATHPLANNER, override);
+  /** Serializes this configuration to YAPL Studio's {@code yapl_config.json} format. */
+  public String toYaplConfigJson() {
+    Map<String, Object> root = new LinkedHashMap<>();
+    root.put("schemaVersion", 1);
+    root.put("source", source.name());
+    root.put("bumperLengthMeters", physicalSpec.robotLengthMeters());
+    root.put("bumperWidthMeters", physicalSpec.robotWidthMeters());
+    root.put("robotLengthMeters", physicalSpec.robotLengthMeters());
+    root.put("robotWidthMeters", physicalSpec.robotWidthMeters());
+    root.put("robotMassKg", physicalSpec.robotMassKg());
+    root.put("robotMoiKgM2", physicalSpec.robotMoiKgM2());
+    root.put("maxLinearVelocityMps", motionProfile.maxLinearVelocityMps());
+    root.put("maxLinearAccelerationMps2", motionProfile.maxLinearAccelerationMps2());
+    root.put("maxAngularVelocityRadPerSec", motionProfile.maxAngularVelocityRadPerSec());
+    root.put(
+        "maxAngularAccelerationRadPerSec2", motionProfile.maxAngularAccelerationRadPerSec2());
+    root.put("wheelCof", physicalSpec.wheelCof());
+    root.put("driveWheelRadiusMeters", physicalSpec.driveWheelRadiusMeters());
+    root.put("driveGearing", physicalSpec.driveGearing());
+    return SimpleJsonCodec.toPrettyJson(root);
   }
 
-  /** Returns a new {@link YaplUniversalConfig} with an additional BLine override chained. */
-  public YaplUniversalConfig withBLineOverride(YaplConfigOverride override) {
-    return withOverride(YaplLibraryConfig.Target.BLINE, override);
+  /** Writes {@code yapl_config.json} to disk, creating parent directories if needed. */
+  public void writeYaplConfig(Path outputPath) throws IOException {
+    Objects.requireNonNull(outputPath, "outputPath must not be null");
+    if (outputPath.getParent() != null) {
+      Files.createDirectories(outputPath.getParent());
+    }
+    Files.writeString(outputPath, toYaplConfigJson(), StandardCharsets.UTF_8);
   }
 
-  /** Returns a new {@link YaplUniversalConfig} with an additional Choreo override chained. */
-  public YaplUniversalConfig withChoreoOverride(YaplConfigOverride override) {
-    return withOverride(YaplLibraryConfig.Target.CHOREO, override);
-  }
-
-  /** Returns a new {@link YaplUniversalConfig} with an additional YAPL override chained. */
-  public YaplUniversalConfig withYaplOverride(YaplConfigOverride override) {
-    return withOverride(YaplLibraryConfig.Target.YAPL, override);
-  }
-
-  /** Returns the resolved effective configuration for PathPlanner. */
-  public YaplLibraryConfig forPathPlanner() {
-    return forTarget(YaplLibraryConfig.Target.PATHPLANNER);
-  }
-
-  /** Returns the resolved effective configuration for BLine. */
-  public YaplLibraryConfig forBLine() {
-    return forTarget(YaplLibraryConfig.Target.BLINE);
-  }
-
-  /** Returns the resolved effective configuration for Choreo. */
-  public YaplLibraryConfig forChoreo() {
-    return forTarget(YaplLibraryConfig.Target.CHOREO);
-  }
-
-  /** Returns the resolved effective configuration for YAPL. */
-  public YaplLibraryConfig forYapl() {
-    return forTarget(YaplLibraryConfig.Target.YAPL);
-  }
-
-  /** Returns the resolved effective configuration for {@code target}. */
-  public YaplLibraryConfig forTarget(YaplLibraryConfig.Target target) {
-    Objects.requireNonNull(target, "target must not be null");
-    YaplLibraryConfig base =
-        new YaplLibraryConfig(
-            target,
-            basePhysicalSpec,
-            baseMotionProfile,
-            baseTranslationPid,
-            baseRotationPid,
-            baseCrossTrackPid);
-    YaplConfigOverride override = overrides.getOrDefault(target, YaplConfigOverride.none());
-    return override.apply(base);
-  }
-
-  private YaplUniversalConfig withOverride(
-      YaplLibraryConfig.Target target, YaplConfigOverride override) {
-    Objects.requireNonNull(override, "override must not be null");
-    Map<YaplLibraryConfig.Target, YaplConfigOverride> next = new EnumMap<>(overrides);
-    YaplConfigOverride existing = next.getOrDefault(target, YaplConfigOverride.none());
-    next.put(target, existing.andThen(override));
-    return new YaplUniversalConfig(
-        source,
-        basePhysicalSpec,
-        baseMotionProfile,
-        baseTranslationPid,
-        baseRotationPid,
-        baseCrossTrackPid,
-        next);
-  }
-
-  /**
-   * Fluent builder for {@link YaplUniversalConfig} with live missing-field inspection and per-tool
-   * readiness reporting.
-   *
-   * <p>Call {@link #inspectCompleteness()} at any time after importing from YAGSL, YAMS, or CTRE to
-   * see exactly which fields were pulled automatically, which required fields are still missing for
-   * PathPlanner, BLine, Choreo, and YAPL, and which optional fields unlock additional capabilities.
-   */
+  /** Fluent builder for {@link YaplUniversalConfig}. */
   public static final class Builder {
     private final ImportSource source;
     private final Set<String> importedFields = new LinkedHashSet<>();
@@ -418,10 +247,10 @@ public final class YaplUniversalConfig {
     private Double driveGearing;
     private Double maxDriveSpeedMps;
     private Double wheelCof;
-    private String driveMotorType;
-    private Double driveCurrentLimitAmps;
-    private Double motorMaxAngularVelocityRadPerSec;
-    private Double motorMaxTorqueNm;
+    private String driveMotorType = "krakenX60";
+    private Double driveCurrentLimitAmps = 60.0;
+    private Double motorMaxAngularVelocityRadPerSec = 628.3185307;
+    private Double motorMaxTorqueNm = 7.09;
     private Double flModuleX;
     private Double flModuleY;
     private Double frModuleX;
@@ -445,17 +274,11 @@ public final class YaplUniversalConfig {
     private YaplPidGains translationPid;
     private YaplPidGains rotationPid;
     private YaplPidGains crossTrackPid;
-    private final Map<YaplLibraryConfig.Target, YaplConfigOverride> overrides =
-        new EnumMap<>(YaplLibraryConfig.Target.class);
 
     private Builder(ImportSource source) {
-      this.source = source;
-      for (YaplLibraryConfig.Target t : YaplLibraryConfig.Target.values()) {
-        this.overrides.put(t, YaplConfigOverride.none());
-      }
+      this.source = Objects.requireNonNull(source, "source");
     }
 
-    /** Copies all physical fields from an existing {@link YaplRobotPhysicalSpec}. */
     public Builder fromPhysicalSpec(YaplRobotPhysicalSpec spec) {
       Objects.requireNonNull(spec, "spec must not be null");
       this.holonomicMode = spec.holonomicMode();
@@ -481,8 +304,6 @@ public final class YaplUniversalConfig {
       this.robotWidthMeters = spec.robotWidthMeters();
       this.bumperOffsetXMeters = spec.bumperOffsetXMeters();
       this.bumperOffsetYMeters = spec.bumperOffsetYMeters();
-      this.maxAngularVelocityRadPerSec = Math.toRadians(spec.defaultMaxAngVelDegPerSec());
-      this.maxAngularAccelerationRadPerSec2 = Math.toRadians(spec.defaultMaxAngAccelDegPerSec2());
       return this;
     }
 
@@ -522,7 +343,7 @@ public final class YaplUniversalConfig {
     }
 
     public Builder driveMotorType(String motorType) {
-      this.driveMotorType = motorType;
+      this.driveMotorType = Objects.requireNonNull(motorType, "motorType");
       return this;
     }
 
@@ -561,7 +382,6 @@ public final class YaplUniversalConfig {
       return this;
     }
 
-    /** Convenience helper for symmetric rectangular swerve drivetrains. */
     public Builder symmetricModuleLocations(double halfWheelbaseX, double halfTrackwidthY) {
       return moduleLocations(
           halfWheelbaseX,
@@ -642,7 +462,7 @@ public final class YaplUniversalConfig {
     }
 
     public Builder translationPid(YaplPidGains gains) {
-      this.translationPid = Objects.requireNonNull(gains, "gains must not be null");
+      this.translationPid = Objects.requireNonNull(gains, "gains");
       return this;
     }
 
@@ -651,7 +471,7 @@ public final class YaplUniversalConfig {
     }
 
     public Builder rotationPid(YaplPidGains gains) {
-      this.rotationPid = Objects.requireNonNull(gains, "gains must not be null");
+      this.rotationPid = Objects.requireNonNull(gains, "gains");
       return this;
     }
 
@@ -660,7 +480,7 @@ public final class YaplUniversalConfig {
     }
 
     public Builder crossTrackPid(YaplPidGains gains) {
-      this.crossTrackPid = Objects.requireNonNull(gains, "gains must not be null");
+      this.crossTrackPid = Objects.requireNonNull(gains, "gains");
       return this;
     }
 
@@ -668,36 +488,7 @@ public final class YaplUniversalConfig {
       return crossTrackPid(new YaplPidGains(kP, kI, kD));
     }
 
-    /** Chains a PathPlanner-specific override modifier onto this builder. */
-    public Builder withPathPlannerOverride(YaplConfigOverride override) {
-      return chainOverride(YaplLibraryConfig.Target.PATHPLANNER, override);
-    }
-
-    /** Chains a BLine-specific override modifier onto this builder. */
-    public Builder withBLineOverride(YaplConfigOverride override) {
-      return chainOverride(YaplLibraryConfig.Target.BLINE, override);
-    }
-
-    /** Chains a Choreo-specific override modifier onto this builder. */
-    public Builder withChoreoOverride(YaplConfigOverride override) {
-      return chainOverride(YaplLibraryConfig.Target.CHOREO, override);
-    }
-
-    /** Chains a YAPL-specific override modifier onto this builder. */
-    public Builder withYaplOverride(YaplConfigOverride override) {
-      return chainOverride(YaplLibraryConfig.Target.YAPL, override);
-    }
-
-    private Builder chainOverride(YaplLibraryConfig.Target target, YaplConfigOverride override) {
-      Objects.requireNonNull(override, "override must not be null");
-      this.overrides.put(target, this.overrides.get(target).andThen(override));
-      return this;
-    }
-
-    /**
-     * Inspects which fields were imported automatically, which required fields are still missing,
-     * and per-tool readiness for PathPlanner, BLine, Choreo, and YAPL.
-     */
+    /** Inspects which YAPL fields are populated vs. still missing. */
     public ConfigCompletenessReport inspectCompleteness() {
       boolean hasModules =
           flModuleX != null
@@ -710,205 +501,113 @@ public final class YaplUniversalConfig {
               && brModuleY != null;
       boolean hasBumpers = robotLengthMeters != null && robotWidthMeters != null;
 
-      FieldRequirement mass =
-          req(
-              "robotMassKg",
-              "robotMassKg(double)",
-              robotMassKg != null,
-              "PathPlanner/Choreo/YAPL dynamics");
-      FieldRequirement moi =
-          req(
-              "robotMoiKgM2",
-              "robotMoiKgM2(double)",
-              robotMoiKgM2 != null,
-              "PathPlanner/Choreo/YAPL yaw dynamics");
-      FieldRequirement radius =
-          req(
-              "driveWheelRadiusMeters",
-              "driveWheelRadiusMeters(double)",
-              driveWheelRadiusMeters != null,
-              "PathPlanner/Choreo/YAPL wheel kinematics");
-      FieldRequirement gearing =
-          req(
-              "driveGearing",
-              "driveGearing(double)",
-              driveGearing != null,
-              "PathPlanner/Choreo/YAPL wheel kinematics");
-      FieldRequirement maxDrive =
-          req(
-              "maxDriveSpeedMps",
-              "maxDriveSpeedMps(double)",
-              maxDriveSpeedMps != null,
-              "PathPlanner RobotConfig & YAPL ceiling");
-      FieldRequirement cof =
-          req(
-              "wheelCof",
-              "wheelCof(double)",
-              wheelCof != null,
-              "PathPlanner/Choreo traction & YAPL coupled accel");
-      FieldRequirement motor =
-          req(
-              "driveMotorType",
-              "driveMotorType(String)",
-              driveMotorType != null,
-              "PathPlanner RobotConfig motor model");
-      FieldRequirement current =
-          req(
-              "driveCurrentLimitAmps",
-              "driveCurrentLimitAmps(double)",
-              driveCurrentLimitAmps != null,
-              "PathPlanner drive current limit");
-      FieldRequirement vmax =
-          req(
-              "motorMaxAngularVelocityRadPerSec",
-              "motorMaxAngularVelocityRadPerSec(double)",
-              motorMaxAngularVelocityRadPerSec != null,
-              "Choreo motor shaft vmax");
-      FieldRequirement tmax =
-          req(
-              "motorMaxTorqueNm",
-              "motorMaxTorqueNm(double)",
-              motorMaxTorqueNm != null,
-              "Choreo motor shaft tmax");
-      FieldRequirement modules =
-          req(
-              "moduleLocations",
-              "moduleLocations(...) / symmetricModuleLocations(...)",
-              hasModules,
-              "PathPlanner/Choreo/YAPL swerve kinematics");
-      FieldRequirement bumpers =
-          req(
-              "bumperSizeMeters",
-              "bumperSizeMeters(length, width)",
-              hasBumpers,
-              "PathPlanner/Choreo/BLine project.json & YAPL inflation");
-      FieldRequirement maxVel =
-          req(
-              "maxLinearVelocityMps",
-              "maxLinearVelocityMps(double)",
-              maxLinearVelocityMps != null,
-              "PathPlanner/BLine/YAPL default max linear velocity");
-      FieldRequirement maxAcc =
-          req(
-              "maxLinearAccelerationMps2",
-              "maxLinearAccelerationMps2(double)",
-              maxLinearAccelerationMps2 != null,
-              "PathPlanner/BLine/YAPL default max linear accel");
-      FieldRequirement maxAngVel =
-          req(
-              "maxAngularVelocityRadPerSec",
-              "maxAngularVelocityRadPerSec(double)",
-              maxAngularVelocityRadPerSec != null,
-              "PathPlanner/BLine/YAPL max angular velocity");
-      FieldRequirement maxAngAcc =
-          req(
-              "maxAngularAccelerationRadPerSec2",
-              "maxAngularAccelerationRadPerSec2(double)",
-              maxAngularAccelerationRadPerSec2 != null,
-              "PathPlanner/BLine/YAPL max angular accel");
-
-      FieldRequirement optBumperOff =
-          req(
-              "bumperOffsetMeters",
-              "bumperOffsetMeters(x, y)",
-              bumperOffsetXMeters != null && bumperOffsetYMeters != null,
-              "asymmetric bumper inflation & Choreo front/back offsets");
-      FieldRequirement optVoltage =
-          req(
-              "nominalVoltage",
-              "nominalVoltage(double)",
-              nominalVoltage != null,
-              "PathPlanner defaultNominalVoltage (defaults to 12.0 V)");
-      FieldRequirement optEndTol =
-          req(
-              "endTranslationToleranceMeters",
-              "endTranslationToleranceMeters(double)",
-              endTranslationToleranceMeters != null,
-              "BLine/YAPL endpoint translation tolerance (0.03 m)");
-      FieldRequirement optRotTol =
-          req(
-              "endRotationToleranceRad",
-              "endRotationToleranceRad(double)",
-              endRotationToleranceRad != null,
-              "BLine/YAPL endpoint rotation tolerance (2 deg)");
-      FieldRequirement optHandoff =
-          req(
-              "intermediateHandoffRadiusMeters",
-              "intermediateHandoffRadiusMeters(double)",
-              intermediateHandoffRadiusMeters != null,
-              "BLine/YAPL intermediate handoff radius (0.45 m)");
-      FieldRequirement optTransPid =
-          req(
-              "translationPid",
-              "translationPid(kP, kI, kD)",
-              translationPid != null,
-              "runtime translation controller gains");
-      FieldRequirement optRotPid =
-          req(
-              "rotationPid",
-              "rotationPid(kP, kI, kD)",
-              rotationPid != null,
-              "runtime heading controller gains");
-      FieldRequirement optCrossPid =
-          req(
-              "crossTrackPid",
-              "crossTrackPid(kP, kI, kD)",
-              crossTrackPid != null,
-              "BLine/YAPL cross-track lateral correction gains");
-
       List<FieldRequirement> allReq =
           List.of(
-              mass, moi, radius, gearing, maxDrive, cof, motor, current, vmax, tmax, modules,
-              bumpers, maxVel, maxAcc, maxAngVel, maxAngAcc);
-      List<FieldRequirement> allMissing = missingOf(allReq);
+              req("robotMassKg", "robotMassKg(double)", robotMassKg != null, "YAPL dynamics"),
+              req(
+                  "robotMoiKgM2",
+                  "robotMoiKgM2(double)",
+                  robotMoiKgM2 != null,
+                  "YAPL yaw dynamics"),
+              req(
+                  "driveWheelRadiusMeters",
+                  "driveWheelRadiusMeters(double)",
+                  driveWheelRadiusMeters != null,
+                  "YAPL wheel kinematics"),
+              req(
+                  "driveGearing",
+                  "driveGearing(double)",
+                  driveGearing != null,
+                  "YAPL wheel kinematics"),
+              req(
+                  "maxDriveSpeedMps",
+                  "maxDriveSpeedMps(double)",
+                  maxDriveSpeedMps != null,
+                  "YAPL speed ceiling"),
+              req(
+                  "wheelCof",
+                  "wheelCof(double)",
+                  wheelCof != null,
+                  "YAPL coupled acceleration traction"),
+              req(
+                  "moduleLocations",
+                  "moduleLocations(...) / symmetricModuleLocations(...)",
+                  hasModules,
+                  "YAPL swerve kinematics"),
+              req(
+                  "bumperSizeMeters",
+                  "bumperSizeMeters(length, width)",
+                  hasBumpers,
+                  "YAPL NavGrid obstacle inflation"),
+              req(
+                  "maxLinearVelocityMps",
+                  "maxLinearVelocityMps(double)",
+                  maxLinearVelocityMps != null,
+                  "YAPL max linear velocity"),
+              req(
+                  "maxLinearAccelerationMps2",
+                  "maxLinearAccelerationMps2(double)",
+                  maxLinearAccelerationMps2 != null,
+                  "YAPL max linear acceleration"),
+              req(
+                  "maxAngularVelocityRadPerSec",
+                  "maxAngularVelocityRadPerSec(double)",
+                  maxAngularVelocityRadPerSec != null,
+                  "YAPL max angular velocity"),
+              req(
+                  "maxAngularAccelerationRadPerSec2",
+                  "maxAngularAccelerationRadPerSec2(double)",
+                  maxAngularAccelerationRadPerSec2 != null,
+                  "YAPL max angular acceleration"));
 
-      Map<YaplLibraryConfig.Target, ToolReadiness> readiness =
-          new EnumMap<>(YaplLibraryConfig.Target.class);
-      readiness.put(
-          YaplLibraryConfig.Target.PATHPLANNER,
-          buildReadiness(
-              YaplLibraryConfig.Target.PATHPLANNER,
-              List.of(
-                  mass, moi, radius, gearing, maxDrive, cof, motor, current, modules, bumpers,
-                  maxVel, maxAcc, maxAngVel, maxAngAcc),
-              List.of(optBumperOff, optVoltage, optTransPid, optRotPid)));
-      readiness.put(
-          YaplLibraryConfig.Target.BLINE,
-          buildReadiness(
-              YaplLibraryConfig.Target.BLINE,
-              List.of(maxVel, maxAcc, maxAngVel, maxAngAcc, bumpers),
-              List.of(optEndTol, optRotTol, optHandoff, optTransPid, optRotPid, optCrossPid)));
-      readiness.put(
-          YaplLibraryConfig.Target.CHOREO,
-          buildReadiness(
-              YaplLibraryConfig.Target.CHOREO,
-              List.of(mass, moi, radius, gearing, cof, vmax, tmax, modules, bumpers),
-              List.of(optBumperOff, optTransPid, optRotPid)));
-      readiness.put(
-          YaplLibraryConfig.Target.YAPL,
-          buildReadiness(
-              YaplLibraryConfig.Target.YAPL,
-              List.of(
-                  mass, moi, radius, gearing, maxDrive, cof, modules, bumpers, maxVel, maxAcc,
-                  maxAngVel, maxAngAcc),
-              List.of(
-                  optBumperOff,
-                  optVoltage,
-                  optEndTol,
-                  optRotTol,
-                  optHandoff,
-                  optTransPid,
-                  optRotPid,
-                  optCrossPid)));
+      List<FieldRequirement> allOpt =
+          List.of(
+              req(
+                  "bumperOffsetMeters",
+                  "bumperOffsetMeters(x, y)",
+                  bumperOffsetXMeters != null && bumperOffsetYMeters != null,
+                  "asymmetric bumper inflation"),
+              req(
+                  "nominalVoltage",
+                  "nominalVoltage(double)",
+                  nominalVoltage != null,
+                  "nominal voltage (defaults to 12.0 V)"),
+              req(
+                  "endTranslationToleranceMeters",
+                  "endTranslationToleranceMeters(double)",
+                  endTranslationToleranceMeters != null,
+                  "endpoint translation tolerance (0.03 m)"),
+              req(
+                  "endRotationToleranceRad",
+                  "endRotationToleranceRad(double)",
+                  endRotationToleranceRad != null,
+                  "endpoint rotation tolerance (2 deg)"),
+              req(
+                  "intermediateHandoffRadiusMeters",
+                  "intermediateHandoffRadiusMeters(double)",
+                  intermediateHandoffRadiusMeters != null,
+                  "intermediate handoff radius (0.45 m)"),
+              req(
+                  "translationPid",
+                  "translationPid(kP, kI, kD)",
+                  translationPid != null,
+                  "runtime translation controller gains"),
+              req(
+                  "rotationPid",
+                  "rotationPid(kP, kI, kD)",
+                  rotationPid != null,
+                  "runtime heading controller gains"),
+              req(
+                  "crossTrackPid",
+                  "crossTrackPid(kP, kI, kD)",
+                  crossTrackPid != null,
+                  "cross-track lateral correction gains"));
 
       return new ConfigCompletenessReport(
-          source, List.copyOf(importedFields), allMissing, readiness);
+          source, List.copyOf(importedFields), missingOf(allReq), missingOf(allOpt));
     }
 
-    /**
-     * Builds an immutable {@link YaplUniversalConfig}, throwing an {@link IllegalStateException}
-     * listing every missing required field if any are unset.
-     */
+    /** Builds an immutable {@link YaplUniversalConfig}, throwing if required fields are unset. */
     public YaplUniversalConfig build() {
       ConfigCompletenessReport report = inspectCompleteness();
       if (!report.isComplete()) {
@@ -968,11 +667,10 @@ public final class YaplUniversalConfig {
           motion,
           translationPid != null ? translationPid : YaplPidGains.ZERO,
           rotationPid != null ? rotationPid : YaplPidGains.ZERO,
-          crossTrackPid != null ? crossTrackPid : YaplPidGains.ZERO,
-          overrides);
+          crossTrackPid != null ? crossTrackPid : YaplPidGains.ZERO);
     }
 
-    // Package-private importer hooks that record automatic provenance.
+    // Package-private importer hooks used by YAGSL, YAMS, and CTRE importers.
 
     void markImported(String fieldName, boolean holonomic) {
       this.holonomicMode = holonomic;
@@ -1055,15 +753,6 @@ public final class YaplUniversalConfig {
         }
       }
       return out;
-    }
-
-    private static ToolReadiness buildReadiness(
-        YaplLibraryConfig.Target target,
-        List<FieldRequirement> required,
-        List<FieldRequirement> optional) {
-      List<FieldRequirement> missReq = missingOf(required);
-      List<FieldRequirement> missOpt = missingOf(optional);
-      return new ToolReadiness(target, missReq.isEmpty(), missReq, missOpt);
     }
   }
 }

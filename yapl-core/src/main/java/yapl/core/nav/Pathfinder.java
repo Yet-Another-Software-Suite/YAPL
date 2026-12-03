@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import org.wpilib.math.geometry.Translation2d;
 
-/** Pluggable global obstacle pathfinder SPI (BitSet Theta*, PathPlanner LocalADStar, etc.). */
+/** Pluggable global obstacle pathfinder SPI (BitSet Theta*, external path generators LocalADStar, etc.). */
 public interface Pathfinder {
   Optional<List<Translation2d>> findPath(Translation2d start, Translation2d goal);
 

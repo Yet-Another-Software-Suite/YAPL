@@ -4,8 +4,8 @@
 package yapl.core.config;
 
 /**
- * Immutable default motion limits and completion tolerances shared across PathPlanner, BLine,
- * Choreo, and YAPL.
+ * Immutable default motion limits and completion tolerances shared across external path generators, external polyline planners,
+ * external trajectory generators, and YAPL.
  *
  * @param maxLinearVelocityMps default maximum linear velocity in m/s (&gt; 0)
  * @param maxLinearAccelerationMps2 default maximum linear acceleration in m/s^2 (&gt; 0)
@@ -35,7 +35,7 @@ public record YaplMotionProfile(
   /** Default final rotation tolerance in radians (2 degrees). */
   public static final double DEFAULT_END_ROTATION_TOLERANCE_RAD = Math.toRadians(2.0);
 
-  /** Default intermediate handoff radius in meters (matching BLine defaults). */
+  /** Default intermediate handoff radius in meters (matching external polyline planners defaults). */
   public static final double DEFAULT_INTERMEDIATE_HANDOFF_RADIUS_METERS = 0.45;
 
   public YaplMotionProfile {
@@ -49,20 +49,20 @@ public record YaplMotionProfile(
     requirePositiveFinite(intermediateHandoffRadiusMeters, "intermediateHandoffRadiusMeters");
   }
 
-  /** Returns default maximum angular velocity in degrees per second (PathPlanner/BLine unit). */
+  /** Returns default maximum angular velocity in degrees per second (external path generators/external polyline planners unit). */
   public double maxAngularVelocityDegPerSec() {
     return Math.toDegrees(maxAngularVelocityRadPerSec);
   }
 
   /**
-   * Returns default maximum angular acceleration in degrees per second squared (PathPlanner/BLine
+   * Returns default maximum angular acceleration in degrees per second squared (external path generators/external polyline planners
    * unit).
    */
   public double maxAngularAccelerationDegPerSec2() {
     return Math.toDegrees(maxAngularAccelerationRadPerSec2);
   }
 
-  /** Returns final rotation completion tolerance in degrees (BLine unit). */
+  /** Returns final rotation completion tolerance in degrees (external polyline planners unit). */
   public double endRotationToleranceDeg() {
     return Math.toDegrees(endRotationToleranceRad);
   }

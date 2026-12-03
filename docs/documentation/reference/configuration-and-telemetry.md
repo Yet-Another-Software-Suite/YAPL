@@ -38,7 +38,7 @@ When you instantiate [`new YaplTelemetry("YAPL")`](../../api-reference/packages/
 | `startPathfindToPose` enters `FAULT` immediately | Start or goal pose is inside an inflated [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cell | Inspect the inflated grid in AdvantageScope or reduce inflation margin slightly. |
 | Jerky transition right before the goal | Custom controller skipped [`PolarDriveToPose.seedVelocity(...)`](../../api-reference/packages/yapl-core-control.md) | Let [`YaplMotionController`](../../api-reference/packages/yapl-core.md) manage the handoff automatically; it seeds velocity on every transition. |
 | Robot stalls pinned against a wall without timing out | Only checking position tolerance instead of both position and heading progress | YAPL requires both position and heading progress to reset its stall timer cleanly. |
-| [`checkYaplConfigSync`](../../documentation/how-to/testing-and-ci-invariants.md) fails in CI | PathPlanner `settings.json` or Choreo `*.chor` was edited outside Java | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) and call [`YaplUnifiedSetup.syncDeployConfigs(...)`](../../api-reference/packages/yapl-core-config.md). |
+| [`checkYaplConfigSync`](../../documentation/how-to/testing-and-ci-invariants.md) fails in CI | external path generators `settings.json` or external trajectory generators `*.chor` was edited outside Java | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) and call [`YaplUnifiedSetup.syncDeployConfigs(...)`](../../api-reference/packages/yapl-core-config.md). |
 
 ## Universal Config, Swerve Importers, & Per-Library Overrides
 
@@ -49,5 +49,5 @@ When you instantiate [`new YaplTelemetry("YAPL")`](../../api-reference/packages/
 | `YaplUniversalConfig.builderFromYams(Object)` | Extracts swerve geometry, limits, and PIDs from YAMS `SwerveDriveConfig` (zero-dependency reflection) | [`YamsSwerveConfigImporter`](../../api-reference/packages/yapl-core-config.md) |
 | `YaplUniversalConfig.builderFromCtre(fl, fr, bl, br)` | Extracts geometry, gearing, slip current, and 12 V speed from CTRE `TunerConstants` | [`CtreSwerveConfigImporter`](../../api-reference/packages/yapl-core-config.md) |
 | `YaplConfigOverride` | Composable per-library absolute overrides and relative speed/accel scalers | [`YaplConfigOverride`](../../api-reference/packages/yapl-core-config.md) |
-| `BLineConfigSync` | Read-modify-write verification and auto-fix for `autos/config.json` and `autos/project.json` | [`BLineConfigSync`](../../api-reference/packages/yapl-core-config.md) |
-| `YaplConfigDriftChecker.syncDeployDirectory(...)` | Auto-fixes drifted PathPlanner, BLine, and Choreo GUI files against each tool's effective config | [`YaplConfigDriftChecker`](../../api-reference/packages/yapl-core-config.md) |
+| `external polyline plannersConfigSync` | Read-modify-write verification and auto-fix for `autos/config.json` and `autos/project.json` | [`external polyline plannersConfigSync`](../../api-reference/packages/yapl-core-config.md) |
+| `YaplConfigDriftChecker.syncDeployDirectory(...)` | Auto-fixes drifted external path generators, external polyline planners, and external trajectory generators GUI files against each tool's effective config | [`YaplConfigDriftChecker`](../../api-reference/packages/yapl-core-config.md) |

@@ -29,7 +29,7 @@ Run formatting, compilation, unit/fuzz tests, and config parity checks in one co
 **Check it:** Confirm all JUnit tests pass with `BUILD SUCCESSFUL`, including:
 * `PathingSafetyInvariantsTest` (1,000-trial alliance-flip involution, swept `0.02 m` obstacle clearance, and 500-trial accel-limiter/handoff fuzz bounds).
 * `YaplConcurrencyAndLatencyBudgetTest` (sub-500 us/op warm-JVM budget across 50,000 iterations).
-* `PathPlannerAndChoreoConfigSyncTest` and `YaplConfigDriftCheckerTest`.
+* `external path generatorsAndexternal trajectory generatorsConfigSyncTest` and `YaplConfigDriftCheckerTest`.
 {% endstep %}
 
 {% step %}
@@ -46,4 +46,4 @@ In your robot repository's CI workflow, include [`./gradlew checkYaplConfigSync`
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
 | `spotlessCheck` fails on a pull request | Java formatting does not match Google Java Format (100-char line limit) | Run `./gradlew spotlessApply` locally and commit the formatted diff. |
-| [`checkYaplConfigSync`](testing-and-ci-invariants.md) fails after a teammate edited PathPlanner or Choreo | GUI file drifted from [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) in Java and run [`YaplUnifiedSetup.syncDeployConfigs(...)`](../../api-reference/packages/yapl-core-config.md). |
+| [`checkYaplConfigSync`](testing-and-ci-invariants.md) fails after a teammate edited external path generators | GUI file drifted from [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) | Update [`YaplRobotPhysicalSpec`](../../api-reference/packages/yapl-core-config.md) in Java and run [`YaplUnifiedSetup.syncDeployConfigs(...)`](../../api-reference/packages/yapl-core-config.md). |

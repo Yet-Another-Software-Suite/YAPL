@@ -7,7 +7,7 @@ description: >-
 
 # Alliance Flipping & NavGrid Inflation
 
-Every coordinate in YAPL, WPILib 2027, PathPlanner, BLine, and Choreo is authored in **Blue-alliance origin** (`(0, 0)` at the bottom-left Blue corner, `+X` pointing toward Red, `+Y` pointing left).
+Every coordinate in YAPL, WPILib 2027, external path generators, external polyline planners, and external trajectory generators is authored in **Blue-alliance origin** (`(0, 0)` at the bottom-left Blue corner, `+X` pointing toward Red, `+Y` pointing left).
 
 ## Key Terms on This Page
 

@@ -9,8 +9,8 @@ import org.wpilib.math.geometry.Pose2d;
 /**
  * Immutable event marker describing when a named mechanism action should fire along a YAPL path.
  *
- * <p>Supports four trigger modes matching BLine ({@link TriggerType#PROGRESS_RATIO}), distance-to-
- * goal ({@link TriggerType#REMAINING_DISTANCE_METERS}), Choreo ({@link TriggerType#ELAPSED_TIME}),
+ * <p>Supports four trigger modes matching external polyline planners ({@link TriggerType#PROGRESS_RATIO}), distance-to-
+ * goal ({@link TriggerType#REMAINING_DISTANCE_METERS}), external trajectory generators ({@link TriggerType#ELAPSED_TIME}),
  * and field-zone ({@link TriggerType#POSE_RADIUS}).
  */
 public record YaplPathEvent(

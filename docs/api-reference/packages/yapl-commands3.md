@@ -6,15 +6,15 @@ Recommended WPILib 2027 **Commands v3** bindings (`yapl-commands3` artifact). Us
 
 * `pathfindToPose(YaplMotionController controller, DriveInterface drive, Mechanism driveMechanism, Pose2d blueGoalPose, MotionConstraints constraints)`: Plans a Theta* path and drives to the goal with live CBF avoidance.
 * `driveToPose(YaplMotionController controller, DriveInterface drive, Mechanism driveMechanism, Pose2d blueGoalPose, MotionConstraints constraints)`: Direct polar close-in alignment.
-* `followTrajectory(YaplMotionController controller, DriveInterface drive, Mechanism driveMechanism, TrajectorySource source, MotionConstraints constraints)`: Follows any adapted Choreo, PathPlanner, or polyline [`TrajectorySource`](yapl-core-trajectory.md).
+* `followTrajectory(YaplMotionController controller, DriveInterface drive, Mechanism driveMechanism, TrajectorySource source, MotionConstraints constraints)`: Follows any adapted external trajectory generators, external path generators, or polyline [`TrajectorySource`](yapl-core-trajectory.md).
 
 ## `YaplNamedCommands`
 
-Unified Commands v3 registry for mechanism triggers across **PathPlanner**, **BLine**, **Choreo**, and **YAPL** (backed by [`yapl.core.events`](yapl-core-events.md)):
+Unified Commands v3 registry for mechanism triggers across **external path generators**, **external polyline planners**, **external trajectory generators**, and **YAPL** (backed by [`yapl.core.events`](yapl-core-events.md)):
 
 * `register(String name, Supplier<Command> commandFactory)`: Register each mechanism command once.
 * `create(String name)` / `clear()`.
-* `bindAllToPathPlanner(BiConsumer<String, Command> pathPlannerRegistrar)`
-* `bindAllToBLine(BiConsumer<String, Command> blineRegistrar)`
-* `bindAllToChoreo(BiConsumer<String, Command> choreoRegistrar)`
+* `bindAllToexternal path generators(BiConsumer<String, Command> pathPlannerRegistrar)`
+* `bindAllToexternal polyline planners(BiConsumer<String, Command> externalRegistrar)`
+* `bindAllToexternal trajectory generators(BiConsumer<String, Command> externalRegistrar)`
 * `fireTriggered(YaplEventTracker tracker, double progressRatio, double remainingDistanceMeters, double elapsedSeconds, Pose2d currentPose, Consumer<Command> runner)`: Evaluates a [`YaplEventTracker`](yapl-core-events.md) each tick and dispatches newly triggered commands to `coroutine::fork` or a scheduler.

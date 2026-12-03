@@ -1,6 +1,6 @@
 # `yapl.core.events`
 
-Zero-dependency path event markers and unified command registry exporting to PathPlanner, BLine, Choreo, and YAPL's built-in event tracker. See [Running Mechanism Commands Along a Path](../../documentation/how-to/adapt-choreo-and-pathplanner.md#running-mechanism-commands-along-a-path-unified-yaplnamedcommands).
+Zero-dependency path event markers and unified command registry exporting to standalone YAPL's built-in event tracker. See [Running Mechanism Commands Along a Path](../../documentation/how-to/import-external-paths.md#running-mechanism-commands-along-a-path-unified-yaplnamedcommands).
 
 ## `YaplPathEvent`
 
@@ -21,7 +21,7 @@ Thread-safe generic registry (`C` is typically WPILib Commands v3 `Command`):
 
 * `register(String name, Supplier<C> commandFactory)`: Registers a named factory (fluent).
 * `create(String name)` / `contains(String name)` / `snapshot()` / `clear()`.
-* `bindAllTo(BiConsumer<String, C> externalRegistrar)`: Exports every registered action to PathPlanner (`NamedCommands::registerCommand`), BLine (`FollowPath::registerEventTrigger`), or Choreo (`autoFactory::bind`).
+* `bindAllTo(BiConsumer<String, C> externalRegistrar)`: Exports every registered action to external path generators (`NamedCommands::registerCommand`), external polyline planners (`FollowPath::registerEventTrigger`), or external trajectory generators (`autoFactory::bind`).
 
 ## `YaplEventTracker`
 

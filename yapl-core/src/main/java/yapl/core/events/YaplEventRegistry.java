@@ -12,9 +12,9 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
- * Unified, zero-dependency registry for named path actions that can be exported to PathPlanner
- * ({@code NamedCommands::registerCommand}), BLine ({@code FollowPath::registerEventTrigger}),
- * Choreo ({@code autoFactory::bind}), and YAPL's built-in {@link YaplEventTracker}.
+ * Unified, zero-dependency registry for named path actions that can be exported to external path generators
+ * ({@code NamedCommands::registerCommand}), external polyline planners ({@code FollowPath::registerEventTrigger}),
+ * external trajectory generators ({@code autoFactory::bind}), and YAPL's built-in {@link YaplEventTracker}.
  *
  * @param <C> command or action type (for example WPILib Commands v3 {@code Command} or {@code
  *     Runnable})

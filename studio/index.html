@@ -1913,7 +1913,7 @@ ${evLines}
       box.value = buildYaplJson();
       meta.textContent = `${state.waypoints.length} waypoints · ${state.events.length} events`;
     } else if (state.exportTab === 'navgrid') {
-      hint.textContent = 'Save into src/main/deploy/pathplanner/navgrid.json (0.20 m resolution, exact REBUILT obstacles).';
+      hint.textContent = 'Save into src/main/deploy/yapl/navgrid.json (0.20 m resolution, exact REBUILT obstacles).';
       box.readOnly = true;
       box.value = buildNavGridJson();
       meta.textContent = '83 × 42 cells (0.20 m)';
@@ -1923,7 +1923,7 @@ ${evLines}
       box.value = buildJavaSnippet();
       meta.textContent = 'WPILib 2027 · Java 25';
     } else {
-      hint.textContent = 'Paste a YAPL Path JSON (or PathPlanner .path JSON with waypoints[].anchor) and click Load.';
+      hint.textContent = 'Paste any exported path JSON (YAPL Studio JSON, anchor-waypoint JSON, sampled trajectory JSON, or pose array) and click Load.';
       box.readOnly = false;
       box.value = '';
       box.placeholder = '{ "waypoints": [ { "xMeters": 2.2, "yMeters": 4.0, "headingDeg": 0 } ] }';
@@ -2365,10 +2365,8 @@ ${evLines}
       const loaded = [];
 
       const yaplCfg = await readJsonFromDir(deployDirHandle, ['yapl', 'yapl_config.json']);
-      const ppCfg = await readJsonFromDir(deployDirHandle, ['pathplanner', 'settings.json']);
-      const blineCfg = await readJsonFromDir(deployDirHandle, ['autos', 'config.json']);
 
-      const cfgSrc = yaplCfg || ppCfg || blineCfg;
+      const cfgSrc = yaplCfg;
       if (cfgSrc) {
         const len = cfgSrc.bumperLengthMeters || cfgSrc.robotLength || cfgSrc.bumperLength;
         const wid = cfgSrc.bumperWidthMeters || cfgSrc.robotWidth || cfgSrc.bumperWidth;

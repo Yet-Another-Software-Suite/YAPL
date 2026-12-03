@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.wpilib.math.geometry.Pose2d;
 
 /**
- * Library-agnostic trajectory source contract so YAPL can execute Choreo, PathPlanner, BLine, or
+ * Library-agnostic trajectory source contract so YAPL can execute external trajectory generators, external path generators, external polyline planners, or
  * custom trajectories without depending on third-party runtime JARs.
  */
 public interface TrajectorySource {

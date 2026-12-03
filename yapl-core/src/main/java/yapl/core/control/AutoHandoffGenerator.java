@@ -8,7 +8,7 @@ import java.util.List;
 import org.wpilib.math.geometry.Translation2d;
 
 /**
- * BLine 2027-inspired joint automatic corner handoff-radius and velocity-cap generator.
+ * external polyline planners 2027-inspired joint automatic corner handoff-radius and velocity-cap generator.
  *
  * <p>Computes safe intermediate waypoint handoff radii (minimum {@code 0.05 m}) and lateral
  * acceleration-bounded corner speeds from segment geometry and chassis acceleration limits.

@@ -37,7 +37,7 @@ When adding or changing public APIs, update the matching pages in `docs/api-refe
 * Write in plain English and define FRC or math acronyms on first mention per page.
 * Link every mention of a YAPL class or function name to its API reference page.
 * Lead with **Commands v3** (`first.robot`, no `RobotContainer`) as the default, with Commands v2 in a secondary tab where applicable.
-* Keep tool order consistent across tables and tabs: **PathPlanner, BLine, Choreo, YAPL**.
+* Keep tool order consistent across tables and tabs: **external path generators, external polyline planners, external trajectory generators, YAPL**.
 * Keep every GitBook tab 100% self-contained (do not reference code defined in another tab).
 * Avoid em-dashes and en-dashes in prose; use standard hyphens (`-`) or commas.
 

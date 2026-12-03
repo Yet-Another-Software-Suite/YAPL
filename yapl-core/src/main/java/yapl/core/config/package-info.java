@@ -3,6 +3,6 @@
 
 /**
  * Single-source physical robot specification and read-modify-write configuration synchronizers for
- * PathPlanner ({@code settings.json}, {@code navgrid.json}) and Choreo ({@code .chor}).
+ * external path generators ({@code settings.json}, {@code navgrid.json}) and external trajectory generators ({@code .chor}).
  */
 package yapl.core.config;

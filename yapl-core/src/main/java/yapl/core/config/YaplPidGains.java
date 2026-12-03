@@ -4,7 +4,7 @@
 package yapl.core.config;
 
 /**
- * Immutable PID controller gains shared across PathPlanner, BLine, Choreo, and YAPL.
+ * Immutable PID controller gains shared across standalone YAPL.
  *
  * @param kP proportional gain (finite, &gt;= 0)
  * @param kI integral gain (finite, &gt;= 0)
