@@ -31,3 +31,5 @@ Every YAPL robot uses three small pieces that fit together cleanly:
 | Already use external path generators | [How do I import exported paths into YAPL?](how-to/import-external-paths.md) |
 | Add live opponent avoidance | [How do I avoid dynamic opponents with CBF?](how-to/avoid-dynamic-obstacles-cbf.md) |
 | Look up exact class & method signatures | [YAPL API Reference](../api-reference/README.md) |
+
+> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

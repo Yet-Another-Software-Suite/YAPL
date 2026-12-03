@@ -27,3 +27,5 @@ YAPL triggers `CLOSE_IN_ALIGN` based on **remaining polyline path distance** (no
 ## Why Velocity Seeding Matters
 
 When [`YaplMotionController`](../../api-reference/packages/yapl-core.md) switches from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN`, it reads `polylineFollower.getLastCommandedVelocities()` and passes it to `closeInAligner.seedVelocity(...)`. Without seeding, the slew-rate limiter would reset to `0.0 m/s` and cause a sharp braking jolt right before the scoring target.
+
+> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

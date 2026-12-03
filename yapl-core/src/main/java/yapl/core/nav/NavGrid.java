@@ -7,6 +7,7 @@ import java.util.BitSet;
 import java.util.Objects;
 import java.util.Optional;
 import org.wpilib.math.geometry.Translation2d;
+import yapl.core.FieldCoordinateSystem;
 
 /**
  * Compact flat-BitSet 2D occupancy grid with static field obstacles, narrow-gap sealing,
@@ -16,12 +17,32 @@ public final class NavGrid {
   private final double fieldLengthMeters;
   private final double fieldWidthMeters;
   private final double cellSizeMeters;
+  private final FieldCoordinateSystem coordinateSystem;
+  private final double originXMeters;
+  private final double originYMeters;
   private final int cols;
   private final int rows;
   private final BitSet staticBlocked;
   private final BitSet dynamicBlocked;
 
+  /**
+   * Creates a legacy {@link FieldCoordinateSystem#BLUE_WALL} navigation grid covering {@code [0, L]
+   * x [0, W]} for 2026 REBUILT testing. YAPL will default exclusively to {@link
+   * FieldCoordinateSystem#CENTER_RED} once the 2027 game is released.
+   */
   public NavGrid(double fieldLengthMeters, double fieldWidthMeters, double cellSizeMeters) {
+    this(fieldLengthMeters, fieldWidthMeters, cellSizeMeters, FieldCoordinateSystem.BLUE_WALL);
+  }
+
+  /**
+   * Creates a navigation grid in the specified {@link FieldCoordinateSystem} ({@code CENTER_RED}
+   * covers {@code [-L/2, +L/2] x [-W/2, +W/2]}; {@code BLUE_WALL} covers {@code [0, L] x [0, W]}).
+   */
+  public NavGrid(
+      double fieldLengthMeters,
+      double fieldWidthMeters,
+      double cellSizeMeters,
+      FieldCoordinateSystem coordinateSystem) {
     if (!Double.isFinite(fieldLengthMeters) || fieldLengthMeters <= 0.0) {
       throw new IllegalArgumentException("fieldLengthMeters must be positive");
     }
@@ -31,9 +52,13 @@ public final class NavGrid {
     if (!Double.isFinite(cellSizeMeters) || cellSizeMeters <= 0.0) {
       throw new IllegalArgumentException("cellSizeMeters must be positive");
     }
+    Objects.requireNonNull(coordinateSystem, "coordinateSystem must not be null");
     this.fieldLengthMeters = fieldLengthMeters;
     this.fieldWidthMeters = fieldWidthMeters;
     this.cellSizeMeters = cellSizeMeters;
+    this.coordinateSystem = coordinateSystem;
+    this.originXMeters = coordinateSystem.minX(fieldLengthMeters);
+    this.originYMeters = coordinateSystem.minY(fieldWidthMeters);
     this.cols = (int) Math.ceil(fieldLengthMeters / cellSizeMeters);
     this.rows = (int) Math.ceil(fieldWidthMeters / cellSizeMeters);
     this.staticBlocked = new BitSet(cols * rows);
@@ -187,7 +212,8 @@ public final class NavGrid {
    * Snaps {@code point} to the nearest walkable cell center, optionally ignoring dynamic obstacles.
    * Returns {@code point} unchanged if its cell is already walkable.
    */
-  public Optional<Translation2d> snapToNearestWalkable(Translation2d point, boolean ignoreDynamic) {
+  public Optional<Translation2d> snapToNearestWalkable(
+      Translation2d point, boolean ignoreDynamic) {
     Objects.requireNonNull(point, "point must not be null");
     if (!Double.isFinite(point.getX()) || !Double.isFinite(point.getY())) {
       return Optional.empty();
@@ -259,11 +285,11 @@ public final class NavGrid {
   }
 
   public int worldToCol(double x) {
-    return (int) Math.floor(x / cellSizeMeters);
+    return (int) Math.floor((x - originXMeters) / cellSizeMeters);
   }
 
   public int worldToRow(double y) {
-    return (int) Math.floor(y / cellSizeMeters);
+    return (int) Math.floor((y - originYMeters) / cellSizeMeters);
   }
 
   public int clampCol(int col) {
@@ -275,11 +301,23 @@ public final class NavGrid {
   }
 
   public double colToWorldX(int col) {
-    return (col + 0.5) * cellSizeMeters;
+    return originXMeters + (col + 0.5) * cellSizeMeters;
   }
 
   public double rowToWorldY(int row) {
-    return (row + 0.5) * cellSizeMeters;
+    return originYMeters + (row + 0.5) * cellSizeMeters;
+  }
+
+  public FieldCoordinateSystem getCoordinateSystem() {
+    return coordinateSystem;
+  }
+
+  public double getOriginXMeters() {
+    return originXMeters;
+  }
+
+  public double getOriginYMeters() {
+    return originYMeters;
   }
 
   public int getCols() {

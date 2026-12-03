@@ -39,3 +39,5 @@
 
 * Initial 3-module YASS-style architecture (`yapl-core`, `yapl-commands2`, `yapl-commands3`) targeting WPILib `2027.0.0-alpha-8` and Java 25.
 * Added [`NavGridJsonLoader`](../api-reference/packages/yapl-core-nav.md), [`TrajectorySource`](../api-reference/packages/yapl-core-trajectory.md) and [`ExternalTrajectoryAdapters`](../api-reference/packages/yapl-core-trajectory.md), optional WPILib `DataLog` struct logging on [`YaplTelemetry`](../api-reference/packages/yapl-core-telemetry.md), split vendordep manifests with v2/v3 `conflictsWith`, and `.whenCanceled(...)` coroutine safety in [`YaplCommands3`](../api-reference/packages/yapl-commands3.md).
+
+> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

@@ -90,3 +90,5 @@ Open `src/main/java/first/robot/Robot.java` (or your main robot class) and add a
 | `Could not find yapl:yapl-core:...` | Missing Maven repository URL or typo in version string | Confirm `https://cdn.yassrobotics.com/` (or `mavenLocal()` for local builds) is inside `repositories {}`. |
 | Vendordep conflict error between v2 and v3 | Both `yapl-commands2` and `yapl-commands3` are installed | Remove one of the two command modules; only one flavor may be active per robot project. |
 | `Unsupported class file major version 69` | Project JDK is older than Java 25 | Set `JavaLanguageVersion.of(25)` in `build.gradle` and install the WPILib 2027 JDK 25 toolchain. |
+
+> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

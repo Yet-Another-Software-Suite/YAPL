@@ -25,6 +25,7 @@
 
 * [How the Pure-FSM & Polyline Follower Work](understanding/pure-fsm-and-polyline-following.md)
 * [Alliance Flipping & NavGrid Inflation](understanding/alliance-flipping-and-inflation.md)
+  * [WPILib 2027 Coordinate System & Legacy Testing](understanding/coordinate-systems-2027.md)
 
 ## Reference
 

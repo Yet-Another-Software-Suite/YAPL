@@ -57,3 +57,5 @@ Call `controller.clearRotationOverride()` (or return `OptionalDouble.empty()`) a
 | --- | --- | --- |
 | Robot spins the long way around when crossing +/- 180 deg | Aiming `PIDController` does not have continuous input enabled | Call `aimPid.enableContinuousInput(-Math.PI, Math.PI)`. |
 | Robot spins too fast and skids while translating | Unclamped `omegaRadPerSec` exceeds drivetrain angular limits | Clamp your override output with `Math.clamp(omega, -maxOmega, maxOmega)` or pass velocities through [`CoupledSwerveAccelLimiter`](coupled-accel-and-path-cache.md). |
+
+> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
