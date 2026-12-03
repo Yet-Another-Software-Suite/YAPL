@@ -94,8 +94,3 @@ spotless {
     }
 }
 
-tasks.register('checkYaplConfigSync') {
-    group = 'verification'
-    description = 'Verifies external path generators single-source physical config parity.'
-    dependsOn ':yapl-core:test'
-}

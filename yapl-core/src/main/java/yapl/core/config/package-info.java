@@ -3,6 +3,6 @@
 
 /**
  * Single-source physical robot specification and read-modify-write configuration synchronizers for
- * external path generators ({@code settings.json}, {@code navgrid.json}) and external trajectory generators ({@code .chor}).
+ * standalone YAPL ({@code yapl_config.json}, {@code navgrid.json}).
  */
 package yapl.core.config;

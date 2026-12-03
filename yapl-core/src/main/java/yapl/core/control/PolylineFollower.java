@@ -13,7 +13,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.MotionConstraints;
 
-/** external polyline planners-inspired geometric polyline follower with projection-based {@code t_ratio} handoff. */
+/** Geometric polyline follower with projection-based {@code t_ratio} handoff. */
 public final class PolylineFollower {
   private static final double MIN_SEGMENT_METERS = 1e-6;
 

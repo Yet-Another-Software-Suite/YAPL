@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * Package-private zero-dependency JSON parser and deterministic pretty-printer used by {@link
- * external path generatorsConfigSync} and {@link external trajectory generatorsConfigSync} for read-modify-write config merges.
+ * YaplUniversalConfig} and {@link yapl.core.trajectory.YaplPathImporter} for read-modify-write config merges.
  */
 final class SimpleJsonCodec {
 
