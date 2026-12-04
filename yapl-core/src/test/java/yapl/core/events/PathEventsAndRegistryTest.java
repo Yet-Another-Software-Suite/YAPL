@@ -67,10 +67,8 @@ class PathEventsAndRegistryTest {
   @Test
   void pathEventRejectsInvalidThresholds() {
     assertThrows(IllegalArgumentException.class, () -> PathEvent.atProgress(1.5, "bad"));
-    assertThrows(
-        IllegalArgumentException.class, () -> PathEvent.atRemainingDistance(-0.1, "bad"));
+    assertThrows(IllegalArgumentException.class, () -> PathEvent.atRemainingDistance(-0.1, "bad"));
     assertThrows(IllegalArgumentException.class, () -> PathEvent.atTime(-1.0, "bad"));
-    assertThrows(
-        IllegalArgumentException.class, () -> PathEvent.atPose(new Pose2d(), 0.0, "bad"));
+    assertThrows(IllegalArgumentException.class, () -> PathEvent.atPose(new Pose2d(), 0.0, "bad"));
   }
 }
