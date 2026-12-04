@@ -1,6 +1,6 @@
 # Import Exported Paths
 
-YAPL can follow paths built in [YAPL Studio](use-yapl-studio.md), created in Java, or exported as JSON from any external generator. One generic function, [`PathImporter.importPath(...)`](../../api-reference/packages/yapl-core-trajectory.md), detects the JSON layout automatically.
+YAPL can follow paths built in [YAPL Studio](use-yapl-studio.md), created in Java, or exported as JSON from any external generator. One generic function, [`PathImporter.importPath(...)`](../../api-reference/java-reference/trajectory/README.md), detects the JSON layout automatically.
 
 {% hint style="info" %}
 **WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
@@ -9,7 +9,7 @@ YAPL can follow paths built in [YAPL Studio](use-yapl-studio.md), created in Jav
 ## Before you start
 
 * Place your exported `.json` file inside `src/main/deploy/yapl/`.
-* Make sure you have a configured [`MotionController`](../../api-reference/packages/yapl-core.md) and [`DriveInterface`](../../api-reference/packages/yapl-core.md).
+* Make sure you have a configured [`MotionController`](../../api-reference/java-reference/core/README.md) and [`DriveInterface`](../../api-reference/java-reference/core/README.md).
 
 {% stepper %}
 {% step %}
@@ -23,7 +23,7 @@ Save your exported path file at `src/main/deploy/yapl/my_route.json`.
 {% step %}
 ### Load it with `PathImporter`
 
-Call `PathImporter.importPath(file)` to parse the file into a standalone [`AutoPath`](../../api-reference/packages/yapl-core-trajectory.md). `AutoPath` implements `TrajectorySource` directly, so you can pass it straight into `PathingCommands.followTrajectory(...)`.
+Call `PathImporter.importPath(file)` to parse the file into a standalone [`AutoPath`](../../api-reference/java-reference/trajectory/README.md). `AutoPath` implements `TrajectorySource` directly, so you can pass it straight into `PathingCommands.followTrajectory(...)`.
 
 **Check it:** `path.totalTimeSeconds()` returns a positive duration and `path.waypoints().size()` is at least `2`.
 {% endstep %}

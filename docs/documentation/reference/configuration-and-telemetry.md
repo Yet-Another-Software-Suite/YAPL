@@ -24,7 +24,7 @@ Quick lookup for YAPL's default limits, YAMS-style **NT4** (NetworkTables 4) and
 
 ## YAMS-Style Telemetry Loop (`withTelemetry` + `updateTelemetry`)
 
-Attach telemetry once during setup on [`MotionController`](../../api-reference/packages/yapl-core.md) or [`DynamicPathFollower`](../../api-reference/packages/yapl-core-nav.md):
+Attach telemetry once during setup on [`MotionController`](../../api-reference/java-reference/core/README.md) or [`DynamicPathFollower`](../../api-reference/java-reference/nav/README.md):
 
 ```java
 controller.withTelemetry("YAPL", TelemetryVerbosity.HIGH);
@@ -40,7 +40,7 @@ Then call `controller.updateTelemetry()` once per loop in `periodic()` (Commands
 
 ## Troubleshooting
 
-* **Robot moves opposite to intended direction:** Verify [`DriveInterface`](../../api-reference/packages/yapl-core.md) expects robot-relative `ChassisVelocities` and CCW rotation is positive.
-* **`startPathfindToPose` returns `NO_PATH` immediately:** Start or goal pose sits inside an inflated [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cell. Inspect `navgrid.json` in [YAPL Studio](../how-to/use-yapl-studio.md) or reduce inflation slightly.
+* **Robot moves opposite to intended direction:** Verify [`DriveInterface`](../../api-reference/java-reference/core/README.md) expects robot-relative `ChassisVelocities` and CCW rotation is positive.
+* **`startPathfindToPose` returns `NO_PATH` immediately:** Start or goal pose sits inside an inflated [`NavGrid`](../../api-reference/java-reference/nav/README.md) cell. Inspect `navgrid.json` in [YAPL Studio](../how-to/use-yapl-studio.md) or reduce inflation slightly.
 * **Nothing publishes to AdvantageScope:** Confirm `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` is chained on setup and `updateTelemetry()` runs every loop.
 * **Robot stalls pinned against a wall without timing out:** Check `stallTimeoutSeconds` in `MotionConstraints` is greater than `0.0`.

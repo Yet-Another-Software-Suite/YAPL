@@ -1,6 +1,6 @@
 # Load a Field NavGrid from JSON
 
-A [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) is a 2D occupancy grid of static field walls and structures, inflated outward by your robot's bumper radius so YAPL's pathfinder never plans a path through a wall. Loading it from `src/main/deploy/yapl/navgrid.json` lets you update field obstacles without recompiling Java.
+A [`NavGrid`](../../api-reference/java-reference/nav/README.md) is a 2D occupancy grid of static field walls and structures, inflated outward by your robot's bumper radius so YAPL's pathfinder never plans a path through a wall. Loading it from `src/main/deploy/yapl/navgrid.json` lets you update field obstacles without recompiling Java.
 
 {% hint style="info" %}
 **WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
@@ -8,8 +8,8 @@ A [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) is a 2D occupancy g
 
 ## Key terms
 
-* **[`NavGrid`](../../api-reference/packages/yapl-core-nav.md):** 2D boolean grid (`cols x rows`) separating permanent static walls from temporary dynamic obstacles.
-* **[`NavGridJsonLoader`](../../api-reference/packages/yapl-core-nav.md):** Pure-Java parser that reads `navgrid.json` with zero third-party JSON dependencies.
+* **[`NavGrid`](../../api-reference/java-reference/nav/README.md):** 2D boolean grid (`cols x rows`) separating permanent static walls from temporary dynamic obstacles.
+* **[`NavGridJsonLoader`](../../api-reference/java-reference/nav/README.md):** Pure-Java parser that reads `navgrid.json` with zero third-party JSON dependencies.
 * **Deploy directory (`Filesystem.getDeployDirectory()`):** Folder WPILib copies onto **SystemCore** (or reads locally during desktop simulation).
 
 {% stepper %}
@@ -58,4 +58,4 @@ public final class FieldNavGridLoader {
 
 * **`NoSuchFileException` on SystemCore:** Move `navgrid.json` into `src/main/deploy/yapl/navgrid.json` and redeploy.
 * **Robot clips corners of field structures:** Inflate static obstacles by at least `hypot(length / 2, width / 2) + 0.05 m` (see [Alliance Flipping & NavGrid Inflation](../understanding/alliance-flipping-and-inflation.md)).
-* **Pathfinding feels sluggish:** Use `0.10 m` to `0.20 m` cells in `nodeSizeMeters` for sub-500 µs (microseconds) [`BitSetThetaStarPathfinder`](../../api-reference/packages/yapl-core-nav.md) queries.
+* **Pathfinding feels sluggish:** Use `0.10 m` to `0.20 m` cells in `nodeSizeMeters` for sub-500 µs (microseconds) [`BitSetThetaStarPathfinder`](../../api-reference/java-reference/nav/README.md) queries.

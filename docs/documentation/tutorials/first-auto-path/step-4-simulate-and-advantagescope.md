@@ -7,7 +7,7 @@ description: >-
 
 # Step 4: Simulate & View in AdvantageScope
 
-Before touching real hardware, run your robot in desktop simulation and watch [`MotionController`](../../../api-reference/packages/yapl-core.md) drive around obstacles in **AdvantageScope**.
+Before touching real hardware, run your robot in desktop simulation and watch [`MotionController`](../../../api-reference/java-reference/core/README.md) drive around obstacles in **AdvantageScope**.
 
 {% hint style="info" %}
 **WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
@@ -15,8 +15,8 @@ Before touching real hardware, run your robot in desktop simulation and watch [`
 
 ## Key terms on this page
 
-* **[`updateTelemetry()`](../../../api-reference/packages/yapl-core-telemetry.md):** Single zero-argument call (just like YAMS's `arm.updateTelemetry()` and `drive.updateTelemetry()`) that publishes NT4 / `DataLog` values and applies `HIGH`-verbosity live tuning.
-* **[`MotionState`](../../../api-reference/packages/yapl-core.md):** Current state of `MotionController` (`IDLE`, `FOLLOWING_POLYLINE`, `FOLLOWING_TRAJECTORY`, `CLOSE_IN_ALIGN`, `ARRIVED`, `STALLED`, `NO_PATH`).
+* **[`updateTelemetry()`](../../../api-reference/java-reference/telemetry/README.md):** Single zero-argument call (just like YAMS's `arm.updateTelemetry()` and `drive.updateTelemetry()`) that publishes NT4 / `DataLog` values and applies `HIGH`-verbosity live tuning.
+* **[`MotionState`](../../../api-reference/java-reference/core/README.md):** Current state of `MotionController` (`IDLE`, `FOLLOWING_POLYLINE`, `FOLLOWING_TRAJECTORY`, `CLOSE_IN_ALIGN`, `ARRIVED`, `STALLED`, `NO_PATH`).
 * **Cross-track error (`CrossTrackErrorMeters`):** Perpendicular distance in meters from the robot's current pose to the active path segment.
 
 {% stepper %}

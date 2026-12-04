@@ -9,7 +9,7 @@ Bugs in autonomous math are expensive to discover on a competition field. YAPL s
 ## Key terms
 
 * **Involution:** Flipping a Blue pose to Red and flipping it a second time returns the exact original Blue pose (`flip(flip(pose)) == pose`).
-* **Swept obstacle clearance:** Checking that every interpolated point between waypoints stays clear of blocked [`NavGrid`](../../api-reference/packages/yapl-core-nav.md) cells.
+* **Swept obstacle clearance:** Checking that every interpolated point between waypoints stays clear of blocked [`NavGrid`](../../api-reference/java-reference/nav/README.md) cells.
 * **Warm-JVM latency budget:** Timing hot-loop calls after Java's **JIT** (Just-In-Time) compiler warms up so you measure real SystemCore match performance (`< 500 µs/op`).
 
 {% stepper %}

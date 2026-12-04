@@ -21,19 +21,25 @@ This page walks you through installing YAPL into a **WPILib 2027** (`2027.0.0-al
 {% step %}
 ### Check your WPILib 2027 project toolchain
 
-Open your robot project's `build.gradle` and `gradle.properties` and confirm you are targeting **Java 25** and **GradleRIO `2027.0.0-alpha-8`** (which requires `frcYear` / `wpilibYear` set to `"2027_alpha7"` during the alpha toolchain).
+Open your robot project's `build.gradle` and `gradle.properties`. Confirm you are targeting **Java 25** and **GradleRIO `2027.0.0-alpha-8`** (which uses `frcYear` / `wpilibYear` set to `"2027_alpha7"` during the alpha toolchain).
 
 **Check it:** Run `./gradlew compileJava` in your project terminal. The build should finish with `BUILD SUCCESSFUL` before you add any vendor libraries.
 {% endstep %}
 
 {% step %}
-### Add the YAPL dependency
+### Install the YAPL vendordep
 
 Pick the tab matching your robot's command framework. **Commands v3** is recommended for all new 2027 SystemCore robots.
 
 {% tabs %}
 {% tab title="Commands v3 (Recommended)" %}
-Add the YASS Maven repository and `yapl-core` + `yapl-commands3` to `build.gradle`:
+In VS Code, open the Command Palette (`Ctrl+Shift+P`), run **WPILib: Manage Vendor Libraries** -> **Install new libraries (online)**, and paste:
+
+```text
+https://cdn.yassrobotics.com/yapl_commands3.json
+```
+
+Or add the Maven dependency directly in `build.gradle`:
 
 ```groovy
 repositories {
@@ -52,7 +58,13 @@ dependencies {
 {% endtab %}
 
 {% tab title="Commands v2 (Legacy)" %}
-Add the YASS Maven repository and `yapl-core` + `yapl-commands2` to `build.gradle`:
+In VS Code, open the Command Palette (`Ctrl+Shift+P`), run **WPILib: Manage Vendor Libraries** -> **Install new libraries (online)**, and paste:
+
+```text
+https://cdn.yassrobotics.com/yapl_commands2.json
+```
+
+Or add the Maven dependency directly in `build.gradle`:
 
 ```groovy
 repositories {
@@ -77,7 +89,7 @@ dependencies {
 {% step %}
 ### Verify imports in your editor
 
-Open `src/main/java/first/robot/Robot.java` (or your main robot class) and add a test import for [`yapl.core.MotionController`](../../api-reference/packages/yapl-core.md) and [`yapl.commands3.PathingCommands`](../../api-reference/packages/yapl-commands3.md).
+Open `src/main/java/first/robot/Robot.java` (or your main robot class) and add a test import for [`MotionController`](../../api-reference/java-reference/core/motion-controller.md) and [`PathingCommands`](../../api-reference/java-reference/commands/pathing-commands.md).
 
 **Check it:** Confirm VS Code shows zero red underlines and `./gradlew test` passes cleanly.
 {% endstep %}
@@ -85,10 +97,8 @@ Open `src/main/java/first/robot/Robot.java` (or your main robot class) and add a
 
 ## Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| `Could not find yapl:yapl-core:...` | Missing Maven repository URL or typo in version string | Confirm `https://cdn.yassrobotics.com/` (or `mavenLocal()` for local builds) is inside `repositories {}`. |
-| Vendordep conflict error between v2 and v3 | Both `yapl-commands2` and `yapl-commands3` are installed | Remove one of the two command modules; only one flavor may be active per robot project. |
-| `Unsupported class file major version 69` | Project JDK is older than Java 25 | Set `JavaLanguageVersion.of(25)` in `build.gradle` and install the WPILib 2027 JDK 25 toolchain. |
+* **`Could not find yapl:yapl-core:...`**: Check that `https://cdn.yassrobotics.com/` (or `mavenLocal()` for local builds) is inside `repositories {}`, and verify the version string.
+* **Vendordep conflict error between v2 and v3**: Remove one of `yapl_commands2.json` or `yapl_commands3.json` from `vendordeps/`. Only one command flavor may be active per robot project.
+* **`Unsupported class file major version 69`**: Set `JavaLanguageVersion.of(25)` in `build.gradle` and install the WPILib 2027 JDK 25 toolchain.
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+> **WPILib 2027 Coordinate System Transition:** YAPL retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will move exclusively to the WPILib 2027 SystemCore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue).

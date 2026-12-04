@@ -6,7 +6,7 @@ description: >-
 
 # Step 1: Wire Your DriveInterface
 
-YAPL does not care whether your swerve uses YAMS, YAGSL, Phoenix 6, or custom WPILib code. Instead, you connect your drivetrain through a single Java record called **[`DriveInterface`](../../../api-reference/packages/yapl-core.md)**.
+YAPL does not care whether your swerve uses YAMS, YAGSL, Phoenix 6, or custom WPILib code. Instead, you connect your drivetrain through a single Java record called **[`DriveInterface`](../../../api-reference/java-reference/core/README.md)**.
 
 ## Key Terms on This Page
 
@@ -31,7 +31,7 @@ Check that your swerve drivetrain class has these three methods (names may vary 
 {% step %}
 ### Create your `DriveInterface`
 
-Instantiate [`DriveInterface`](../../../api-reference/packages/yapl-core.md) once when setting up your robot in `first.robot`:
+Instantiate [`DriveInterface`](../../../api-reference/java-reference/core/README.md) once when setting up your robot in `first.robot`:
 
 ```java
 package first.robot;
@@ -53,7 +53,7 @@ public final class YaplDriveFactory {
 ```
 
 {% hint style="info" %}
-[`DriveInterface.stop()`](../../../api-reference/packages/yapl-core.md) automatically sends `new ChassisVelocities(0.0, 0.0, 0.0)` to your `driveRobotRelative` consumer whenever a YAPL command finishes or is canceled.
+[`DriveInterface.stop()`](../../../api-reference/java-reference/core/README.md) automatically sends `new ChassisVelocities(0.0, 0.0, 0.0)` to your `driveRobotRelative` consumer whenever a YAPL command finishes or is canceled.
 {% endhint %}
 
 **Check it:** Run `./gradlew compileJava`. The project compiles with zero errors and calling `driveInterface.stop()` zeroes all swerve module speeds in simulation.
@@ -65,6 +65,6 @@ public final class YaplDriveFactory {
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
 | Robot drives in circles or wrong heading when commanded straight | Passed a field-relative drive method instead of robot-relative | Wire `driveRobotRelative` (convert field-relative speeds to robot-relative inside your swerve class only for driver joystick control). |
-| `NullPointerException` when creating [`DriveInterface`](../../../api-reference/packages/yapl-core.md) | One of the three method references is `null` | Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`. |
+| `NullPointerException` when creating [`DriveInterface`](../../../api-reference/java-reference/core/README.md) | One of the three method references is `null` | Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`. |
 
 > **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

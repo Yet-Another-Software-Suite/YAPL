@@ -13,8 +13,8 @@ Now connect your [`MotionController`](step-2-controller-and-navgrid.md) and [`Dr
 
 * **Commands v3 (`first.robot.Robot`):** WPILib 2027's coroutine command framework. Subsystems and bindings live directly in `first.robot.Robot` (there is no `RobotContainer` class), and cleanup runs inside `.whenCanceled(...)`.
 * **Mechanism (Commands v3):** WPILib 2027's requirement handle that ensures only one command controls your swerve drivetrain at a time.
-* **[`MotionConstraints`](../../../api-reference/packages/yapl-core.md):** Velocity, acceleration, and arrival tolerance limits passed into each path command.
-* **[`NamedCommands`](../../../api-reference/packages/yapl-commands3.md):** YAPL's unified command registry so you can also fire intake/arm/shooter commands along paths.
+* **[`MotionConstraints`](../../../api-reference/java-reference/core/README.md):** Velocity, acceleration, and arrival tolerance limits passed into each path command.
+* **[`NamedCommands`](../../../api-reference/java-reference/commands/pathing-commands.md):** YAPL's unified command registry so you can also fire intake/arm/shooter commands along paths.
 
 {% stepper %}
 {% step %}
@@ -105,7 +105,7 @@ Bind your teleop align button with `whileTrue(...)` (not `onTrue(...)`) so the d
 
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
-| Robot keeps creeping after canceling a path | Cleanup hook did not stop the drivetrain | Use [`PathingCommands.pathfindToPose(...)`](../../../api-reference/packages/yapl-commands3.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically. |
+| Robot keeps creeping after canceling a path | Cleanup hook did not stop the drivetrain | Use [`PathingCommands.pathfindToPose(...)`](../../../api-reference/java-reference/commands/pathing-commands.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically. |
 | Teleop joystick fights the auto-align command | Drive default command and YAPL command do not share the same `Mechanism` requirement | Pass the exact same `Mechanism` (Commands v3) or `Subsystem` (Commands v2) into both commands. |
 
 > **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

@@ -12,13 +12,13 @@ On a swerve drivetrain, translation (X and Y) and rotation (heading) are indepen
 ## Key Terms on This Page
 
 * **Rotation override (`Supplier<OptionalDouble>`):** A callback returning an optional angular velocity in **radians per second** (`OptionalDouble.of(omegaRadPerSec)`). Return `OptionalDouble.empty()` to hand heading control back to YAPL's planned goal heading.
-* **[`PolarDriveToPose`](../../api-reference/packages/yapl-core-control.md):** YAPL's close-in arrival controller. `isArrived()` automatically respects an active rotation override so the robot does not hang waiting for the original path heading while you are actively aiming elsewhere.
+* **[`PolarDriveToPose`](../../api-reference/java-reference/control/README.md):** YAPL's close-in arrival controller. `isArrived()` automatically respects an active rotation override so the robot does not hang waiting for the original path heading while you are actively aiming elsewhere.
 
 {% stepper %}
 {% step %}
 ### Register a rotation override supplier
 
-Pass a `Supplier<OptionalDouble>` into [`MotionController.setRotationOverride(...)`](../../api-reference/packages/yapl-core.md):
+Pass a `Supplier<OptionalDouble>` into [`MotionController.setRotationOverride(...)`](../../api-reference/java-reference/core/README.md):
 
 ```java
 import java.util.OptionalDouble;
@@ -39,7 +39,7 @@ controller.setRotationOverride(
     });
 ```
 
-**Check it:** Enable a target lock in simulation while running [`PathingCommands.pathfindToPose(...)`](../../api-reference/packages/yapl-commands3.md). The robot follows the exact same X/Y path around obstacles while smoothly rotating to face the target.
+**Check it:** Enable a target lock in simulation while running [`PathingCommands.pathfindToPose(...)`](../../api-reference/java-reference/commands/pathing-commands.md). The robot follows the exact same X/Y path around obstacles while smoothly rotating to face the target.
 {% endstep %}
 
 {% step %}

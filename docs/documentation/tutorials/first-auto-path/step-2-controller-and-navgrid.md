@@ -12,9 +12,9 @@ With [`DriveInterface`](step-1-drive-interface.md) ready, you now load your fiel
 ## Key terms on this page
 
 * **[`NavGrid`](../../how-to/load-navgrid-json.md):** A 2D grid of field cells (`0.10 m` to `0.25 m` squares) marking where static field walls live.
-* **[`NavGridJsonLoader`](../../../api-reference/packages/yapl-core-nav.md):** Zero-dependency parser that loads `navgrid.json` from your `src/main/deploy/` folder at startup.
+* **[`NavGridJsonLoader`](../../../api-reference/java-reference/nav/README.md):** Zero-dependency parser that loads `navgrid.json` from your `src/main/deploy/` folder at startup.
 * **Obstacle inflation:** Expanding every static wall outward by your robot's half-diagonal bumper radius plus a small margin so your bumpers never clip a wall.
-* **[`TelemetryVerbosity`](../../../api-reference/packages/yapl-core-telemetry.md):** Controls how much data YAPL publishes to NT4 (`LOW`, `MID`, or `HIGH` with live tuning), matching YAMS.
+* **[`TelemetryVerbosity`](../../../api-reference/java-reference/telemetry/README.md):** Controls how much data YAPL publishes to NT4 (`LOW`, `MID`, or `HIGH` with live tuning), matching YAMS.
 * **`warmup()`:** Pre-runs Java's JIT compiler at boot so your first autonomous path has zero cold-start lag.
 
 <figure><img src="../../.gitbook/assets/yapl-standalone-architecture.png" alt="YAPL controller pipeline from goal pose through BitSet Theta* pathfinder, PolylineFollower, PolarDriveToPose, and CbfObstacleFilter to DriveInterface"><figcaption><p>MotionController coordinates pathfinding, polyline cruising, close-in alignment, and CBF obstacle clamping in one loop.</p></figcaption></figure>
@@ -52,7 +52,7 @@ Need to add a quick obstacle in code for a unit test? You can still call `navGri
 {% step %}
 ### Build `MotionController` with telemetry and call `warmup()`
 
-Wire [`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../understanding/alliance-flipping-and-inflation.md), [`PolylineFollower`](../../../api-reference/packages/yapl-core-control.md), [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md), and [`CbfObstacleFilter`](../../../api-reference/packages/yapl-core-safety.md), then attach `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` and call `warmup()`:
+Wire [`BitSetThetaStarPathfinder`](../../../api-reference/java-reference/nav/README.md), [`AllianceFlipper`](../../understanding/alliance-flipping-and-inflation.md), [`PolylineFollower`](../../../api-reference/java-reference/control/README.md), [`PolarDriveToPose`](../../../api-reference/java-reference/control/README.md), and [`CbfObstacleFilter`](../../../api-reference/java-reference/safety/README.md), then attach `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` and call `warmup()`:
 
 ```java
 package first.robot;

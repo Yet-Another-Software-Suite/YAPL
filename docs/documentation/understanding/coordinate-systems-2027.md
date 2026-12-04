@@ -29,7 +29,7 @@ Because `(0, 0)` sits at the center of the field, flipping poses to the opposing
 
 ## Converting between legacy `BLUE_WALL` and `CENTER_RED`
 
-For a field of length `L` and width `W`, [`FieldCoordinateSystem`](../../api-reference/packages/yapl-core.md) provides exact round-trip conversions (`x_c = L/2 - x_b`, `y_c = W/2 - y_b`, `theta_c = theta_b + pi`):
+For a field of length `L` and width `W`, [`FieldCoordinateSystem`](../../api-reference/java-reference/core/README.md) provides exact round-trip conversions (`x_c = L/2 - x_b`, `y_c = W/2 - y_b`, `theta_c = theta_b + pi`):
 
 ```java
 // Fragment inside robot initialization
