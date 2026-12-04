@@ -69,9 +69,7 @@ Feed your waypoint list into [`AutoHandoffGenerator.generate(...)`](../../api-re
 
 ## Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| Robot feels sluggish right after enabling | Forgot to call `limiter.reset(vx, vy, omega)` when switching from manual to auto | Seed `limiter.reset(...)` with measured chassis speeds on mode transitions. |
-| Cached path drives into a newly stalled robot | `setObstacleEpoch(...)` was not incremented after updating [`NavGrid`](../../api-reference/java-reference/nav/README.md) | Increment the obstacle epoch every time [`DisabledRobotObstaclePromoter.stampIntoNavGrid(...)`](../../api-reference/java-reference/nav/README.md) changes blocked cells. |
+* **Robot feels sluggish right after enabling** - Likely Cause: Forgot to call `limiter.reset(vx, vy, omega)` when switching from manual to auto; Fix: Seed `limiter.reset(...)` with measured chassis speeds on mode transitions.
+* **Cached path drives into a newly stalled robot** - Likely Cause: `setObstacleEpoch(...)` was not incremented after updating [`NavGrid`](../../api-reference/java-reference/nav/README.md); Fix: Increment the obstacle epoch every time [`DisabledRobotObstaclePromoter.stampIntoNavGrid(...)`](../../api-reference/java-reference/nav/README.md) changes blocked cells.
 
 > **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

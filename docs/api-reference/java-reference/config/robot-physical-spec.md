@@ -15,9 +15,7 @@ import yapl.core.config.RobotPhysicalSpec;
 
 ## Helper methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `isLeftRightSymmetric()` | `boolean` | `true` when FL/FR and BL/BR module coordinates are symmetric within `1e-6 m` |
-| `externalBumperFrontMeters()` | `double` | Distance from robot center to front bumper edge |
-| `externalBumperBackMeters()` | `double` | Distance from robot center to rear bumper edge |
-| `externalBumperSideMeters()` | `double` | Distance from robot center to side bumper edge |
+* **`isLeftRightSymmetric()`** - Returns: `boolean`; Description: `true` when FL/FR and BL/BR module coordinates are symmetric within `1e-6 m`
+* **`externalBumperFrontMeters()`** - Returns: `double`; Description: Distance from robot center to front bumper edge
+* **`externalBumperBackMeters()`** - Returns: `double`; Description: Distance from robot center to rear bumper edge
+* **`externalBumperSideMeters()`** - Returns: `double`; Description: Distance from robot center to side bumper edge

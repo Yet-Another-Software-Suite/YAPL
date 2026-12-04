@@ -62,9 +62,7 @@ public final class YaplDriveFactory {
 
 ## Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| Robot drives in circles or wrong heading when commanded straight | Passed a field-relative drive method instead of robot-relative | Wire `driveRobotRelative` (convert field-relative speeds to robot-relative inside your swerve class only for driver joystick control). |
-| `NullPointerException` when creating [`DriveInterface`](../../../api-reference/java-reference/core/README.md) | One of the three method references is `null` | Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`. |
+* **Robot drives in circles or wrong heading when commanded straight** - Likely Cause: Passed a field-relative drive method instead of robot-relative; Fix: Wire `driveRobotRelative` (convert field-relative speeds to robot-relative inside your swerve class only for driver joystick control).
+* **`NullPointerException` when creating [`DriveInterface`](../../../api-reference/java-reference/core/README.md)** - Likely Cause: One of the three method references is `null`; Fix: Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`.
 
 > **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

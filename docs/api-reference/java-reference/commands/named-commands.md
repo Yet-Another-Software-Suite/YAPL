@@ -11,13 +11,11 @@ import yapl.commands3.NamedCommands;
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `register(String name, Supplier<Command> commandFactory)` | `void` | Registers a command factory under `name` |
-| `create(String name)` | `Optional<Command>` | Instantiates a fresh command for `name` if registered |
-| `bindAllTo(BiConsumer<String, Command> registrar)` | `int` | Exports every registered command to an external registrar |
-| `clear()` | `void` | Removes all registered commands (useful in unit tests) |
-| `fireTriggered(EventTracker tracker, double progressRatio, double remainingDistM, double elapsedSec, Pose2d pose, Consumer<Command> scheduler)` | `int` | Evaluates `tracker` and passes each newly triggered command to `scheduler` |
+* **`register(String name, Supplier<Command> commandFactory)`** - Returns: `void`; Description: Registers a command factory under `name`
+* **`create(String name)`** - Returns: `Optional<Command>`; Description: Instantiates a fresh command for `name` if registered
+* **`bindAllTo(BiConsumer<String, Command> registrar)`** - Returns: `int`; Description: Exports every registered command to an external registrar
+* **`clear()`** - Returns: `void`; Description: Removes all registered commands (useful in unit tests)
+* **`fireTriggered(EventTracker tracker, double progressRatio, double remainingDistM, double elapsedSec, Pose2d pose, Consumer<Command> scheduler)`** - Returns: `int`; Description: Evaluates `tracker` and passes each newly triggered command to `scheduler`
 
 ## Example
 

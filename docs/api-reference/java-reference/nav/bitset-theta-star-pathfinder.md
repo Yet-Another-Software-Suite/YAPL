@@ -18,10 +18,8 @@ public BitSetThetaStarPathfinder(NavGrid grid)
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `warmup()` | `void` | Runs dummy searches to warm up JVM JIT compilation |
-| `findPath(Translation2d start, Translation2d goal)` | `Optional<List<Translation2d>>` | Plans a path respecting both static and dynamic obstacles |
-| `findPathStaticOnly(Translation2d start, Translation2d goal)` | `Optional<List<Translation2d>>` | Plans a path using only static field obstacles |
-| `findPathWithStaticFallback(Translation2d start, Translation2d goal, double maxDetourOverheadMeters)` | `Optional<List<Translation2d>>` | Uses dynamic path unless blocked or longer than static path + overhead |
-| `polylineLength(List<Translation2d> waypoints)` | `double` | Static utility returning total Euclidean path length in meters |
+* **`warmup()`** - Returns: `void`; Description: Runs dummy searches to warm up JVM JIT compilation
+* **`findPath(Translation2d start, Translation2d goal)`** - Returns: `Optional<List<Translation2d>>`; Description: Plans a path respecting both static and dynamic obstacles
+* **`findPathStaticOnly(Translation2d start, Translation2d goal)`** - Returns: `Optional<List<Translation2d>>`; Description: Plans a path using only static field obstacles
+* **`findPathWithStaticFallback(Translation2d start, Translation2d goal, double maxDetourOverheadMeters)`** - Returns: `Optional<List<Translation2d>>`; Description: Uses dynamic path unless blocked or longer than static path + overhead
+* **`polylineLength(List<Translation2d> waypoints)`** - Returns: `double`; Description: Static utility returning total Euclidean path length in meters

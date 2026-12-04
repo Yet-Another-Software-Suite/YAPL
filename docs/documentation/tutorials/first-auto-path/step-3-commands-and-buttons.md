@@ -62,7 +62,7 @@ public final class RobotPaths {
 
 {% tab title="Commands v2 (Legacy)" %}
 ```java
-package frc.robot;
+package first.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
@@ -103,9 +103,7 @@ Bind your teleop align button with `whileTrue(...)` (not `onTrue(...)`) so the d
 
 ## Troubleshooting
 
-| Symptom | Likely Cause | Fix |
-| --- | --- | --- |
-| Robot keeps creeping after canceling a path | Cleanup hook did not stop the drivetrain | Use [`PathingCommands.pathfindToPose(...)`](../../../api-reference/java-reference/commands/pathing-commands.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically. |
-| Teleop joystick fights the auto-align command | Drive default command and YAPL command do not share the same `Mechanism` requirement | Pass the exact same `Mechanism` (Commands v3) or `Subsystem` (Commands v2) into both commands. |
+* **Robot keeps creeping after canceling a path** - Likely Cause: Cleanup hook did not stop the drivetrain; Fix: Use [`PathingCommands.pathfindToPose(...)`](../../../api-reference/java-reference/commands/pathing-commands.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically.
+* **Teleop joystick fights the auto-align command** - Likely Cause: Drive default command and YAPL command do not share the same `Mechanism` requirement; Fix: Pass the exact same `Mechanism` (Commands v3) or `Subsystem` (Commands v2) into both commands.
 
 > **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
