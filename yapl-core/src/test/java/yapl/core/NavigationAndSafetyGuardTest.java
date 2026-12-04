@@ -21,7 +21,7 @@ import yapl.core.nav.BoundedPathCache;
 import yapl.core.nav.NavGrid;
 import yapl.core.safety.CbfObstacleFilter;
 
-class YaplAuditFixesNov29Test {
+class NavigationAndSafetyGuardTest {
 
   @Test
   void thetaStarDoesNotCutThroughTouchingDiagonalObstacleCorners() {

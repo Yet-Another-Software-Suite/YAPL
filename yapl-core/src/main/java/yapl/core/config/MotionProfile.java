@@ -3,6 +3,16 @@
 
 package yapl.core.config;
 
+import java.util.Objects;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Voltage;
+
 /**
  * Immutable default motion limits and completion tolerances for standalone YAPL.
  *
@@ -46,6 +56,47 @@ public record MotionProfile(
     requirePositiveFinite(endTranslationToleranceMeters, "endTranslationToleranceMeters");
     requirePositiveFinite(endRotationToleranceRad, "endRotationToleranceRad");
     requirePositiveFinite(intermediateHandoffRadiusMeters, "intermediateHandoffRadiusMeters");
+  }
+
+  /** Creates a motion profile from strongly typed WPILib measures using default tolerances. */
+  public static MotionProfile of(
+      LinearVelocity maxLinearVelocity,
+      LinearAcceleration maxLinearAcceleration,
+      AngularVelocity maxAngularVelocity,
+      AngularAcceleration maxAngularAcceleration) {
+    return of(
+        maxLinearVelocity,
+        maxLinearAcceleration,
+        maxAngularVelocity,
+        maxAngularAcceleration,
+        Units.Volts.of(DEFAULT_NOMINAL_VOLTAGE),
+        Units.Meters.of(DEFAULT_END_TRANSLATION_TOLERANCE_METERS),
+        Units.Radians.of(DEFAULT_END_ROTATION_TOLERANCE_RAD),
+        Units.Meters.of(DEFAULT_INTERMEDIATE_HANDOFF_RADIUS_METERS));
+  }
+
+  /** Creates a motion profile from strongly typed WPILib measures for all physical quantities. */
+  public static MotionProfile of(
+      LinearVelocity maxLinearVelocity,
+      LinearAcceleration maxLinearAcceleration,
+      AngularVelocity maxAngularVelocity,
+      AngularAcceleration maxAngularAcceleration,
+      Voltage nominalVoltage,
+      Distance endTranslationTolerance,
+      Angle endRotationTolerance,
+      Distance intermediateHandoffRadius) {
+    return new MotionProfile(
+        Objects.requireNonNull(maxLinearVelocity, "maxLinearVelocity").in(Units.MetersPerSecond),
+        Objects.requireNonNull(maxLinearAcceleration, "maxLinearAcceleration")
+            .in(Units.MetersPerSecondPerSecond),
+        Objects.requireNonNull(maxAngularVelocity, "maxAngularVelocity").in(Units.RadiansPerSecond),
+        Objects.requireNonNull(maxAngularAcceleration, "maxAngularAcceleration")
+            .in(Units.RadiansPerSecondPerSecond),
+        Objects.requireNonNull(nominalVoltage, "nominalVoltage").in(Units.Volts),
+        Objects.requireNonNull(endTranslationTolerance, "endTranslationTolerance").in(Units.Meters),
+        Objects.requireNonNull(endRotationTolerance, "endRotationTolerance").in(Units.Radians),
+        Objects.requireNonNull(intermediateHandoffRadius, "intermediateHandoffRadius")
+            .in(Units.Meters));
   }
 
   /** Returns default maximum angular velocity in degrees per second. */

@@ -17,7 +17,7 @@ import yapl.core.control.PolarDriveToPose;
 import yapl.core.safety.CbfObstacleFilter;
 import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
 
-final class YaplMathControlAuditTest {
+final class CbfOverlapAndPolarDriveArrivalTest {
 
   @Test
   void cbfObstacleFilterFailsClosedOnExactCenterOverlap() {

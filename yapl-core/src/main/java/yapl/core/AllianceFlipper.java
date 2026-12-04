@@ -7,6 +7,8 @@ import java.util.Objects;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Distance;
 
 /**
  * Symmetric field-coordinate alliance flipper supporting 180-degree rotational, X-mirror, and
@@ -34,6 +36,24 @@ public final class AllianceFlipper {
     this.fieldLengthMeters = fieldLengthMeters;
     this.fieldWidthMeters = fieldWidthMeters;
     this.mode = Objects.requireNonNull(mode, "mode must not be null");
+  }
+
+  /** Creates an alliance flipper using strongly typed WPILib {@link Distance} dimensions. */
+  public AllianceFlipper(Distance fieldLength, Distance fieldWidth, FlipMode mode) {
+    this(
+        Objects.requireNonNull(fieldLength, "fieldLength must not be null").in(Units.Meters),
+        Objects.requireNonNull(fieldWidth, "fieldWidth must not be null").in(Units.Meters),
+        mode);
+  }
+
+  /** Returns the field length as a WPILib {@link Distance}. */
+  public Distance fieldLength() {
+    return Units.Meters.of(fieldLengthMeters);
+  }
+
+  /** Returns the field width as a WPILib {@link Distance}. */
+  public Distance fieldWidth() {
+    return Units.Meters.of(fieldWidthMeters);
   }
 
   public Translation2d flip(Translation2d point) {
