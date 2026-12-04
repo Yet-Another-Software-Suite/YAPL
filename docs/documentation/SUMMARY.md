@@ -22,10 +22,6 @@
 * [How do I limit coupled swerve acceleration, cache paths, and auto-generate corner handoffs?](how-to/coupled-accel-and-path-cache.md)
 * [How do I verify alliance-flip symmetry, swept clearance, and loop budgets in CI?](how-to/testing-and-ci-invariants.md)
 
-* [How do I migrate from PathPlanner to YAPL?](how-to/migrating-from-pathplanner.md)
-* [How do I run mid-path events and triggers?](how-to/path-events-and-triggers.md)
-* [How do I import YAGSL and YAMS swerve configs?](how-to/yagsl-and-yams-import.md)
-
 ## Understanding
 
 * [How the Pure-FSM & Polyline Follower Work](understanding/pure-fsm-and-polyline-following.md)
