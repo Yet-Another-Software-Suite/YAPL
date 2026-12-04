@@ -20,8 +20,8 @@ import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.BitSetThetaStarPathfinder;
 import yapl.core.nav.NavGrid;
-import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
 import yapl.core.safety.CbfObstacleFilter;
+import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
 
 class MotionControllerTest {
   @Test

@@ -610,8 +610,7 @@ public final class PathingConfig {
       ConfigCompletenessReport report = inspectCompleteness();
       if (!report.isComplete()) {
         throw new IllegalStateException(
-            "Cannot build PathingConfig with missing required fields:\n"
-                + report.formatSummary());
+            "Cannot build PathingConfig with missing required fields:\n" + report.formatSummary());
       }
 
       MotionProfile motion =

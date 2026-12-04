@@ -33,8 +33,8 @@ public final class YagslConfigImporter {
    * physical, module-location, motor, and PID value onto {@code builder}.
    */
   @SuppressWarnings("unchecked")
-  public static PathingConfig.Builder importInto(
-      Path swerveDir, PathingConfig.Builder builder) throws IOException {
+  public static PathingConfig.Builder importInto(Path swerveDir, PathingConfig.Builder builder)
+      throws IOException {
     Objects.requireNonNull(swerveDir, "swerveDir must not be null");
     Objects.requireNonNull(builder, "builder must not be null");
 
