@@ -92,7 +92,7 @@ subprojects {
     }
 }
 
-tasks.register('build') {
+tasks.named('build') {
     dependsOn 'vendordepJsons', subprojects.collect { "${it.path}:build" }
 }
 
