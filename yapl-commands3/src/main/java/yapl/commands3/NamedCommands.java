@@ -10,21 +10,21 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.wpilib.command3.Command;
 import org.wpilib.math.geometry.Pose2d;
-import yapl.core.events.YaplEventRegistry;
-import yapl.core.events.YaplEventTracker;
+import yapl.core.events.EventRegistry;
+import yapl.core.events.EventTracker;
 
 /**
  * Unified WPILib 2027 Commands v3 registry for named mechanism commands in standalone YAPL.
  *
  * <p>Register each mechanism action once via {@link #register(String, Supplier)}, then dispatch
- * triggered events with {@link #fireTriggered(YaplEventTracker, double, double, double, Pose2d,
+ * triggered events with {@link #fireTriggered(EventTracker, double, double, double, Pose2d,
  * Consumer)} or export registered entries via {@link #bindAllTo(BiConsumer)}.
  */
-public final class YaplNamedCommands {
+public final class NamedCommands {
 
-  private static final YaplEventRegistry<Command> GLOBAL = new YaplEventRegistry<>();
+  private static final EventRegistry<Command> GLOBAL = new EventRegistry<>();
 
-  private YaplNamedCommands() {}
+  private NamedCommands() {}
 
   /** Registers a named Commands v3 factory once for use across YAPL paths. */
   public static void register(String name, Supplier<Command> commandFactory) {
@@ -53,7 +53,7 @@ public final class YaplNamedCommands {
    * @return number of newly triggered commands dispatched
    */
   public static int fireTriggered(
-      YaplEventTracker tracker,
+      EventTracker tracker,
       double progressRatio,
       double remainingDistanceMeters,
       double elapsedSeconds,

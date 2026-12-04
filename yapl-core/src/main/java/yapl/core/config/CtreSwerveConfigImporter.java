@@ -15,7 +15,7 @@ import org.wpilib.units.measure.LinearVelocity;
  * Lightweight, zero-dependency reflective importer that extracts physical drivetrain constants from
  * CTRE Phoenix 6 {@code TunerConstants} ({@code SwerveModuleConstants} instances for {@code
  * FrontLeft}, {@code FrontRight}, {@code BackLeft}, and {@code BackRight}) into a {@link
- * YaplUniversalConfig.Builder}.
+ * PathingConfig.Builder}.
  *
  * <p>Uses reflection against CTRE's public {@code SwerveModuleConstants} fields so {@code
  * yapl-core} never requires a compile-time Phoenix 6 dependency.
@@ -28,12 +28,12 @@ public final class CtreSwerveConfigImporter {
    * Extracts module X/Y locations, wheel radius, drive gear ratio, slip current limit, and speed at
    * 12 V from four CTRE {@code SwerveModuleConstants} instances.
    */
-  public static YaplUniversalConfig.Builder importInto(
+  public static PathingConfig.Builder importInto(
       Object frontLeft,
       Object frontRight,
       Object backLeft,
       Object backRight,
-      YaplUniversalConfig.Builder builder) {
+      PathingConfig.Builder builder) {
     Objects.requireNonNull(frontLeft, "frontLeft must not be null");
     Objects.requireNonNull(frontRight, "frontRight must not be null");
     Objects.requireNonNull(backLeft, "backLeft must not be null");

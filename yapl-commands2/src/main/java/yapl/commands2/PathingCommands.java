@@ -11,15 +11,15 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.system.Timer;
 import yapl.core.DriveInterface;
 import yapl.core.MotionConstraints;
-import yapl.core.YaplMotionController;
+import yapl.core.MotionController;
 import yapl.core.trajectory.TrajectorySource;
 
-/** Thin WPILib Commands v2 wrapper around {@link YaplMotionController}. */
-public final class YaplCommands2 {
-  private YaplCommands2() {}
+/** Thin WPILib Commands v2 wrapper around {@link MotionController}. */
+public final class PathingCommands {
+  private PathingCommands() {}
 
   public static Command pathfindToPose(
-      YaplMotionController controller,
+      MotionController controller,
       DriveInterface drive,
       Subsystem driveSubsystem,
       Pose2d blueOriginGoal,
@@ -55,7 +55,7 @@ public final class YaplCommands2 {
   }
 
   public static Command driveToPose(
-      YaplMotionController controller,
+      MotionController controller,
       DriveInterface drive,
       Subsystem driveSubsystem,
       Pose2d blueOriginGoal,
@@ -87,7 +87,7 @@ public final class YaplCommands2 {
   }
 
   public static Command followTrajectory(
-      YaplMotionController controller,
+      MotionController controller,
       DriveInterface drive,
       Subsystem driveSubsystem,
       TrajectorySource trajectory,

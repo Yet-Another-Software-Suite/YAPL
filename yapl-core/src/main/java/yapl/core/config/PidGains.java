@@ -11,17 +11,17 @@ package yapl.core.config;
  * @param kD derivative gain (finite, &gt;= 0)
  * @param iZone integral accumulation zone (finite, &gt;= 0; 0 disables clamping)
  */
-public record YaplPidGains(double kP, double kI, double kD, double iZone) {
+public record PidGains(double kP, double kI, double kD, double iZone) {
 
   /** All-zero gains constant. */
-  public static final YaplPidGains ZERO = new YaplPidGains(0.0, 0.0, 0.0, 0.0);
+  public static final PidGains ZERO = new PidGains(0.0, 0.0, 0.0, 0.0);
 
   /** Creates PID gains with {@code iZone = 0.0}. */
-  public YaplPidGains(double kP, double kI, double kD) {
+  public PidGains(double kP, double kI, double kD) {
     this(kP, kI, kD, 0.0);
   }
 
-  public YaplPidGains {
+  public PidGains {
     requireNonNegativeFinite(kP, "kP");
     requireNonNegativeFinite(kI, "kI");
     requireNonNegativeFinite(kD, "kD");

@@ -16,8 +16,8 @@ import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
 import yapl.core.AllianceFlipper;
 import yapl.core.MotionConstraints;
-import yapl.core.YaplMotionController;
-import yapl.core.YaplMotionController.MotionState;
+import yapl.core.MotionController.MotionState;
+import yapl.core.MotionController;
 import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.BitSetThetaStarPathfinder;
@@ -25,10 +25,10 @@ import yapl.core.nav.DynamicPathFollower;
 import yapl.core.nav.NavGrid;
 import yapl.core.safety.CbfObstacleFilter;
 
-class YaplTelemetryLoopTest {
-  private static YaplMotionController createController() {
+class PathingTelemetryLoopTest {
+  private static MotionController createController() {
     NavGrid grid = new NavGrid(16.54, 8.07, 0.25);
-    return new YaplMotionController(
+    return new MotionController(
         new BitSetThetaStarPathfinder(grid),
         PolylineFollower.defaultSwerve(),
         PolarDriveToPose.defaultSwerve(),
@@ -40,7 +40,7 @@ class YaplTelemetryLoopTest {
   @Test
   void yaplMotionControllerWithTelemetryUpdatesNt4AndAppliesHighVerbosityLiveTuning() {
     String tableName = "YAPL_Test_High_" + System.nanoTime();
-    YaplMotionController controller =
+    MotionController controller =
         createController().withTelemetry(tableName, TelemetryVerbosity.HIGH);
 
     controller.startPathfindToPose(
@@ -66,7 +66,7 @@ class YaplTelemetryLoopTest {
   @Test
   void lowVerbosityTelemetryIgnoresLiveTuningOverrides() {
     String tableName = "YAPL_Test_Low_" + System.nanoTime();
-    YaplMotionController controller =
+    MotionController controller =
         createController().withTelemetry(tableName, TelemetryVerbosity.LOW);
 
     controller.startDriveToPose(
@@ -107,7 +107,7 @@ class YaplTelemetryLoopTest {
   @Test
   void legacyYaplTelemetryPublishRemainsBackwardsCompatible() {
     String tableName = "YAPL_Test_Legacy_" + System.nanoTime();
-    try (YaplTelemetry telemetry = new YaplTelemetry(tableName)) {
+    try (PathingTelemetry telemetry = new PathingTelemetry(tableName)) {
       assertEquals(TelemetryVerbosity.LOW, telemetry.getVerbosity());
       telemetry.publish(MotionState.ARRIVED, new Pose2d(2.0, 3.0, new Rotation2d()), 0.01, 0.005);
       NetworkTable table = NetworkTableInstance.getDefault().getTable(tableName);

@@ -19,13 +19,13 @@ import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.networktables.StringPublisher;
 import org.wpilib.networktables.StructPublisher;
 import yapl.core.MotionConstraints;
-import yapl.core.YaplMotionController.MotionState;
+import yapl.core.MotionController.MotionState;
 
 /**
  * Publishes YAPL state, poses, commanded velocities, and replan metrics to NT4 for AdvantageScope,
  * with optional WPILib {@link DataLog} logging and {@link TelemetryVerbosity#HIGH} live tuning.
  */
-public final class YaplTelemetry implements AutoCloseable {
+public final class PathingTelemetry implements AutoCloseable {
   private final TelemetryVerbosity verbosity;
 
   private final StructPublisher<Pose2d> goalPosePub;
@@ -59,19 +59,19 @@ public final class YaplTelemetry implements AutoCloseable {
   private final IntegerLogEntry totalReplansLog;
   private final DoubleLogEntry replanLatencyUsLog;
 
-  public YaplTelemetry(String tableName) {
+  public PathingTelemetry(String tableName) {
     this(tableName, TelemetryVerbosity.LOW, null);
   }
 
-  public YaplTelemetry(String tableName, DataLog dataLog) {
+  public PathingTelemetry(String tableName, DataLog dataLog) {
     this(tableName, TelemetryVerbosity.LOW, dataLog);
   }
 
-  public YaplTelemetry(String tableName, TelemetryVerbosity verbosity) {
+  public PathingTelemetry(String tableName, TelemetryVerbosity verbosity) {
     this(tableName, verbosity, null);
   }
 
-  public YaplTelemetry(String tableName, TelemetryVerbosity verbosity, DataLog dataLog) {
+  public PathingTelemetry(String tableName, TelemetryVerbosity verbosity, DataLog dataLog) {
     Objects.requireNonNull(tableName, "tableName must not be null");
     this.verbosity = Objects.requireNonNull(verbosity, "verbosity must not be null");
     NetworkTable table = NetworkTableInstance.getDefault().getTable(tableName);

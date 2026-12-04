@@ -15,11 +15,11 @@ import org.junit.jupiter.api.Test;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 
-class YaplPathEventsAndRegistryTest {
+class PathEventsAndRegistryTest {
 
   @Test
   void registryExportsAllRegisteredCommandsToMultipleReceivers() {
-    YaplEventRegistry<String> registry = new YaplEventRegistry<>();
+    EventRegistry<String> registry = new EventRegistry<>();
     registry
         .register("deployIntake", () -> "INTAKE_CMD")
         .register("spinUpShooter", () -> "SHOOTER_CMD");
@@ -37,13 +37,13 @@ class YaplPathEventsAndRegistryTest {
   @Test
   void trackerFiresProgressDistanceTimeAndPoseEventsExactlyOnce() {
     Pose2d scoreZone = new Pose2d(5.0, 4.0, new Rotation2d());
-    YaplEventTracker tracker =
-        new YaplEventTracker(
+    EventTracker tracker =
+        new EventTracker(
             List.of(
-                YaplPathEvent.atTime(0.0, "deployIntake"),
-                YaplPathEvent.atProgress(0.4, "spinUpShooter"),
-                YaplPathEvent.atRemainingDistance(1.5, "raiseArm"),
-                YaplPathEvent.atPose(scoreZone, 0.35, "releasePiece")));
+                PathEvent.atTime(0.0, "deployIntake"),
+                PathEvent.atProgress(0.4, "spinUpShooter"),
+                PathEvent.atRemainingDistance(1.5, "raiseArm"),
+                PathEvent.atPose(scoreZone, 0.35, "releasePiece")));
 
     List<String> fired = new ArrayList<>();
     tracker.update(0.05, 4.0, 0.02, new Pose2d(1.0, 1.0, new Rotation2d()), fired::add);
@@ -66,11 +66,11 @@ class YaplPathEventsAndRegistryTest {
 
   @Test
   void pathEventRejectsInvalidThresholds() {
-    assertThrows(IllegalArgumentException.class, () -> YaplPathEvent.atProgress(1.5, "bad"));
+    assertThrows(IllegalArgumentException.class, () -> PathEvent.atProgress(1.5, "bad"));
     assertThrows(
-        IllegalArgumentException.class, () -> YaplPathEvent.atRemainingDistance(-0.1, "bad"));
-    assertThrows(IllegalArgumentException.class, () -> YaplPathEvent.atTime(-1.0, "bad"));
+        IllegalArgumentException.class, () -> PathEvent.atRemainingDistance(-0.1, "bad"));
+    assertThrows(IllegalArgumentException.class, () -> PathEvent.atTime(-1.0, "bad"));
     assertThrows(
-        IllegalArgumentException.class, () -> YaplPathEvent.atPose(new Pose2d(), 0.0, "bad"));
+        IllegalArgumentException.class, () -> PathEvent.atPose(new Pose2d(), 0.0, "bad"));
   }
 }

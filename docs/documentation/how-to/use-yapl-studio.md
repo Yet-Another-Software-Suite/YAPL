@@ -3,13 +3,13 @@
 **YAPL Studio** (`studio/index.html`) is a standalone browser path editor for YAPL. You can draw waypoints, preview live any-angle Theta* obstacle routing (smooth line-of-sight paths around field walls), place mechanism triggers, and export JSON or Commands v3 Java without installing desktop software.
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## Before you start
 
 * Open `studio/index.html` in Chrome or Edge (needed if you want to load your `src/main/deploy/` folder directly).
-* Have your robot's bumper length, bumper width, and max speed handy (or export `deploy/yapl/yapl_config.json` from [`YaplUniversalConfig`](../../api-reference/packages/yapl-core-config.md)).
+* Have your robot's bumper length, bumper width, and max speed handy (or export `deploy/yapl/yapl_config.json` from [`PathingConfig`](../../api-reference/packages/yapl-core-config.md)).
 
 {% stepper %}
 {% step %}
@@ -35,7 +35,7 @@ Click on the field to add waypoints, drag handles to adjust positions, and set h
 {% step %}
 ### Add mechanism event triggers
 
-Open the **Events & Obs** tab and add triggers using any of YAPL's four [`YaplPathEvent.TriggerType`](../../api-reference/packages/yapl-core-events.md) modes: `PROGRESS_RATIO`, `REMAINING_DISTANCE_METERS`, `ELAPSED_TIME`, or draggable `POSE_RADIUS` zones.
+Open the **Events & Obs** tab and add triggers using any of YAPL's four [`PathEvent.TriggerType`](../../api-reference/packages/yapl-core-events.md) modes: `PROGRESS_RATIO`, `REMAINING_DISTANCE_METERS`, `ELAPSED_TIME`, or draggable `POSE_RADIUS` zones.
 
 <figure><img src="../.gitbook/assets/yapl-studio-events.png" alt="YAPL Studio Events and Obstacles tab showing chronologically sorted mechanism triggers and POSE_RADIUS zones on the field"><figcaption><p>Mechanism event triggers sorted chronologically in the sidebar and highlighted on the field.</p></figcaption></figure>
 
@@ -49,7 +49,7 @@ Click **Auto-Optimize** to smooth drive time and align travel headings (click **
 
 <figure><img src="../.gitbook/assets/yapl-studio-export.png" alt="YAPL Studio Export and Import dialog showing generated YAPL Path JSON and Commands v3 export options after Auto-Optimize"><figcaption><p>Exporting an optimized path to YAPL JSON, navgrid.json, or Commands v3 Java directly from the browser.</p></figcaption></figure>
 
-**Check it:** Your exported `.json` file loads cleanly with [`YaplPathImporter.importPath(...)`](../../api-reference/packages/yapl-core-trajectory.md) in Java.
+**Check it:** Your exported `.json` file loads cleanly with [`PathImporter.importPath(...)`](../../api-reference/packages/yapl-core-trajectory.md) in Java.
 {% endstep %}
 {% endstepper %}
 

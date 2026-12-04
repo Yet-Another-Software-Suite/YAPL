@@ -24,7 +24,7 @@ Yet Another Pathing Library (`Yet-Another-Software-Suite/YAPL`): Java 25, WPILib
 
 ## Architecture and boundaries
 
-- `yapl-core`: pure Java motion primitives (`YaplMotionController`, `BitSetThetaStarPathfinder`, `BoundedPathCache`, `PolylineFollower`, `PolarDriveToPose`, `CoupledSwerveAccelLimiter`, `AutoHandoffGenerator`, `CbfObstacleFilter`, `AllianceFlipper`). No command-framework dependency.
+- `yapl-core`: pure Java motion primitives (`MotionController`, `BitSetThetaStarPathfinder`, `BoundedPathCache`, `PolylineFollower`, `PolarDriveToPose`, `CoupledSwerveAccelLimiter`, `AutoHandoffGenerator`, `CbfObstacleFilter`, `AllianceFlipper`). No command-framework dependency.
 - `yapl-commands2` and `yapl-commands3`: thin command adapters; keep vendordep `conflictsWith` intact.
 - Never add hardware motor/gyro/camera wrappers here (those belong in YAMS, YAGSL, or YALL).
 

@@ -16,10 +16,10 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.Pathfinder;
-import yapl.core.safety.CbfObstacleFilter;
 import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
+import yapl.core.safety.CbfObstacleFilter;
+import yapl.core.telemetry.PathingTelemetry;
 import yapl.core.telemetry.TelemetryVerbosity;
-import yapl.core.telemetry.YaplTelemetry;
 import yapl.core.trajectory.TrajectorySample;
 import yapl.core.trajectory.TrajectorySource;
 
@@ -29,7 +29,7 @@ import yapl.core.trajectory.TrajectorySource;
  * cross-backend rotation overrides, alliance flipping, stall timeouts, and YAMS-style {@link
  * #updateTelemetry()} publishing and live tuning.
  */
-public final class YaplMotionController {
+public final class MotionController {
   public enum MotionState {
     IDLE,
     FOLLOWING_POLYLINE,
@@ -58,7 +58,7 @@ public final class YaplMotionController {
   private MotionConstraints activeConstraints = MotionConstraints.defaultSwerve();
   private Supplier<OptionalDouble> rotationOverride = OptionalDouble::empty;
   private List<CircularObstacle> dynamicObstacles = List.of();
-  private YaplTelemetry telemetry = null;
+  private PathingTelemetry telemetry = null;
 
   private TrajectorySource activeTrajectory;
   private double trajectoryElapsedSeconds;
@@ -66,7 +66,7 @@ public final class YaplMotionController {
   private double bestHeadingErrorRad = Double.POSITIVE_INFINITY;
   private double stallTimerSeconds;
 
-  public YaplMotionController(
+  public MotionController(
       Pathfinder pathfinder,
       PolylineFollower polylineFollower,
       PolarDriveToPose closeInAligner,
@@ -89,7 +89,7 @@ public final class YaplMotionController {
    * TelemetryVerbosity#HIGH}). Call {@link #updateTelemetry()} once per loop in {@code periodic()}
    * (Commands v2) or {@code robotPeriodic()} (Commands v3).
    */
-  public YaplMotionController withTelemetry(String tableName, TelemetryVerbosity verbosity) {
+  public MotionController withTelemetry(String tableName, TelemetryVerbosity verbosity) {
     return withTelemetry(tableName, verbosity, null);
   }
 
@@ -97,17 +97,17 @@ public final class YaplMotionController {
    * Configures YAMS-style NT4 + WPILib {@link DataLog} telemetry publishing (and live tuning at
    * {@link TelemetryVerbosity#HIGH}).
    */
-  public YaplMotionController withTelemetry(
+  public MotionController withTelemetry(
       String tableName, TelemetryVerbosity verbosity, DataLog dataLog) {
     if (this.telemetry != null) {
       this.telemetry.close();
     }
-    this.telemetry = new YaplTelemetry(tableName, verbosity, dataLog);
+    this.telemetry = new PathingTelemetry(tableName, verbosity, dataLog);
     this.telemetry.seedTuningEntries(activeConstraints);
     return this;
   }
 
-  public Optional<YaplTelemetry> getTelemetry() {
+  public Optional<PathingTelemetry> getTelemetry() {
     return Optional.ofNullable(telemetry);
   }
 

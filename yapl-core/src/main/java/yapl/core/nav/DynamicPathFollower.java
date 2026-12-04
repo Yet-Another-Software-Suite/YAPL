@@ -12,10 +12,10 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
-import yapl.core.YaplMotionController.MotionState;
+import yapl.core.MotionController.MotionState;
 import yapl.core.safety.AttcCbfSafetyFilter;
+import yapl.core.telemetry.PathingTelemetry;
 import yapl.core.telemetry.TelemetryVerbosity;
-import yapl.core.telemetry.YaplTelemetry;
 
 /**
  * Stateful high-level path follower that combines {@link NavGrid}, {@link
@@ -46,7 +46,7 @@ public final class DynamicPathFollower {
   private Translation2d lastEgoPos = new Translation2d();
   private Translation2d lastGoalPos = new Translation2d();
   private ChassisVelocities lastCommandedVelocities = new ChassisVelocities(0.0, 0.0, 0.0);
-  private YaplTelemetry telemetry = null;
+  private PathingTelemetry telemetry = null;
 
   public DynamicPathFollower(NavGrid navGrid) {
     this(navGrid, DynamicAvoidanceConfig.defaults(), DynamicPathFollowerConfig.defaults());
@@ -273,11 +273,11 @@ public final class DynamicPathFollower {
     if (this.telemetry != null) {
       this.telemetry.close();
     }
-    this.telemetry = new YaplTelemetry(tableName, verbosity, dataLog);
+    this.telemetry = new PathingTelemetry(tableName, verbosity, dataLog);
     return this;
   }
 
-  public Optional<YaplTelemetry> getTelemetry() {
+  public Optional<PathingTelemetry> getTelemetry() {
     return Optional.ofNullable(telemetry);
   }
 

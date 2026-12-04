@@ -13,7 +13,7 @@ import org.wpilib.math.geometry.Pose2d;
  * goal ({@link TriggerType#REMAINING_DISTANCE_METERS}), time-based ({@link TriggerType#ELAPSED_TIME}),
  * and field-zone ({@link TriggerType#POSE_RADIUS}).
  */
-public record YaplPathEvent(
+public record PathEvent(
     String eventName,
     TriggerType triggerType,
     double threshold,
@@ -28,7 +28,7 @@ public record YaplPathEvent(
     POSE_RADIUS
   }
 
-  public YaplPathEvent {
+  public PathEvent {
     Objects.requireNonNull(eventName, "eventName must not be null");
     if (eventName.isBlank()) {
       throw new IllegalArgumentException("eventName must not be blank");
@@ -55,24 +55,24 @@ public record YaplPathEvent(
   }
 
   /** Fires once normalized path progress (t-ratio) reaches {@code tRatio} in {@code [0, 1]}. */
-  public static YaplPathEvent atProgress(double tRatio, String eventName) {
-    return new YaplPathEvent(eventName, TriggerType.PROGRESS_RATIO, tRatio, null, 0.0);
+  public static PathEvent atProgress(double tRatio, String eventName) {
+    return new PathEvent(eventName, TriggerType.PROGRESS_RATIO, tRatio, null, 0.0);
   }
 
   /** Fires once remaining distance to goal drops to {@code metersFromGoal} or less. */
-  public static YaplPathEvent atRemainingDistance(double metersFromGoal, String eventName) {
-    return new YaplPathEvent(
+  public static PathEvent atRemainingDistance(double metersFromGoal, String eventName) {
+    return new PathEvent(
         eventName, TriggerType.REMAINING_DISTANCE_METERS, metersFromGoal, null, 0.0);
   }
 
   /** Fires once path elapsed time reaches {@code elapsedSeconds} or more. */
-  public static YaplPathEvent atTime(double elapsedSeconds, String eventName) {
-    return new YaplPathEvent(eventName, TriggerType.ELAPSED_TIME, elapsedSeconds, null, 0.0);
+  public static PathEvent atTime(double elapsedSeconds, String eventName) {
+    return new PathEvent(eventName, TriggerType.ELAPSED_TIME, elapsedSeconds, null, 0.0);
   }
 
   /** Fires once robot translation enters {@code radiusMeters} of {@code triggerPose}. */
-  public static YaplPathEvent atPose(Pose2d triggerPose, double radiusMeters, String eventName) {
-    return new YaplPathEvent(eventName, TriggerType.POSE_RADIUS, 0.0, triggerPose, radiusMeters);
+  public static PathEvent atPose(Pose2d triggerPose, double radiusMeters, String eventName) {
+    return new PathEvent(eventName, TriggerType.POSE_RADIUS, 0.0, triggerPose, radiusMeters);
   }
 
   /** Evaluates whether this event's trigger condition is satisfied on the current tick. */

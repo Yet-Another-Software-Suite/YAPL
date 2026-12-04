@@ -7,14 +7,14 @@ description: >-
 
 # Step 3: Bind Commands (v3 & v2)
 
-Now connect your [`YaplMotionController`](step-2-controller-and-navgrid.md) and [`DriveInterface`](step-1-drive-interface.md) to real robot commands.
+Now connect your [`MotionController`](step-2-controller-and-navgrid.md) and [`DriveInterface`](step-1-drive-interface.md) to real robot commands.
 
 ## Key Terms on This Page
 
 * **Commands v3 (`first.robot.Robot`):** WPILib 2027's coroutine command framework. Subsystems and bindings live directly in `first.robot.Robot` (there is no `RobotContainer` class), and cleanup runs inside `.whenCanceled(...)`.
 * **Mechanism (Commands v3):** WPILib 2027's requirement handle that ensures only one command controls your swerve drivetrain at a time.
 * **[`MotionConstraints`](../../../api-reference/packages/yapl-core.md):** Velocity, acceleration, and arrival tolerance limits passed into each path command.
-* **[`YaplNamedCommands`](../../../api-reference/packages/yapl-commands3.md):** YAPL's unified command registry so you can also fire intake/arm/shooter commands along paths.
+* **[`NamedCommands`](../../../api-reference/packages/yapl-commands3.md):** YAPL's unified command registry so you can also fire intake/arm/shooter commands along paths.
 
 {% stepper %}
 {% step %}
@@ -31,10 +31,10 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import yapl.commands3.YaplCommands3;
+import yapl.commands3.PathingCommands;
 import yapl.core.DriveInterface;
 import yapl.core.MotionConstraints;
-import yapl.core.YaplMotionController;
+import yapl.core.MotionController;
 
 public final class RobotPaths {
   private static final Pose2d BLUE_SCORE_POSE = new Pose2d(5.2, 4.0, new Rotation2d());
@@ -43,17 +43,17 @@ public final class RobotPaths {
   private RobotPaths() {}
 
   public static Command firstAutoPath(
-      YaplMotionController controller, DriveInterface drive, Mechanism driveMechanism) {
-    return YaplCommands3.pathfindToPose(
+      MotionController controller, DriveInterface drive, Mechanism driveMechanism) {
+    return PathingCommands.pathfindToPose(
         controller, drive, driveMechanism, BLUE_SCORE_POSE, SAFE_FIRST_RUN);
   }
 
   public static Command quickAlignToPose(
-      YaplMotionController controller,
+      MotionController controller,
       DriveInterface drive,
       Mechanism driveMechanism,
       Pose2d targetPose) {
-    return YaplCommands3.driveToPose(
+    return PathingCommands.driveToPose(
         controller, drive, driveMechanism, targetPose, SAFE_FIRST_RUN);
   }
 }
@@ -68,10 +68,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
-import yapl.commands2.YaplCommands2;
+import yapl.commands2.PathingCommands;
 import yapl.core.DriveInterface;
 import yapl.core.MotionConstraints;
-import yapl.core.YaplMotionController;
+import yapl.core.MotionController;
 
 public final class LegacyRobotPaths {
   private static final Pose2d BLUE_SCORE_POSE = new Pose2d(5.2, 4.0, new Rotation2d());
@@ -80,8 +80,8 @@ public final class LegacyRobotPaths {
   private LegacyRobotPaths() {}
 
   public static Command firstAutoPath(
-      YaplMotionController controller, DriveInterface drive, Subsystem driveSubsystem) {
-    return YaplCommands2.pathfindToPose(
+      MotionController controller, DriveInterface drive, Subsystem driveSubsystem) {
+    return PathingCommands.pathfindToPose(
         controller, drive, driveSubsystem, BLUE_SCORE_POSE, SAFE_FIRST_RUN);
   }
 }
@@ -105,7 +105,7 @@ Bind your teleop align button with `whileTrue(...)` (not `onTrue(...)`) so the d
 
 | Symptom | Likely Cause | Fix |
 | --- | --- | --- |
-| Robot keeps creeping after canceling a path | Cleanup hook did not stop the drivetrain | Use [`YaplCommands3.pathfindToPose(...)`](../../../api-reference/packages/yapl-commands3.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically. |
+| Robot keeps creeping after canceling a path | Cleanup hook did not stop the drivetrain | Use [`PathingCommands.pathfindToPose(...)`](../../../api-reference/packages/yapl-commands3.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically. |
 | Teleop joystick fights the auto-align command | Drive default command and YAPL command do not share the same `Mechanism` requirement | Pass the exact same `Mechanism` (Commands v3) or `Subsystem` (Commands v2) into both commands. |
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

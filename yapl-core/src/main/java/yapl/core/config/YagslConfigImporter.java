@@ -14,7 +14,7 @@ import java.util.Objects;
 
 /**
  * Zero-dependency importer that reads a team's YAGSL {@code deploy/swerve/} JSON directory and
- * populates a {@link YaplUniversalConfig.Builder}.
+ * populates a {@link PathingConfig.Builder}.
  *
  * <p>Supports both the YAGSL 2027 schema ({@code gearing}, {@code statorCurrentLimit}, and {@code
  * <controller>_<motor>} device type strings) and pre-2026.8.05 legacy schemas ({@code
@@ -33,8 +33,8 @@ public final class YagslConfigImporter {
    * physical, module-location, motor, and PID value onto {@code builder}.
    */
   @SuppressWarnings("unchecked")
-  public static YaplUniversalConfig.Builder importInto(
-      Path swerveDir, YaplUniversalConfig.Builder builder) throws IOException {
+  public static PathingConfig.Builder importInto(
+      Path swerveDir, PathingConfig.Builder builder) throws IOException {
     Objects.requireNonNull(swerveDir, "swerveDir must not be null");
     Objects.requireNonNull(builder, "builder must not be null");
 
@@ -109,7 +109,7 @@ public final class YagslConfigImporter {
         Double i = asDouble(headingMap.get("i"));
         Double d = asDouble(headingMap.get("d"));
         if (p != null) {
-          builder.importRotationPid(new YaplPidGains(p, i != null ? i : 0.0, d != null ? d : 0.0));
+          builder.importRotationPid(new PidGains(p, i != null ? i : 0.0, d != null ? d : 0.0));
         }
       }
     }
@@ -126,7 +126,7 @@ public final class YagslConfigImporter {
   }
 
   private static void parsePhysicalProperties(
-      Map<String, Object> phys, YaplUniversalConfig.Builder builder) {
+      Map<String, Object> phys, PathingConfig.Builder builder) {
     Map<?, ?> driveGearingMap = null;
     if (phys.get("gearing") instanceof Map<?, ?> gearing
         && gearing.get("drive") instanceof Map<?, ?> drive) {

@@ -24,7 +24,7 @@ Quick lookup for YAPL's default limits, YAMS-style **NT4** (NetworkTables 4) and
 
 ## YAMS-Style Telemetry Loop (`withTelemetry` + `updateTelemetry`)
 
-Attach telemetry once during setup on [`YaplMotionController`](../../api-reference/packages/yapl-core.md) or [`DynamicPathFollower`](../../api-reference/packages/yapl-core-nav.md):
+Attach telemetry once during setup on [`MotionController`](../../api-reference/packages/yapl-core.md) or [`DynamicPathFollower`](../../api-reference/packages/yapl-core-nav.md):
 
 ```java
 controller.withTelemetry("YAPL", TelemetryVerbosity.HIGH);

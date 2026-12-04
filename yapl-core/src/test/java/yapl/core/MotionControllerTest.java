@@ -15,21 +15,21 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.AllianceFlipper.FlipMode;
-import yapl.core.YaplMotionController.MotionState;
+import yapl.core.MotionController.MotionState;
 import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.BitSetThetaStarPathfinder;
 import yapl.core.nav.NavGrid;
-import yapl.core.safety.CbfObstacleFilter;
 import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
+import yapl.core.safety.CbfObstacleFilter;
 
-class YaplMotionControllerTest {
+class MotionControllerTest {
   @Test
   void routesAroundObstacleHandsOffToPolarAlignAndArrivesCleanly() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.20);
     grid.addStaticRect(7.5, 2.5, 9.0, 5.7, 0.45);
-    YaplMotionController ctrl =
-        new YaplMotionController(
+    MotionController ctrl =
+        new MotionController(
             new BitSetThetaStarPathfinder(grid),
             PolylineFollower.defaultSwerve(),
             PolarDriveToPose.defaultSwerve(),
@@ -63,8 +63,8 @@ class YaplMotionControllerTest {
   @Test
   void rotationOverrideCbfFilterAndStallTimeoutWorkDeterministically() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
-    YaplMotionController ctrl =
-        new YaplMotionController(
+    MotionController ctrl =
+        new MotionController(
             new BitSetThetaStarPathfinder(grid),
             PolylineFollower.defaultSwerve(),
             PolarDriveToPose.defaultSwerve(),
@@ -93,8 +93,8 @@ class YaplMotionControllerTest {
   @Test
   void fuzzUpdatesAlwaysProduceFiniteBoundedVelocities() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
-    YaplMotionController ctrl =
-        new YaplMotionController(
+    MotionController ctrl =
+        new MotionController(
             new BitSetThetaStarPathfinder(grid),
             PolylineFollower.defaultSwerve(),
             PolarDriveToPose.defaultSwerve(),

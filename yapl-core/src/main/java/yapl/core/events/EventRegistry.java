@@ -14,12 +14,12 @@ import java.util.function.Supplier;
 /**
  * Unified, zero-dependency registry for named path actions that can be exported to
  * generic consumers via {@link #bindAllTo}
- * and YAPL's built-in {@link YaplEventTracker}.
+ * and YAPL's built-in {@link EventTracker}.
  *
  * @param <C> command or action type (for example WPILib Commands v3 {@code Command} or {@code
  *     Runnable})
  */
-public final class YaplEventRegistry<C> {
+public final class EventRegistry<C> {
 
   private final Map<String, Supplier<C>> factories = new LinkedHashMap<>();
 
@@ -30,7 +30,7 @@ public final class YaplEventRegistry<C> {
    * @param commandFactory supplier creating a fresh command instance when bound or triggered
    * @return this registry for fluent chaining
    */
-  public synchronized YaplEventRegistry<C> register(String name, Supplier<C> commandFactory) {
+  public synchronized EventRegistry<C> register(String name, Supplier<C> commandFactory) {
     Objects.requireNonNull(name, "name must not be null");
     if (name.isBlank()) {
       throw new IllegalArgumentException("name must not be blank");

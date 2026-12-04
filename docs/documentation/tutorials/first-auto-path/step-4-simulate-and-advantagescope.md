@@ -7,16 +7,16 @@ description: >-
 
 # Step 4: Simulate & View in AdvantageScope
 
-Before touching real hardware, run your robot in desktop simulation and watch [`YaplMotionController`](../../../api-reference/packages/yapl-core.md) drive around obstacles in **AdvantageScope**.
+Before touching real hardware, run your robot in desktop simulation and watch [`MotionController`](../../../api-reference/packages/yapl-core.md) drive around obstacles in **AdvantageScope**.
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## Key terms on this page
 
 * **[`updateTelemetry()`](../../../api-reference/packages/yapl-core-telemetry.md):** Single zero-argument call (just like YAMS's `arm.updateTelemetry()` and `drive.updateTelemetry()`) that publishes NT4 / `DataLog` values and applies `HIGH`-verbosity live tuning.
-* **[`MotionState`](../../../api-reference/packages/yapl-core.md):** Current state of `YaplMotionController` (`IDLE`, `FOLLOWING_POLYLINE`, `FOLLOWING_TRAJECTORY`, `CLOSE_IN_ALIGN`, `ARRIVED`, `STALLED`, `NO_PATH`).
+* **[`MotionState`](../../../api-reference/packages/yapl-core.md):** Current state of `MotionController` (`IDLE`, `FOLLOWING_POLYLINE`, `FOLLOWING_TRAJECTORY`, `CLOSE_IN_ALIGN`, `ARRIVED`, `STALLED`, `NO_PATH`).
 * **Cross-track error (`CrossTrackErrorMeters`):** Perpendicular distance in meters from the robot's current pose to the active path segment.
 
 {% stepper %}
@@ -31,10 +31,10 @@ Because you already attached `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` i
 package first.robot;
 
 import org.wpilib.framework.TimedRobot;
-import yapl.core.YaplMotionController;
+import yapl.core.MotionController;
 
 public class Robot extends TimedRobot {
-  private final YaplMotionController controller = YaplFactory.createController(() -> false);
+  private final MotionController controller = YaplFactory.createController(() -> false);
 
   @Override
   public void robotPeriodic() {
@@ -50,12 +50,12 @@ public class Robot extends TimedRobot {
 package first.robot.subsystems;
 
 import org.wpilib.command2.SubsystemBase;
-import yapl.core.YaplMotionController;
+import yapl.core.MotionController;
 
 public class DriveSubsystem extends SubsystemBase {
-  private final YaplMotionController controller;
+  private final MotionController controller;
 
-  public DriveSubsystem(YaplMotionController controller) {
+  public DriveSubsystem(MotionController controller) {
     this.controller = controller;
   }
 

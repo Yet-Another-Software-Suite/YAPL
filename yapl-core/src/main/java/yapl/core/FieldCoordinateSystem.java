@@ -15,7 +15,7 @@ import org.wpilib.math.kinematics.ChassisVelocities;
  *
  * <p><b>2027 Transition Notice:</b> {@link #BLUE_WALL} is supported natively for legacy 2026
  * REBUILT testing. Once the 2027 FRC game is released, all of YAPL (core library, {@code NavGrid},
- * {@code AllianceFlipper}, {@code YaplPath}, and YAPL Studio) will be updated to use {@link
+ * {@code AllianceFlipper}, {@code AutoPath}, and YAPL Studio) will be updated to use {@link
  * #CENTER_RED} exclusively.
  */
 public enum FieldCoordinateSystem {

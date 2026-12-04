@@ -1,7 +1,7 @@
 # WPILib 2027 Coordinate System
 
 {% hint style="warning" %}
-**Exclusive 2027 Cutover:** YAPL supports legacy `BLUE_WALL` natively so teams can test on 2026 REBUILT fields. Once the 2027 FRC game is released, **all of YAPL** (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to the WPILib 2027 SystemCore **`CENTER_RED`** coordinate system exclusively.
+**Exclusive 2027 Cutover:** YAPL supports legacy `BLUE_WALL` natively so teams can test on 2026 REBUILT fields. Once the 2027 FRC game is released, **all of YAPL** (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to the WPILib 2027 SystemCore **`CENTER_RED`** coordinate system exclusively.
 {% endhint %}
 
 ## What changes in WPILib 2027

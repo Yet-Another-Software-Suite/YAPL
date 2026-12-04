@@ -17,7 +17,7 @@ If you are landing on this tutorial directly, here are the four core terms you w
 
 * **[`DriveInterface`](step-1-drive-interface.md):** YAPL's 4-method adapter wrapping your swerve subsystem so YAPL stays independent of your motor controllers.
 * **[`NavGrid`](../../how-to/load-navgrid-json.md):** A 2D grid of blocked cells representing static field walls, inflated by your robot's bumper radius.
-* **[`YaplMotionController`](../../understanding/pure-fsm-and-polyline-following.md):** YAPL's **FSM** (Finite State Machine) that plans a path around obstacles, cruises along straight polyline segments, and locks onto the final pose.
+* **[`MotionController`](../../understanding/pure-fsm-and-polyline-following.md):** YAPL's **FSM** (Finite State Machine) that plans a path around obstacles, cruises along straight polyline segments, and locks onto the final pose.
 * **AdvantageScope:** WPILib's log and live-field viewer for checking robot pose, planned paths, and tracking error in simulation and after matches.
 
 ## Prerequisites
@@ -28,8 +28,8 @@ If you are landing on this tutorial directly, here are the four core terms you w
 ## What You Will Build
 
 1. **Step 1:** Wrap your swerve subsystem in a [`DriveInterface`](../../../api-reference/packages/yapl-core.md).
-2. **Step 2:** Create an inflated [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../../api-reference/packages/yapl-core.md), and [`YaplMotionController`](../../../api-reference/packages/yapl-core.md) with startup `warmup()`.
-3. **Step 3:** Bind [`YaplCommands3.pathfindToPose(...)`](../../../api-reference/packages/yapl-commands3.md) and [`YaplNamedCommands`](../../../api-reference/packages/yapl-commands3.md) in `first.robot.Robot` (with a legacy Commands v2 tab included).
+2. **Step 2:** Create an inflated [`NavGrid`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../../api-reference/packages/yapl-core.md), and [`MotionController`](../../../api-reference/packages/yapl-core.md) with startup `warmup()`.
+3. **Step 3:** Bind [`PathingCommands.pathfindToPose(...)`](../../../api-reference/packages/yapl-commands3.md) and [`NamedCommands`](../../../api-reference/packages/yapl-commands3.md) in `first.robot.Robot` (with a legacy Commands v2 tab included).
 4. **Step 4:** Simulate a Blue and Red autonomous run and verify the path and cross-track error in AdvantageScope.
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

@@ -3,7 +3,7 @@
 Static [`NavGrid`](load-navgrid-json.md) maps protect you from field walls, but during a match opponents and stalled robots move across your lanes. YAPL provides three layered defenses that run at **50 to 250 Hz** with zero third-party dependencies.
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## Key terms
@@ -17,12 +17,12 @@ Static [`NavGrid`](load-navgrid-json.md) maps protect you from field walls, but 
 
 {% stepper %}
 {% step %}
-### Feed live opponent circles into `YaplMotionController`
+### Feed live opponent circles into `MotionController`
 
 Add this fragment inside your 20 ms `periodic()` method, converting tracked opponent positions into [`CbfObstacleFilter.CircularObstacle`](../../api-reference/packages/yapl-core-safety.md) records:
 
 ```java
-// Fragment inside your 20 ms periodic() method (controller is your YaplMotionController)
+// Fragment inside your 20 ms periodic() method (controller is your MotionController)
 List<CbfObstacleFilter.CircularObstacle> liveOpponents =
     List.of(new CbfObstacleFilter.CircularObstacle(new Translation2d(6.5, 3.25), 0.95));
 controller.setDynamicObstacles(liveOpponents);

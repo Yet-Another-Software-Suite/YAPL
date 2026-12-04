@@ -14,13 +14,13 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class YaplUniversalConfigTest {
+class PathingConfigTest {
 
   @Test
   void hardcodedBuilderProducesCompleteConfigAndWritesYaplJson(@TempDir Path tempDir)
       throws IOException {
-    YaplUniversalConfig config =
-        YaplUniversalConfig.builder()
+    PathingConfig config =
+        PathingConfig.builder()
             .robotMassKg(56.0)
             .robotMoiKgM2(6.2)
             .driveWheelRadiusMeters(0.0508)
@@ -37,7 +37,7 @@ class YaplUniversalConfigTest {
             .rotationPid(5.0, 0.0, 0.15)
             .build();
 
-    assertEquals(YaplUniversalConfig.ImportSource.HARDCODED, config.source());
+    assertEquals(PathingConfig.ImportSource.HARDCODED, config.source());
     assertEquals(0.86, config.physicalSpec().robotLengthMeters(), 1e-6);
     assertEquals(4.5, config.motionProfile().maxLinearVelocityMps(), 1e-6);
 
@@ -50,8 +50,8 @@ class YaplUniversalConfigTest {
 
   @Test
   void incompleteBuilderReportsMissingFieldsAndThrowsOnBuild() {
-    YaplUniversalConfig.Builder builder = YaplUniversalConfig.builder().robotMassKg(55.0);
-    YaplUniversalConfig.ConfigCompletenessReport report = builder.inspectCompleteness();
+    PathingConfig.Builder builder = PathingConfig.builder().robotMassKg(55.0);
+    PathingConfig.ConfigCompletenessReport report = builder.inspectCompleteness();
     assertFalse(report.isComplete());
     assertTrue(report.formatSummary().contains("bumperSizeMeters"));
     assertThrows(IllegalStateException.class, builder::build);

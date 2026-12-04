@@ -13,7 +13,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.AllianceFlipper.FlipMode;
-import yapl.core.YaplMotionController.MotionState;
+import yapl.core.MotionController.MotionState;
 import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.BitSetThetaStarPathfinder;
@@ -44,8 +44,8 @@ class YaplP1HardeningTest {
   @Test
   void controllerFollowsTrajectoryAndReachesArrived() {
     NavGrid grid = new NavGrid(16.5, 8.2, 0.25);
-    YaplMotionController controller =
-        new YaplMotionController(
+    MotionController controller =
+        new MotionController(
             new BitSetThetaStarPathfinder(grid),
             PolylineFollower.defaultSwerve(),
             PolarDriveToPose.defaultSwerve(),

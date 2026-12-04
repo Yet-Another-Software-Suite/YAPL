@@ -1,13 +1,13 @@
 ---
 icon: map
 description: >-
-  Load a field NavGrid from JSON, configure YaplMotionController with YAMS-style telemetry,
+  Load a field NavGrid from JSON, configure MotionController with YAMS-style telemetry,
   and warm up the pathfinder on SystemCore.
 ---
 
 # Step 2: Load the NavGrid & Build the Controller
 
-With [`DriveInterface`](step-1-drive-interface.md) ready, you now load your field obstacle map from JSON and assemble [`YaplMotionController`](../../understanding/pure-fsm-and-polyline-following.md) with built-in telemetry.
+With [`DriveInterface`](step-1-drive-interface.md) ready, you now load your field obstacle map from JSON and assemble [`MotionController`](../../understanding/pure-fsm-and-polyline-following.md) with built-in telemetry.
 
 ## Key terms on this page
 
@@ -17,7 +17,7 @@ With [`DriveInterface`](step-1-drive-interface.md) ready, you now load your fiel
 * **[`TelemetryVerbosity`](../../../api-reference/packages/yapl-core-telemetry.md):** Controls how much data YAPL publishes to NT4 (`LOW`, `MID`, or `HIGH` with live tuning), matching YAMS.
 * **`warmup()`:** Pre-runs Java's JIT compiler at boot so your first autonomous path has zero cold-start lag.
 
-<figure><img src="../../.gitbook/assets/yapl-standalone-architecture.png" alt="YAPL controller pipeline from goal pose through BitSet Theta* pathfinder, PolylineFollower, PolarDriveToPose, and CbfObstacleFilter to DriveInterface"><figcaption><p>YaplMotionController coordinates pathfinding, polyline cruising, close-in alignment, and CBF obstacle clamping in one loop.</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/yapl-standalone-architecture.png" alt="YAPL controller pipeline from goal pose through BitSet Theta* pathfinder, PolylineFollower, PolarDriveToPose, and CbfObstacleFilter to DriveInterface"><figcaption><p>MotionController coordinates pathfinding, polyline cruising, close-in alignment, and CBF obstacle clamping in one loop.</p></figcaption></figure>
 
 {% stepper %}
 {% step %}
@@ -50,7 +50,7 @@ Need to add a quick obstacle in code for a unit test? You can still call `navGri
 {% endstep %}
 
 {% step %}
-### Build `YaplMotionController` with telemetry and call `warmup()`
+### Build `MotionController` with telemetry and call `warmup()`
 
 Wire [`BitSetThetaStarPathfinder`](../../../api-reference/packages/yapl-core-nav.md), [`AllianceFlipper`](../../understanding/alliance-flipping-and-inflation.md), [`PolylineFollower`](../../../api-reference/packages/yapl-core-control.md), [`PolarDriveToPose`](../../../api-reference/packages/yapl-core-control.md), and [`CbfObstacleFilter`](../../../api-reference/packages/yapl-core-safety.md), then attach `.withTelemetry("YAPL", TelemetryVerbosity.HIGH)` and call `warmup()`:
 
@@ -62,7 +62,7 @@ import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
 import org.wpilib.system.Filesystem;
 import yapl.core.AllianceFlipper;
-import yapl.core.YaplMotionController;
+import yapl.core.MotionController;
 import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.BitSetThetaStarPathfinder;
@@ -74,7 +74,7 @@ import yapl.core.telemetry.TelemetryVerbosity;
 public final class YaplFactory {
   private YaplFactory() {}
 
-  public static YaplMotionController createController(BooleanSupplier shouldFlipAlliance) {
+  public static MotionController createController(BooleanSupplier shouldFlipAlliance) {
     Path navgridPath = Filesystem.getDeployDirectory().toPath().resolve("yapl/navgrid.json");
     NavGrid navGrid;
     try {
@@ -87,7 +87,7 @@ public final class YaplFactory {
     var flipper = new AllianceFlipper(16.54, 8.07, AllianceFlipper.FlipMode.ROTATIONAL_180);
 
     var controller =
-        new YaplMotionController(
+        new MotionController(
                 pathfinder,
                 PolylineFollower.defaultSwerve(),
                 PolarDriveToPose.defaultSwerve(),

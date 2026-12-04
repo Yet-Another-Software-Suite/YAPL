@@ -38,7 +38,7 @@ import java.util.Set;
  * @param defaultMaxAngAccelDegPerSec2 default max angular acceleration in deg/s^2 (deg/s^2
  *     unit)
  */
-public record YaplRobotPhysicalSpec(
+public record RobotPhysicalSpec(
     boolean holonomicMode,
     double robotMassKg,
     double robotMoiKgM2,
@@ -79,7 +79,7 @@ public record YaplRobotPhysicalSpec(
 
   private static final double SYMMETRY_TOLERANCE_METERS = 1e-6;
 
-  public YaplRobotPhysicalSpec {
+  public RobotPhysicalSpec {
     requirePositiveFinite(robotMassKg, "robotMassKg");
     requirePositiveFinite(robotMoiKgM2, "robotMoiKgM2");
     requirePositiveFinite(driveWheelRadiusMeters, "driveWheelRadiusMeters");

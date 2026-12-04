@@ -7,7 +7,7 @@ import java.util.Optional;
 import org.wpilib.math.geometry.Pose2d;
 
 /**
- * Library-agnostic trajectory source contract so YAPL can execute {@link YaplPath} or
+ * Library-agnostic trajectory source contract so YAPL can execute {@link AutoPath} or
  * custom trajectories without depending on third-party runtime JARs.
  */
 public interface TrajectorySource {

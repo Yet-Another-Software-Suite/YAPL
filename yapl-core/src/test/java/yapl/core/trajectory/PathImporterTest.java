@@ -17,9 +17,9 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.AllianceFlipper;
-import yapl.core.events.YaplPathEvent;
+import yapl.core.events.PathEvent;
 
-class YaplPathImporterTest {
+class PathImporterTest {
 
   @Test
   void importPathJsonParsesNativeYaplStudioSchemaWithAllEventTypes() {
@@ -41,16 +41,16 @@ class YaplPathImporterTest {
         }
         """;
 
-    YaplPath path = YaplPathImporter.importPathJson(json, "fallback");
+    AutoPath path = PathImporter.importPathJson(json, "fallback");
 
     assertEquals("BlueCycle", path.name());
     assertEquals(2, path.waypoints().size());
     assertEquals(4, path.events().size());
-    assertEquals(YaplPathEvent.TriggerType.PROGRESS_RATIO, path.events().get(0).triggerType());
+    assertEquals(PathEvent.TriggerType.PROGRESS_RATIO, path.events().get(0).triggerType());
     assertEquals(
-        YaplPathEvent.TriggerType.REMAINING_DISTANCE_METERS, path.events().get(1).triggerType());
-    assertEquals(YaplPathEvent.TriggerType.ELAPSED_TIME, path.events().get(2).triggerType());
-    assertEquals(YaplPathEvent.TriggerType.POSE_RADIUS, path.events().get(3).triggerType());
+        PathEvent.TriggerType.REMAINING_DISTANCE_METERS, path.events().get(1).triggerType());
+    assertEquals(PathEvent.TriggerType.ELAPSED_TIME, path.events().get(2).triggerType());
+    assertEquals(PathEvent.TriggerType.POSE_RADIUS, path.events().get(3).triggerType());
     assertEquals(1.0, path.totalTimeSeconds(), 1e-3);
 
     TrajectorySample mid = path.sampleAt(0.5, false).orElseThrow();
@@ -74,7 +74,7 @@ class YaplPathImporterTest {
         }
         """;
 
-    YaplPath path = YaplPathImporter.importPathJson(json, "fallback");
+    AutoPath path = PathImporter.importPathJson(json, "fallback");
     assertEquals("SampledSprint", path.name());
     assertEquals(1.0, path.totalTimeSeconds(), 1e-6);
 
@@ -103,7 +103,7 @@ class YaplPathImporterTest {
         }
         """;
 
-    YaplPath path = YaplPathImporter.importPathJson(json, "AnchorPath");
+    AutoPath path = PathImporter.importPathJson(json, "AnchorPath");
     assertEquals("AnchorPath", path.name());
     assertEquals(15.0, path.waypoints().get(0).getRotation().getDegrees(), 1e-6);
     assertEquals(-45.0, path.waypoints().get(1).getRotation().getDegrees(), 1e-6);
@@ -115,7 +115,7 @@ class YaplPathImporterTest {
     Path file = tempDir.resolve("custom_route.json");
     Files.writeString(file, "[[1.0, 2.0, 0.0], [5.0, 2.0, 0.0]]");
 
-    YaplPath path = YaplPathImporter.importPath(file, 4.0);
+    AutoPath path = PathImporter.importPath(file, 4.0);
     assertEquals("custom_route", path.name());
     assertEquals(2, path.waypoints().size());
     assertEquals(1.0, path.totalTimeSeconds(), 1e-3);
@@ -126,7 +126,7 @@ class YaplPathImporterTest {
   void fromBlueOriginSamplerFlipsPoseAndVelocityForMirrorX() {
     AllianceFlipper mirror = new AllianceFlipper(16.54, 8.21, AllianceFlipper.FlipMode.MIRROR_X);
     TrajectorySource src =
-        YaplPathImporter.fromBlueOriginSampler(
+        PathImporter.fromBlueOriginSampler(
             2.0,
             mirror,
             t ->
@@ -148,6 +148,6 @@ class YaplPathImporterTest {
   void importPathJsonRejectsUnrecognizedSchema() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> YaplPathImporter.importPathJson("{\"hello\": 123}", "bad"));
+        () -> PathImporter.importPathJson("{\"hello\": 123}", "bad"));
   }
 }

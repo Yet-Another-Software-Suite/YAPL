@@ -3,7 +3,7 @@
 Top-level motion controller, drive contract, constraints, and field coordinate utilities (`yapl-core`).
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## `FieldCoordinateSystem`
@@ -20,12 +20,12 @@ Enum representing `CENTER_RED` (WPILib 2027 SystemCore standard) and `BLUE_WALL`
 * `Pose2d flipPose(Pose2d, AllianceFlipper.FlipMode, double fieldLengthMeters, double fieldWidthMeters)`: Flips a pose to the opposing alliance.
 * `double minX(double fieldLengthMeters)` / `double minY(double fieldWidthMeters)`: Minimum field coordinate bounds (`-L/2`, `-W/2` in `CENTER_RED`; `0`, `0` in `BLUE_WALL`).
 
-## `YaplMotionController`
+## `MotionController`
 
 Main motion state machine combining pathfinding, trajectory following, polar close-in alignment, and CBF obstacle filtering.
 
 * `startPathfindToPose(Pose2d blueGoalPose, MotionConstraints constraints)`: Plans and follows a live Theta* path.
-* `startFollowTrajectory(TrajectorySource source, MotionConstraints constraints)`: Follows any [`YaplPath`](yapl-core-trajectory.md) or custom `TrajectorySource`.
+* `startFollowTrajectory(TrajectorySource source, MotionConstraints constraints)`: Follows any [`AutoPath`](yapl-core-trajectory.md) or custom `TrajectorySource`.
 * `ChassisVelocities update(Pose2d currentPose, double dtSeconds)`: Computes the next safe velocity command.
 * `void cancel()`: Aborts the active motion cleanly.
 

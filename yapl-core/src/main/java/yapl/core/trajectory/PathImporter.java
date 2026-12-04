@@ -17,7 +17,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.AllianceFlipper;
-import yapl.core.events.YaplPathEvent;
+import yapl.core.events.PathEvent;
 
 /**
  * Generic, source-agnostic path importer for standalone YAPL.
@@ -36,20 +36,20 @@ import yapl.core.events.YaplPathEvent;
  *       path} array of objects or {@code [x, y]} / {@code [x, y, heading]} tuples)
  * </ul>
  */
-public final class YaplPathImporter {
+public final class PathImporter {
   /** Default cruise speed in m/s when an imported file does not declare motion constraints. */
   public static final double DEFAULT_CRUISE_SPEED_MPS = 3.5;
 
-  private YaplPathImporter() {}
+  private PathImporter() {}
 
   /**
    * Imports a path from any supported exported JSON file on disk.
    *
    * @param jsonFile path to an exported JSON file
-   * @return immutable standalone {@link YaplPath}
+   * @return immutable standalone {@link AutoPath}
    * @throws IOException if the file cannot be read
    */
-  public static YaplPath importPath(Path jsonFile) throws IOException {
+  public static AutoPath importPath(Path jsonFile) throws IOException {
     return importPath(jsonFile, DEFAULT_CRUISE_SPEED_MPS);
   }
 
@@ -59,10 +59,10 @@ public final class YaplPathImporter {
    *
    * @param jsonFile path to an exported JSON file
    * @param defaultCruiseSpeedMps fallback cruise speed in m/s when the file omits speed limits
-   * @return immutable standalone {@link YaplPath}
+   * @return immutable standalone {@link AutoPath}
    * @throws IOException if the file cannot be read
    */
-  public static YaplPath importPath(Path jsonFile, double defaultCruiseSpeedMps)
+  public static AutoPath importPath(Path jsonFile, double defaultCruiseSpeedMps)
       throws IOException {
     Objects.requireNonNull(jsonFile, "jsonFile must not be null");
     String raw = Files.readString(jsonFile, StandardCharsets.UTF_8);
@@ -77,9 +77,9 @@ public final class YaplPathImporter {
    *
    * @param json raw JSON content
    * @param fallbackName name used if the JSON does not include a {@code name} field
-   * @return immutable standalone {@link YaplPath}
+   * @return immutable standalone {@link AutoPath}
    */
-  public static YaplPath importPathJson(String json, String fallbackName) {
+  public static AutoPath importPathJson(String json, String fallbackName) {
     return importPathJson(json, fallbackName, DEFAULT_CRUISE_SPEED_MPS);
   }
 
@@ -89,9 +89,9 @@ public final class YaplPathImporter {
    * @param json raw JSON content
    * @param fallbackName name used if the JSON does not include a {@code name} field
    * @param defaultCruiseSpeedMps fallback cruise speed in m/s when the JSON omits speed limits
-   * @return immutable standalone {@link YaplPath}
+   * @return immutable standalone {@link AutoPath}
    */
-  public static YaplPath importPathJson(
+  public static AutoPath importPathJson(
       String json, String fallbackName, double defaultCruiseSpeedMps) {
     Objects.requireNonNull(json, "json must not be null");
     String safeFallback =
@@ -100,7 +100,7 @@ public final class YaplPathImporter {
 
     if (root instanceof List<?> array) {
       List<Pose2d> poses = parseGenericPoseList(array);
-      return new YaplPath(safeFallback, poses, List.of(), List.of(), defaultCruiseSpeedMps, null);
+      return new AutoPath(safeFallback, poses, List.of(), List.of(), defaultCruiseSpeedMps, null);
     }
 
     if (!(root instanceof Map<?, ?> rawMap)) {
@@ -111,21 +111,21 @@ public final class YaplPathImporter {
     Map<String, Object> obj = (Map<String, Object>) rawMap;
     String name = readString(obj, "name").orElse(safeFallback);
     double cruiseSpeed = extractCruiseSpeed(obj, defaultCruiseSpeedMps);
-    List<YaplPathEvent> events = extractEvents(obj);
+    List<PathEvent> events = extractEvents(obj);
 
     // 1. Sampled trajectory schema: trajectory.samples[] or samples[]
     List<?> sampleList = findSampleArray(obj);
     if (sampleList != null && !sampleList.isEmpty()) {
       List<TrajectorySample> samples = parseTrajectorySamples(sampleList);
       List<Pose2d> waypoints = extractOptionalWaypoints(obj);
-      return new YaplPath(name, waypoints, samples, events, cruiseSpeed, null);
+      return new AutoPath(name, waypoints, samples, events, cruiseSpeed, null);
     }
 
     // 2. Waypoint schema: native YAPL waypoints[] or nested anchor-waypoint objects
     Object waypointsObj = obj.get("waypoints");
     if (waypointsObj instanceof List<?> wpList && !wpList.isEmpty()) {
       List<Pose2d> waypoints = parseWaypoints(wpList, obj);
-      return new YaplPath(name, waypoints, List.of(), events, cruiseSpeed, null);
+      return new AutoPath(name, waypoints, List.of(), events, cruiseSpeed, null);
     }
 
     // 3. Generic pose/point array fields: poses[], points[], path[]
@@ -133,7 +133,7 @@ public final class YaplPathImporter {
       Object candidate = obj.get(key);
       if (candidate instanceof List<?> list && !list.isEmpty()) {
         List<Pose2d> poses = parseGenericPoseList(list);
-        return new YaplPath(name, poses, List.of(), events, cruiseSpeed, null);
+        return new AutoPath(name, poses, List.of(), events, cruiseSpeed, null);
       }
     }
 
@@ -142,31 +142,31 @@ public final class YaplPathImporter {
   }
 
   /**
-   * Builds a standalone {@link YaplPath} directly from Blue-origin waypoints in Java.
+   * Builds a standalone {@link AutoPath} directly from Blue-origin waypoints in Java.
    *
    * @param name human-readable path name
    * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
    * @param cruiseSpeedMps nominal cruise speed in m/s
-   * @return immutable {@link YaplPath}
+   * @return immutable {@link AutoPath}
    */
-  public static YaplPath fromWaypoints(
+  public static AutoPath fromWaypoints(
       String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps) {
-    return new YaplPath(name, blueWaypoints, List.of(), List.of(), cruiseSpeedMps, null);
+    return new AutoPath(name, blueWaypoints, List.of(), List.of(), cruiseSpeedMps, null);
   }
 
   /**
-   * Builds a standalone {@link YaplPath} from Blue-origin waypoints and {@link YaplPathEvent}
+   * Builds a standalone {@link AutoPath} from Blue-origin waypoints and {@link PathEvent}
    * triggers.
    *
    * @param name human-readable path name
    * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
    * @param cruiseSpeedMps nominal cruise speed in m/s
    * @param events scheduled path events
-   * @return immutable {@link YaplPath}
+   * @return immutable {@link AutoPath}
    */
-  public static YaplPath fromWaypoints(
-      String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps, List<YaplPathEvent> events) {
-    return new YaplPath(name, blueWaypoints, List.of(), events, cruiseSpeedMps, null);
+  public static AutoPath fromWaypoints(
+      String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps, List<PathEvent> events) {
+    return new AutoPath(name, blueWaypoints, List.of(), events, cruiseSpeedMps, null);
   }
 
   /**
@@ -193,7 +193,7 @@ public final class YaplPathImporter {
       public Optional<TrajectorySample> sampleAt(double timestampSeconds, boolean flipForRed) {
         return blueSampler
             .apply(timestampSeconds)
-            .map(sample -> flipForRed ? YaplPath.flipSample(sample, flipper) : sample);
+            .map(sample -> flipForRed ? AutoPath.flipSample(sample, flipper) : sample);
       }
 
       @Override
@@ -307,8 +307,8 @@ public final class YaplPathImporter {
     return new Pose2d(x, y, rot);
   }
 
-  private static List<YaplPathEvent> extractEvents(Map<String, Object> root) {
-    List<YaplPathEvent> out = new ArrayList<>();
+  private static List<PathEvent> extractEvents(Map<String, Object> root) {
+    List<PathEvent> out = new ArrayList<>();
     Object raw = root.get("events");
     if (!(raw instanceof List<?> list)) {
       raw = root.get("eventMarkers");
@@ -330,30 +330,30 @@ public final class YaplPathImporter {
       switch (triggerType) {
         case "PROGRESS_RATIO" -> {
           double ratio = clamp01(readDouble(ev, "value", "progress").orElse(0.5));
-          out.add(YaplPathEvent.atProgress(ratio, evName));
+          out.add(PathEvent.atProgress(ratio, evName));
         }
         case "REMAINING_DISTANCE_METERS" -> {
           double meters = Math.max(0.0, readDouble(ev, "value", "metersFromGoal").orElse(0.5));
-          out.add(YaplPathEvent.atRemainingDistance(meters, evName));
+          out.add(PathEvent.atRemainingDistance(meters, evName));
         }
         case "ELAPSED_TIME" -> {
           double sec = Math.max(0.0, readDouble(ev, "value", "time", "timestamp").orElse(0.0));
-          out.add(YaplPathEvent.atTime(sec, evName));
+          out.add(PathEvent.atTime(sec, evName));
         }
         case "POSE_RADIUS" -> {
           double x = readDouble(ev, "x").orElse(0.0);
           double y = readDouble(ev, "y").orElse(0.0);
           double radius = Math.max(0.05, readDouble(ev, "radius", "value").orElse(0.5));
-          out.add(YaplPathEvent.atPose(new Pose2d(x, y, new Rotation2d()), radius, evName));
+          out.add(PathEvent.atPose(new Pose2d(x, y, new Rotation2d()), radius, evName));
         }
         default -> {
           Optional<Double> tOpt = readDouble(ev, "time", "timestamp", "timestampSeconds");
           if (tOpt.isPresent()) {
-            out.add(YaplPathEvent.atTime(Math.max(0.0, tOpt.get()), evName));
+            out.add(PathEvent.atTime(Math.max(0.0, tOpt.get()), evName));
           } else {
             double ratio =
                 clamp01(readDouble(ev, "progress", "waypointRelativePos", "value").orElse(0.5));
-            out.add(YaplPathEvent.atProgress(ratio, evName));
+            out.add(PathEvent.atProgress(ratio, evName));
           }
         }
       }

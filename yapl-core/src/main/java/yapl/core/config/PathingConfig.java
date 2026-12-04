@@ -25,9 +25,9 @@ import java.util.Set;
  * export {@code src/main/deploy/yapl/yapl_config.json} for YAPL Studio via {@link
  * #writeYaplConfig(Path)}.
  */
-public final class YaplUniversalConfig {
+public final class PathingConfig {
 
-  /** Source used to initialize a {@link YaplUniversalConfig.Builder}. */
+  /** Source used to initialize a {@link PathingConfig.Builder}. */
   public enum ImportSource {
     HARDCODED,
     YAGSL,
@@ -99,19 +99,19 @@ public final class YaplUniversalConfig {
   }
 
   private final ImportSource source;
-  private final YaplRobotPhysicalSpec physicalSpec;
-  private final YaplMotionProfile motionProfile;
-  private final YaplPidGains translationPid;
-  private final YaplPidGains rotationPid;
-  private final YaplPidGains crossTrackPid;
+  private final RobotPhysicalSpec physicalSpec;
+  private final MotionProfile motionProfile;
+  private final PidGains translationPid;
+  private final PidGains rotationPid;
+  private final PidGains crossTrackPid;
 
-  private YaplUniversalConfig(
+  private PathingConfig(
       ImportSource source,
-      YaplRobotPhysicalSpec physicalSpec,
-      YaplMotionProfile motionProfile,
-      YaplPidGains translationPid,
-      YaplPidGains rotationPid,
-      YaplPidGains crossTrackPid) {
+      RobotPhysicalSpec physicalSpec,
+      MotionProfile motionProfile,
+      PidGains translationPid,
+      PidGains rotationPid,
+      PidGains crossTrackPid) {
     this.source = Objects.requireNonNull(source, "source");
     this.physicalSpec = Objects.requireNonNull(physicalSpec, "physicalSpec");
     this.motionProfile = Objects.requireNonNull(motionProfile, "motionProfile");
@@ -154,52 +154,52 @@ public final class YaplUniversalConfig {
   }
 
   /** Returns the robot physical specification. */
-  public YaplRobotPhysicalSpec physicalSpec() {
+  public RobotPhysicalSpec physicalSpec() {
     return physicalSpec;
   }
 
   /** Alias for {@link #physicalSpec()}. */
-  public YaplRobotPhysicalSpec basePhysicalSpec() {
+  public RobotPhysicalSpec basePhysicalSpec() {
     return physicalSpec;
   }
 
   /** Returns the default motion constraints and tolerances. */
-  public YaplMotionProfile motionProfile() {
+  public MotionProfile motionProfile() {
     return motionProfile;
   }
 
   /** Alias for {@link #motionProfile()}. */
-  public YaplMotionProfile baseMotionProfile() {
+  public MotionProfile baseMotionProfile() {
     return motionProfile;
   }
 
   /** Returns the translation PID gains. */
-  public YaplPidGains translationPid() {
+  public PidGains translationPid() {
     return translationPid;
   }
 
   /** Alias for {@link #translationPid()}. */
-  public YaplPidGains baseTranslationPid() {
+  public PidGains baseTranslationPid() {
     return translationPid;
   }
 
   /** Returns the rotation PID gains. */
-  public YaplPidGains rotationPid() {
+  public PidGains rotationPid() {
     return rotationPid;
   }
 
   /** Alias for {@link #rotationPid()}. */
-  public YaplPidGains baseRotationPid() {
+  public PidGains baseRotationPid() {
     return rotationPid;
   }
 
   /** Returns the cross-track PID gains. */
-  public YaplPidGains crossTrackPid() {
+  public PidGains crossTrackPid() {
     return crossTrackPid;
   }
 
   /** Alias for {@link #crossTrackPid()}. */
-  public YaplPidGains baseCrossTrackPid() {
+  public PidGains baseCrossTrackPid() {
     return crossTrackPid;
   }
 
@@ -233,7 +233,7 @@ public final class YaplUniversalConfig {
     Files.writeString(outputPath, toYaplConfigJson(), StandardCharsets.UTF_8);
   }
 
-  /** Fluent builder for {@link YaplUniversalConfig}. */
+  /** Fluent builder for {@link PathingConfig}. */
   public static final class Builder {
     private final ImportSource source;
     private final Set<String> importedFields = new LinkedHashSet<>();
@@ -269,15 +269,15 @@ public final class YaplUniversalConfig {
     private Double endTranslationToleranceMeters;
     private Double endRotationToleranceRad;
     private Double intermediateHandoffRadiusMeters;
-    private YaplPidGains translationPid;
-    private YaplPidGains rotationPid;
-    private YaplPidGains crossTrackPid;
+    private PidGains translationPid;
+    private PidGains rotationPid;
+    private PidGains crossTrackPid;
 
     private Builder(ImportSource source) {
       this.source = Objects.requireNonNull(source, "source");
     }
 
-    public Builder fromPhysicalSpec(YaplRobotPhysicalSpec spec) {
+    public Builder fromPhysicalSpec(RobotPhysicalSpec spec) {
       Objects.requireNonNull(spec, "spec must not be null");
       this.holonomicMode = spec.holonomicMode();
       this.robotMassKg = spec.robotMassKg();
@@ -459,31 +459,31 @@ public final class YaplUniversalConfig {
       return this;
     }
 
-    public Builder translationPid(YaplPidGains gains) {
+    public Builder translationPid(PidGains gains) {
       this.translationPid = Objects.requireNonNull(gains, "gains");
       return this;
     }
 
     public Builder translationPid(double kP, double kI, double kD) {
-      return translationPid(new YaplPidGains(kP, kI, kD));
+      return translationPid(new PidGains(kP, kI, kD));
     }
 
-    public Builder rotationPid(YaplPidGains gains) {
+    public Builder rotationPid(PidGains gains) {
       this.rotationPid = Objects.requireNonNull(gains, "gains");
       return this;
     }
 
     public Builder rotationPid(double kP, double kI, double kD) {
-      return rotationPid(new YaplPidGains(kP, kI, kD));
+      return rotationPid(new PidGains(kP, kI, kD));
     }
 
-    public Builder crossTrackPid(YaplPidGains gains) {
+    public Builder crossTrackPid(PidGains gains) {
       this.crossTrackPid = Objects.requireNonNull(gains, "gains");
       return this;
     }
 
     public Builder crossTrackPid(double kP, double kI, double kD) {
-      return crossTrackPid(new YaplPidGains(kP, kI, kD));
+      return crossTrackPid(new PidGains(kP, kI, kD));
     }
 
     /** Inspects which YAPL fields are populated vs. still missing. */
@@ -605,34 +605,34 @@ public final class YaplUniversalConfig {
           source, List.copyOf(importedFields), missingOf(allReq), missingOf(allOpt));
     }
 
-    /** Builds an immutable {@link YaplUniversalConfig}, throwing if required fields are unset. */
-    public YaplUniversalConfig build() {
+    /** Builds an immutable {@link PathingConfig}, throwing if required fields are unset. */
+    public PathingConfig build() {
       ConfigCompletenessReport report = inspectCompleteness();
       if (!report.isComplete()) {
         throw new IllegalStateException(
-            "Cannot build YaplUniversalConfig with missing required fields:\n"
+            "Cannot build PathingConfig with missing required fields:\n"
                 + report.formatSummary());
       }
 
-      YaplMotionProfile motion =
-          new YaplMotionProfile(
+      MotionProfile motion =
+          new MotionProfile(
               maxLinearVelocityMps,
               maxLinearAccelerationMps2,
               maxAngularVelocityRadPerSec,
               maxAngularAccelerationRadPerSec2,
-              nominalVoltage != null ? nominalVoltage : YaplMotionProfile.DEFAULT_NOMINAL_VOLTAGE,
+              nominalVoltage != null ? nominalVoltage : MotionProfile.DEFAULT_NOMINAL_VOLTAGE,
               endTranslationToleranceMeters != null
                   ? endTranslationToleranceMeters
-                  : YaplMotionProfile.DEFAULT_END_TRANSLATION_TOLERANCE_METERS,
+                  : MotionProfile.DEFAULT_END_TRANSLATION_TOLERANCE_METERS,
               endRotationToleranceRad != null
                   ? endRotationToleranceRad
-                  : YaplMotionProfile.DEFAULT_END_ROTATION_TOLERANCE_RAD,
+                  : MotionProfile.DEFAULT_END_ROTATION_TOLERANCE_RAD,
               intermediateHandoffRadiusMeters != null
                   ? intermediateHandoffRadiusMeters
-                  : YaplMotionProfile.DEFAULT_INTERMEDIATE_HANDOFF_RADIUS_METERS);
+                  : MotionProfile.DEFAULT_INTERMEDIATE_HANDOFF_RADIUS_METERS);
 
-      YaplRobotPhysicalSpec phys =
-          new YaplRobotPhysicalSpec(
+      RobotPhysicalSpec phys =
+          new RobotPhysicalSpec(
               holonomicMode,
               robotMassKg,
               robotMoiKgM2,
@@ -659,13 +659,13 @@ public final class YaplUniversalConfig {
               motion.maxAngularVelocityDegPerSec(),
               motion.maxAngularAccelerationDegPerSec2());
 
-      return new YaplUniversalConfig(
+      return new PathingConfig(
           source,
           phys,
           motion,
-          translationPid != null ? translationPid : YaplPidGains.ZERO,
-          rotationPid != null ? rotationPid : YaplPidGains.ZERO,
-          crossTrackPid != null ? crossTrackPid : YaplPidGains.ZERO);
+          translationPid != null ? translationPid : PidGains.ZERO,
+          rotationPid != null ? rotationPid : PidGains.ZERO,
+          crossTrackPid != null ? crossTrackPid : PidGains.ZERO);
     }
 
     // Package-private importer hooks used by YAGSL, YAMS, and CTRE importers.
@@ -728,12 +728,12 @@ public final class YaplUniversalConfig {
       this.importedFields.add("moduleLocations");
     }
 
-    void importTranslationPid(YaplPidGains gains) {
+    void importTranslationPid(PidGains gains) {
       this.translationPid = gains;
       this.importedFields.add("translationPid");
     }
 
-    void importRotationPid(YaplPidGains gains) {
+    void importRotationPid(PidGains gains) {
       this.rotationPid = gains;
       this.importedFields.add("rotationPid");
     }

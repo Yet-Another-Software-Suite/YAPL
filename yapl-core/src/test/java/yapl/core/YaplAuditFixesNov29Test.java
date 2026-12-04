@@ -75,8 +75,8 @@ class YaplAuditFixesNov29Test {
   @Test
   void motionControllerTimesOutIfPinnedInHeadingAtGoalPosition() {
     NavGrid grid = new NavGrid(10.0, 8.0, 0.5);
-    YaplMotionController ctrl =
-        new YaplMotionController(
+    MotionController ctrl =
+        new MotionController(
             new BitSetThetaStarPathfinder(grid),
             PolylineFollower.defaultSwerve(),
             PolarDriveToPose.defaultSwerve(),
@@ -91,6 +91,6 @@ class YaplAuditFixesNov29Test {
     for (int i = 0; i < 20 && !ctrl.isFinished(); i++) {
       ctrl.update(stuckAtGoalPosWrongHeading, 0.02);
     }
-    assertEquals(YaplMotionController.MotionState.STALLED, ctrl.getState());
+    assertEquals(MotionController.MotionState.STALLED, ctrl.getState());
   }
 }

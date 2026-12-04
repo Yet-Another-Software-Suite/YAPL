@@ -12,17 +12,17 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.AllianceFlipper;
-import yapl.core.events.YaplPathEvent;
+import yapl.core.events.PathEvent;
 
 /**
  * Immutable standalone YAPL path containing Blue-origin waypoints, time-parameterized trajectory
- * samples, and scheduled {@link YaplPathEvent} triggers.
+ * samples, and scheduled {@link PathEvent} triggers.
  *
- * <p>{@code YaplPath} implements {@link TrajectorySource} directly so teams can pass any native
- * YAPL Studio path or generically imported path straight into {@code YaplMotionController} or
- * {@code YaplCommands3.followTrajectory(...)}.
+ * <p>{@code AutoPath} implements {@link TrajectorySource} directly so teams can pass any native
+ * YAPL Studio path or generically imported path straight into {@code MotionController} or
+ * {@code PathingCommands.followTrajectory(...)}.
  */
-public final class YaplPath implements TrajectorySource {
+public final class AutoPath implements TrajectorySource {
   private static final double DEFAULT_FIELD_LENGTH_METERS = 16.54;
   private static final double DEFAULT_FIELD_WIDTH_METERS = 8.21;
   private static final double MIN_SEGMENT_METERS = 1e-6;
@@ -31,12 +31,12 @@ public final class YaplPath implements TrajectorySource {
   private final String name;
   private final List<Pose2d> waypoints;
   private final List<TrajectorySample> samples;
-  private final List<YaplPathEvent> events;
+  private final List<PathEvent> events;
   private final double cruiseSpeedMps;
   private final AllianceFlipper allianceFlipper;
 
   /**
-   * Creates a standalone {@link YaplPath}.
+   * Creates a standalone {@link AutoPath}.
    *
    * @param name human-readable path name
    * @param waypoints ordered Blue-origin waypoints (at least 2)
@@ -45,11 +45,11 @@ public final class YaplPath implements TrajectorySource {
    * @param cruiseSpeedMps nominal cruise speed in m/s used when synthesizing samples
    * @param allianceFlipper flipper used when {@code flipForRed} is true
    */
-  public YaplPath(
+  public AutoPath(
       String name,
       List<Pose2d> waypoints,
       List<TrajectorySample> samples,
-      List<YaplPathEvent> events,
+      List<PathEvent> events,
       double cruiseSpeedMps,
       AllianceFlipper allianceFlipper) {
     this.name = Objects.requireNonNull(name, "name must not be null");
@@ -77,7 +77,7 @@ public final class YaplPath implements TrajectorySource {
     } else {
       if (waypoints.size() < 2) {
         throw new IllegalArgumentException(
-            "YaplPath requires at least 2 waypoints when samples are empty");
+            "AutoPath requires at least 2 waypoints when samples are empty");
       }
       this.waypoints = List.copyOf(waypoints);
       this.samples = synthesizeSamples(this.waypoints, cruiseSpeedMps);
@@ -99,8 +99,8 @@ public final class YaplPath implements TrajectorySource {
     return samples;
   }
 
-  /** Returns the immutable list of scheduled {@link YaplPathEvent} triggers. */
-  public List<YaplPathEvent> events() {
+  /** Returns the immutable list of scheduled {@link PathEvent} triggers. */
+  public List<PathEvent> events() {
     return events;
   }
 
@@ -110,15 +110,15 @@ public final class YaplPath implements TrajectorySource {
   }
 
   /** Returns a copy of this path configured with a custom {@link AllianceFlipper}. */
-  public YaplPath withAllianceFlipper(AllianceFlipper flipper) {
+  public AutoPath withAllianceFlipper(AllianceFlipper flipper) {
     Objects.requireNonNull(flipper, "flipper must not be null");
-    return new YaplPath(name, waypoints, samples, events, cruiseSpeedMps, flipper);
+    return new AutoPath(name, waypoints, samples, events, cruiseSpeedMps, flipper);
   }
 
-  /** Returns a copy of this path with additional or replaced {@link YaplPathEvent} triggers. */
-  public YaplPath withEvents(List<YaplPathEvent> updatedEvents) {
+  /** Returns a copy of this path with additional or replaced {@link PathEvent} triggers. */
+  public AutoPath withEvents(List<PathEvent> updatedEvents) {
     Objects.requireNonNull(updatedEvents, "updatedEvents must not be null");
-    return new YaplPath(name, waypoints, samples, updatedEvents, cruiseSpeedMps, allianceFlipper);
+    return new AutoPath(name, waypoints, samples, updatedEvents, cruiseSpeedMps, allianceFlipper);
   }
 
   @Override

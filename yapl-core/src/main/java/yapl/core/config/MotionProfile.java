@@ -15,7 +15,7 @@ package yapl.core.config;
  * @param endRotationToleranceRad final rotation completion tolerance in radians (&gt; 0)
  * @param intermediateHandoffRadiusMeters intermediate waypoint handoff radius in meters (&gt; 0)
  */
-public record YaplMotionProfile(
+public record MotionProfile(
     double maxLinearVelocityMps,
     double maxLinearAccelerationMps2,
     double maxAngularVelocityRadPerSec,
@@ -37,7 +37,7 @@ public record YaplMotionProfile(
   /** Default intermediate handoff radius in meters. */
   public static final double DEFAULT_INTERMEDIATE_HANDOFF_RADIUS_METERS = 0.45;
 
-  public YaplMotionProfile {
+  public MotionProfile {
     requirePositiveFinite(maxLinearVelocityMps, "maxLinearVelocityMps");
     requirePositiveFinite(maxLinearAccelerationMps2, "maxLinearAccelerationMps2");
     requirePositiveFinite(maxAngularVelocityRadPerSec, "maxAngularVelocityRadPerSec");

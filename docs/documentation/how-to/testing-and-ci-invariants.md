@@ -3,7 +3,7 @@
 Bugs in autonomous math are expensive to discover on a competition field. YAPL ships deterministic pure-Java JUnit 5 verification gates that run in **CI** (Continuous Integration, such as GitHub Actions) on every pull request.
 
 {% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `YaplPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
 {% endhint %}
 
 ## Key terms
@@ -26,7 +26,7 @@ Run formatting, compilation, JUnit tests, and Javadoc verification in one comman
 * `FieldCoordinateSystemTest` (exact `BLUE_WALL` / `CENTER_RED` round-trip transforms and `NavGrid` origin checks).
 * `PathingSafetyInvariantsTest` (1,000-trial alliance-flip involution, swept `0.02 m` obstacle clearance, and 500-trial accel-limiter/handoff fuzz bounds).
 * `YaplConcurrencyAndLatencyBudgetTest` (sub-500 µs (microseconds)/op warm-JVM budget across 50,000 iterations).
-* `YaplPathImporterTest` (generic JSON schema auto-detection and Red-alliance flipping).
+* `PathImporterTest` (generic JSON schema auto-detection and Red-alliance flipping).
 {% endstep %}
 
 {% step %}

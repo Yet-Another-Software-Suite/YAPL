@@ -11,15 +11,15 @@ import java.util.function.Consumer;
 import org.wpilib.math.geometry.Pose2d;
 
 /**
- * Per-path runtime tracker that evaluates a list of {@link YaplPathEvent} markers each loop tick
+ * Per-path runtime tracker that evaluates a list of {@link PathEvent} markers each loop tick
  * and fires each triggered event name exactly once per run.
  */
-public final class YaplEventTracker {
+public final class EventTracker {
 
-  private final List<YaplPathEvent> events;
+  private final List<PathEvent> events;
   private final boolean[] fired;
 
-  public YaplEventTracker(List<YaplPathEvent> events) {
+  public EventTracker(List<PathEvent> events) {
     this.events = List.copyOf(Objects.requireNonNull(events, "events must not be null"));
     this.fired = new boolean[this.events.size()];
   }
@@ -47,7 +47,7 @@ public final class YaplEventTracker {
       if (fired[i]) {
         continue;
       }
-      YaplPathEvent event = events.get(i);
+      PathEvent event = events.get(i);
       if (event.isTriggered(progressRatio, remainingDistanceMeters, elapsedSeconds, currentPose)) {
         fired[i] = true;
         onTriggered.accept(event.eventName());

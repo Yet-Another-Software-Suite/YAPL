@@ -17,7 +17,7 @@ import org.wpilib.units.measure.LinearVelocity;
 /**
  * Lightweight, zero-dependency reflective importer that extracts available drivetrain parameters
  * from a YAMS {@code SwerveDriveConfig} (Commands v2 or Commands v3) into a {@link
- * YaplUniversalConfig.Builder}.
+ * PathingConfig.Builder}.
  *
  * <p>Uses reflection against YAMS's public config getters so {@code yapl-core} never forces a YAMS
  * vendordep dependency onto teams using other swerve stacks.
@@ -30,8 +30,8 @@ public final class YamsSwerveConfigImporter {
    * Extracts module locations, wheel radius, drive gearing, drive current limit, maximum chassis
    * speed, and translation/rotation PID controllers from a YAMS {@code SwerveDriveConfig} instance.
    */
-  public static YaplUniversalConfig.Builder importInto(
-      Object yamsSwerveDriveConfig, YaplUniversalConfig.Builder builder) {
+  public static PathingConfig.Builder importInto(
+      Object yamsSwerveDriveConfig, PathingConfig.Builder builder) {
     Objects.requireNonNull(yamsSwerveDriveConfig, "yamsSwerveDriveConfig must not be null");
     Objects.requireNonNull(builder, "builder must not be null");
     builder.markImported("holonomicMode", true);
@@ -47,13 +47,13 @@ public final class YamsSwerveConfigImporter {
       builder.importMaxDriveSpeedMps(maxSpeedMps);
     }
 
-    YaplPidGains transPid =
+    PidGains transPid =
         extractPid(unwrap(invokeFirst(yamsSwerveDriveConfig, "getTranslationController")));
     if (transPid != null) {
       builder.importTranslationPid(transPid);
     }
 
-    YaplPidGains rotPid =
+    PidGains rotPid =
         extractPid(unwrap(invokeFirst(yamsSwerveDriveConfig, "getRotationController")));
     if (rotPid != null) {
       builder.importRotationPid(rotPid);
@@ -89,7 +89,7 @@ public final class YamsSwerveConfigImporter {
     return builder;
   }
 
-  private static void extractModulePhysics(Object module, YaplUniversalConfig.Builder builder) {
+  private static void extractModulePhysics(Object module, PathingConfig.Builder builder) {
     Double wheelRadius =
         toMeters(unwrap(invokeFirst(module, "getWheelRadius", "getDriveWheelRadius")));
     if (wheelRadius == null) {
@@ -122,7 +122,7 @@ public final class YamsSwerveConfigImporter {
     }
   }
 
-  private static YaplPidGains extractPid(Object pidObj) {
+  private static PidGains extractPid(Object pidObj) {
     if (pidObj == null) {
       return null;
     }
@@ -130,7 +130,7 @@ public final class YamsSwerveConfigImporter {
     Object rawI = invokeFirst(pidObj, "getI", "kI");
     Object rawD = invokeFirst(pidObj, "getD", "kD");
     if (rawP instanceof Number p && rawI instanceof Number i && rawD instanceof Number d) {
-      return new YaplPidGains(p.doubleValue(), i.doubleValue(), d.doubleValue());
+      return new PidGains(p.doubleValue(), i.doubleValue(), d.doubleValue());
     }
     return null;
   }
