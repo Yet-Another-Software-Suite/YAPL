@@ -12,7 +12,9 @@ repositories {
 }
 
 ext.wpilibVersion = "2027.0.0-alpha-8"
-ext.pubVersion = System.getenv("releaseVersion") ?: System.getenv("releaseName") ?: "2027.0.0-alpha1"
+ext.pubVersion = System.getenv("releaseVersion") ?: System.getenv("releaseName") ?: "2027.1.0-alpha1"
+
+apply from: 'vendordepJson.gradle'
 
 subprojects {
     apply plugin: 'java-library'
@@ -81,7 +83,17 @@ subprojects {
                 from components.java
             }
         }
+        repositories {
+            maven {
+                name = "ghPages"
+                url = uri("${rootProject.layout.buildDirectory.get().asFile}/maven/releases")
+            }
+        }
     }
+}
+
+tasks.register('build') {
+    dependsOn 'vendordepJsons', subprojects.collect { "${it.path}:build" }
 }
 
 spotless {
@@ -93,4 +105,3 @@ spotless {
         endWithNewline()
     }
 }
-

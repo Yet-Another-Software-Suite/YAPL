@@ -1,0 +1,136 @@
+name: Build and Release YAPL
+
+on:
+  workflow_dispatch:
+    inputs:
+      releaseVersion:
+        description: "Release version number (e.g. 2027.1.0-alpha1)"
+        type: string
+        required: true
+      publish:
+        description: "Mark as Latest release (unchecked = prerelease)"
+        type: boolean
+        default: false
+
+jobs:
+  release:
+    name: Build, Publish Maven & Vendordep JSONs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    env:
+      releaseVersion: ${{ inputs.releaseVersion }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Verify formatting and run tests
+        run: ./gradlew spotlessCheck test
+
+      # Pass 1: clean publish for offline zip
+      - name: Publish clean offline artifacts
+        run: ./gradlew publishAllPublicationsToGhPagesRepository vendordepJsons
+
+      - name: Build offline install zip
+        run: |
+          mkdir -p release-artifacts offline/maven offline/vendordeps
+          cp -r build/maven/releases/. offline/maven/
+          cp build/maven/yapl_commands2.json build/maven/yapl_commands3.json offline/vendordeps/
+          (cd offline && zip -qr "$GITHUB_WORKSPACE/release-artifacts/${{ inputs.releaseVersion }}-YAPL-Offline.zip" maven vendordeps)
+
+      # Pass 2: publish on top of gh-pages history (or create gh-pages orphan branch on first release)
+      - name: Prepare gh-pages branch
+        run: |
+          rm -rf build/maven
+          if git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
+            git clone --branch gh-pages --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" build/maven
+          else
+            mkdir -p build/maven
+            cd build/maven
+            git init -b gh-pages
+            git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          fi
+
+      - name: Publish to gh-pages tree and stage YAPL Studio
+        run: |
+          ./gradlew publishAllPublicationsToGhPagesRepository vendordepJsons
+          cd build/maven
+          for variant in commands2 commands3; do
+            cp "yapl_${variant}.json" "yapl_${variant}-${{ inputs.releaseVersion }}.json"
+            cp "yapl_${variant}.json" "${{ github.workspace }}/release-artifacts/yapl_${variant}.json"
+            cp "yapl_${variant}-${{ inputs.releaseVersion }}.json" "${{ github.workspace }}/release-artifacts/"
+          done
+          mkdir -p studio
+          cp -r "${{ github.workspace }}/studio/." studio/
+
+      - name: Push gh-pages
+        working-directory: build/maven
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Release YAPL ${{ inputs.releaseVersion }}"
+            git push -u origin gh-pages
+          fi
+
+      - name: Create and push release tag
+        run: |
+          TAG="v${{ inputs.releaseVersion }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
+            git push origin ":refs/tags/$TAG"
+          fi
+          git tag -f "$TAG" ${{ github.sha }}
+          git push origin "$TAG"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ inputs.releaseVersion }}"
+          WPILIB_YEAR=$(jq -r .wpilibYear build/maven/yapl_commands3.json)
+          if [ "${{ inputs.publish }}" = "true" ]; then
+            RELEASE_FLAGS="--latest"
+          else
+            RELEASE_FLAGS="--prerelease"
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release delete "$TAG" --yes
+          fi
+          cat <<EOF > release-notes.md
+          ## Installation
+
+          Pick the vendordep for the command framework your robot uses (only install one).
+
+          ### Online
+
+          In VS Code, run **WPILib: Manage Vendor Libraries > Install new libraries (online)** and paste:
+
+          | Command framework | Vendordep URL |
+          | --- | --- |
+          | Commands v3 | \`https://cdn.yassrobotics.com/yapl_commands3.json\` |
+          | Commands v2 | \`https://cdn.yassrobotics.com/yapl_commands2.json\` |
+
+          Pinned to this release: \`https://cdn.yassrobotics.com/yapl_commands3-${{ inputs.releaseVersion }}.json\` and \`https://cdn.yassrobotics.com/yapl_commands2-${{ inputs.releaseVersion }}.json\`.
+
+          ### Offline
+
+          Download \`${{ inputs.releaseVersion }}-YAPL-Offline.zip\` and extract into your WPILib \`$WPILIB_YEAR\` home folder (\`C:\Users\Public\wpilib\$WPILIB_YEAR\` on Windows or \`~/wpilib/$WPILIB_YEAR\` on macOS/Linux).
+
+          ### Links
+
+          * **Documentation:** https://yapl.yassrobotics.com
+          * **YAPL Studio:** https://yet-another-software-suite.github.io/YAPL/studio/
+          EOF
+          gh release create "$TAG"             --title "YAPL $TAG"             --notes-file release-notes.md             --generate-notes             $RELEASE_FLAGS             release-artifacts/*

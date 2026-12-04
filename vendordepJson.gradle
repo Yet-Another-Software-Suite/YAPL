@@ -1,0 +1,84 @@
+// Copyright (c) 2026 Yet Another Software Suite
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// Generates yapl_commands2.json and yapl_commands3.json from the single yapl.json base,
+// mirroring YAMS's split Commands v2 / Commands v3 vendordep structure.
+def baseVendorFile = file("yapl.json")
+def releasePath = layout.buildDirectory.dir("maven").get().asFile
+def artifactGroupId = "yapl"
+
+def vendordepVariants = [
+    commands2: [
+        taskSuffix        : 'Commands2',
+        fileName          : 'yapl_commands2.json',
+        name              : 'Yet Another Pathing Library (Commands v2)',
+        uuid              : 'b7e3c410-2d9f-4a6b-9c12-8e4f7a3d1022',
+        javaArtifactSuffix: 'commands2',
+        conflictsWith     : 'commands3',
+        requires          : [
+            uuid           : '111e20f7-815e-48f8-9dd6-e675ce75b266',
+            errorMessage   : 'Commands V2 is required! Install it from the WPILib vendor libraries.',
+            offlineFileName: 'CommandsV2.json',
+        ],
+    ],
+    commands3: [
+        taskSuffix        : 'Commands3',
+        fileName          : 'yapl_commands3.json',
+        name              : 'Yet Another Pathing Library (Commands v3)',
+        uuid              : 'c8f4d521-3e0a-4b7c-8d23-9f5a8b4e2033',
+        javaArtifactSuffix: 'commands3',
+        conflictsWith     : 'commands2',
+        requires          : [
+            uuid           : '4decdc05-a056-46cf-9561-39449bbb0130',
+            errorMessage   : 'Commands v3 is required! Install it from the WPILib vendor libraries.',
+            offlineFileName: 'CommandsV3.json',
+        ],
+    ],
+]
+
+vendordepVariants.each { key, variant ->
+    tasks.register("vendordepJson${variant.taskSuffix}") {
+        description = "Builds the ${variant.fileName} vendordep json file."
+        group = 'Build'
+        def outFile = new File(releasePath, variant.fileName)
+        inputs.file(baseVendorFile)
+        outputs.file(outFile)
+
+        doLast {
+            releasePath.mkdirs()
+            def text = baseVendorFile.getText('UTF-8')
+                .replace('${version}', rootProject.ext.pubVersion.toString())
+                .replace('${groupId}', artifactGroupId)
+                .replace('${uuid}', variant.uuid)
+            def vendordep = new JsonSlurper().parseText(text)
+            vendordep.fileName = variant.fileName
+            vendordep.name = variant.name
+            vendordep.uuid = variant.uuid
+            vendordep.jsonUrl = "https://cdn.yassrobotics.com/${variant.fileName}"
+            vendordep.javaDependencies << [
+                groupId   : artifactGroupId,
+                artifactId: "yapl-${variant.javaArtifactSuffix}",
+                version   : rootProject.ext.pubVersion.toString(),
+            ]
+            vendordep.requires = [variant.requires]
+            def other = vendordepVariants[variant.conflictsWith]
+            vendordep.conflictsWith = [
+                [
+                    uuid           : other.uuid,
+                    errorMessage   : "${variant.name} cannot be used with ${other.name}. Remove one of them.",
+                    offlineFileName: other.fileName,
+                ]
+            ]
+            outFile.setText(JsonOutput.prettyPrint(JsonOutput.toJson(vendordep)) + "\n", 'UTF-8')
+        }
+    }
+}
+
+tasks.register('vendordepJsons') {
+    description = 'Builds both Commands v2 and Commands v3 YAPL vendordep JSON files.'
+    group = 'Build'
+    dependsOn 'vendordepJsonCommands2', 'vendordepJsonCommands3'
+}
