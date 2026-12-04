@@ -1,6 +1,6 @@
 # Agent Instructions (YAPL)
 
-Yet Another Pathing Library (`HolyArtist31656/YAPL`): Java 25, WPILib `2027.0.0-alpha-8`, LGPL-3.0-or-later, zero third-party runtime JARs.
+Yet Another Pathing Library (`Yet-Another-Software-Suite/YAPL`): Java 25, WPILib `2027.0.0-alpha-8`, LGPL-3.0-or-later, zero third-party runtime JARs.
 
 ## Source of truth
 
