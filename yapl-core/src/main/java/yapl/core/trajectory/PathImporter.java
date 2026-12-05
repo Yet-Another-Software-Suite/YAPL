@@ -113,6 +113,12 @@ public final class PathImporter {
     double cruiseSpeed = extractCruiseSpeed(obj, defaultCruiseSpeedMps);
     List<PathEvent> events = extractEvents(obj);
 
+    // 0. BLine-Lib 2027 path schema: path_elements[]
+    Object blineElementsObj = obj.get("path_elements");
+    if (blineElementsObj instanceof List<?> blineElements && !blineElements.isEmpty()) {
+      return parseBLinePath(name, blineElements, obj, cruiseSpeed);
+    }
+
     // 1. Sampled trajectory schema: trajectory.samples[] or samples[]
     List<?> sampleList = findSampleArray(obj);
     if (sampleList != null && !sampleList.isEmpty()) {
@@ -149,6 +155,129 @@ public final class PathImporter {
    * @param cruiseSpeedMps nominal cruise speed in m/s
    * @return immutable {@link AutoPath}
    */
+  /**
+   * Imports a BLine-Lib 2027 path JSON string ({@code path_elements[]}) with default cruise speed.
+   *
+   * @param json BLine path JSON content
+   * @param fallbackName fallback path name when JSON omits {@code name}
+   * @return immutable standalone {@link AutoPath}
+   */
+  public static AutoPath fromBLineJson(String json, String fallbackName) {
+    return importPathJson(json, fallbackName, DEFAULT_CRUISE_SPEED_MPS);
+  }
+
+  /**
+   * Imports a BLine-Lib 2027 path JSON string ({@code path_elements[]}) with custom fallback speed.
+   *
+   * @param json BLine path JSON content
+   * @param fallbackName fallback path name when JSON omits {@code name}
+   * @param defaultCruiseSpeedMps fallback cruise speed in m/s when JSON omits velocity constraints
+   * @return immutable standalone {@link AutoPath}
+   */
+  public static AutoPath fromBLineJson(
+      String json, String fallbackName, double defaultCruiseSpeedMps) {
+    return importPathJson(json, fallbackName, defaultCruiseSpeedMps);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static AutoPath parseBLinePath(
+      String name, List<?> elements, Map<String, Object> root, double fallbackCruiseSpeedMps) {
+    List<Pose2d> waypoints = new ArrayList<>();
+    List<double[]> pendingTriggers = new ArrayList<>();
+    List<String> pendingKeys = new ArrayList<>();
+    double currentHeadingRad = 0.0;
+
+    for (Object rawEl : elements) {
+      if (!(rawEl instanceof Map<?, ?> rawMap)) {
+        continue;
+      }
+      Map<String, Object> el = (Map<String, Object>) rawMap;
+      String type = readString(el, "type").orElse("").toLowerCase(java.util.Locale.ROOT);
+      switch (type) {
+        case "waypoint" -> {
+          Map<String, Object> trans =
+              el.get("translation_target") instanceof Map<?, ?> tm ? (Map<String, Object>) tm : el;
+          double x = readDouble(trans, "x_meters", "x").orElse(Double.NaN);
+          double y = readDouble(trans, "y_meters", "y").orElse(Double.NaN);
+          if (el.get("rotation_target") instanceof Map<?, ?> rm) {
+            Map<String, Object> rot = (Map<String, Object>) rm;
+            currentHeadingRad = readDouble(rot, "rotation_radians").orElse(currentHeadingRad);
+          }
+          if (Double.isFinite(x) && Double.isFinite(y)) {
+            waypoints.add(new Pose2d(x, y, new Rotation2d(currentHeadingRad)));
+          }
+        }
+        case "translation" -> {
+          double x = readDouble(el, "x_meters", "x").orElse(Double.NaN);
+          double y = readDouble(el, "y_meters", "y").orElse(Double.NaN);
+          if (Double.isFinite(x) && Double.isFinite(y)) {
+            waypoints.add(new Pose2d(x, y, new Rotation2d(currentHeadingRad)));
+          }
+        }
+        case "rotation" -> {
+          currentHeadingRad = readDouble(el, "rotation_radians").orElse(currentHeadingRad);
+          if (!waypoints.isEmpty()) {
+            Pose2d last = waypoints.get(waypoints.size() - 1);
+            waypoints.set(
+                waypoints.size() - 1,
+                new Pose2d(last.getTranslation(), new Rotation2d(currentHeadingRad)));
+          }
+        }
+        case "event_trigger" -> {
+          String key = readString(el, "lib_key").orElse("");
+          if (!key.isBlank()) {
+            double tRatio = Math.clamp(readDouble(el, "t_ratio").orElse(0.5), 0.0, 1.0);
+            int segIdx = Math.max(0, waypoints.size() - 1);
+            pendingTriggers.add(new double[] {segIdx, tRatio});
+            pendingKeys.add(key);
+          }
+        }
+        default -> {}
+      }
+    }
+
+    if (waypoints.size() < 2) {
+      throw new IllegalArgumentException(
+          "BLine path JSON must contain at least 2 waypoint/translation elements");
+    }
+
+    int segmentCount = Math.max(1, waypoints.size() - 1);
+    List<PathEvent> events = new ArrayList<>(pendingKeys.size());
+    for (int i = 0; i < pendingKeys.size(); i++) {
+      double segIdx = pendingTriggers.get(i)[0];
+      double localT = pendingTriggers.get(i)[1];
+      double globalT = Math.clamp((segIdx + localT) / segmentCount, 0.0, 1.0);
+      events.add(PathEvent.atProgress(globalT, pendingKeys.get(i)));
+    }
+
+    double cruiseSpeed = extractBLineCruiseSpeed(root, fallbackCruiseSpeedMps);
+    return new AutoPath(name, waypoints, List.of(), events, cruiseSpeed, null);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static double extractBLineCruiseSpeed(Map<String, Object> root, double fallback) {
+    Object constraintsObj = root.get("constraints");
+    if (constraintsObj instanceof Map<?, ?> cm) {
+      Map<String, Object> constraints = (Map<String, Object>) cm;
+      Object maxVelObj = constraints.get("max_velocity_meters_per_sec");
+      if (maxVelObj instanceof List<?> list && !list.isEmpty()) {
+        double maxV = 0.0;
+        for (Object item : list) {
+          if (item instanceof Map<?, ?> im) {
+            double v = readDouble((Map<String, Object>) im, "value").orElse(0.0);
+            if (Double.isFinite(v) && v > maxV) {
+              maxV = v;
+            }
+          }
+        }
+        if (maxV > 0.0) {
+          return maxV;
+        }
+      }
+    }
+    return fallback;
+  }
+
   public static AutoPath fromWaypoints(
       String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps) {
     return new AutoPath(name, blueWaypoints, List.of(), List.of(), cruiseSpeedMps, null);
