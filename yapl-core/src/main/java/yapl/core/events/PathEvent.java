@@ -3,8 +3,13 @@
 
 package yapl.core.events;
 
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Seconds;
+
 import java.util.Objects;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Time;
 
 /**
  * Immutable event marker describing when a named mechanism action should fire along a YAPL path.
@@ -70,9 +75,27 @@ public record PathEvent(
     return new PathEvent(eventName, TriggerType.ELAPSED_TIME, elapsedSeconds, null, 0.0);
   }
 
+  /** Fires once remaining distance to goal drops to {@code distanceFromGoal} or less. */
+  public static PathEvent atRemainingDistance(Distance distanceFromGoal, String eventName) {
+    Objects.requireNonNull(distanceFromGoal, "distanceFromGoal must not be null");
+    return atRemainingDistance(distanceFromGoal.in(Meters), eventName);
+  }
+
+  /** Fires once path elapsed time reaches {@code elapsedTime} or more. */
+  public static PathEvent atTime(Time elapsedTime, String eventName) {
+    Objects.requireNonNull(elapsedTime, "elapsedTime must not be null");
+    return atTime(elapsedTime.in(Seconds), eventName);
+  }
+
   /** Fires once robot translation enters {@code radiusMeters} of {@code triggerPose}. */
   public static PathEvent atPose(Pose2d triggerPose, double radiusMeters, String eventName) {
     return new PathEvent(eventName, TriggerType.POSE_RADIUS, 0.0, triggerPose, radiusMeters);
+  }
+
+  /** Fires once robot translation enters {@code radius} of {@code triggerPose}. */
+  public static PathEvent atPose(Pose2d triggerPose, Distance radius, String eventName) {
+    Objects.requireNonNull(radius, "radius must not be null");
+    return atPose(triggerPose, radius.in(Meters), eventName);
   }
 
   /** Evaluates whether this event's trigger condition is satisfied on the current tick. */
