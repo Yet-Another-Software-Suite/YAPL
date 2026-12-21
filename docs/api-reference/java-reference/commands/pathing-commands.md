@@ -3,7 +3,7 @@
 **Package:** `yapl.commands3` (Commands v3) or `yapl.commands2` (Commands v2)\
 **Javadoc:** [`PathingCommands`](https://javadocs.yassrobotics.com/yapl/yapl/commands3/PathingCommands.html) (Commands v3), [`PathingCommands`](https://javadocs.yassrobotics.com/yapl/yapl/commands2/PathingCommands.html) (Commands v2)
 
-Static factory class that wraps [MotionController](../core/motion-controller.md) and [DriveInterface](../core/drive-interface.md) into WPILib commands. Both command modules expose identical method names and signatures, differing only in the requirement parameter (`Mechanism` for Commands v3, `Subsystem` for Commands v2).
+Static factory class that wraps [MotionController](../core/motion-controller.md) and [DriveInterface](../core/drive-interface.md) into WPILib commands. Core factories appear in both modules (`Mechanism` in Commands v3, `Subsystem` in Commands v2), while `followAutoPath(...)` adds coroutine event dispatch in `yapl.commands3`.
 
 ```java
 // Commands v3 (WPILib 2027)
@@ -13,24 +13,28 @@ import yapl.commands3.PathingCommands;
 // import yapl.commands2.PathingCommands;
 ```
 
-## Command factories
+## Shared command factories (Commands v3 and v2)
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `pathfindToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueOriginGoal, MotionConstraints constraints)` | `Command` | Pathfinds around `NavGrid` obstacles, then aligns to `blueOriginGoal` |
-| `driveToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueOriginGoal, MotionConstraints constraints)` | `Command` | Drives directly to `blueOriginGoal` with polar close-in alignment |
-| `followTrajectory(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, TrajectorySource trajectory, MotionConstraints constraints)` | `Command` | Follows a pre-generated `AutoPath` or custom `TrajectorySource` |
+* **`pathfindToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`Command`): Pathfinds around [`NavGrid`](../nav/nav-grid.md) obstacles, then aligns to `blueOriginGoal`.
+* **`driveToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`Command`): Drives directly to `blueOriginGoal` with polar close-in alignment.
+* **`followTrajectory(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, TrajectorySource trajectory, MotionConstraints constraints)`** (`Command`): Follows a pre-generated [`AutoPath`](../trajectory/auto-path.md) or custom [`TrajectorySource`](../trajectory/trajectory-source.md).
 
-All three commands clamp loop `dt` to `[0.001, 0.1]` seconds, cancel the controller if interrupted, and call `drive.stop()` on completion or cancellation.
+## Autonomous path factories (Commands v3)
+
+* **`followAutoPath(MotionController controller, DriveInterface drive, Mechanism driveMechanism, AutoPath path)`** (`Command`): Follows an [`AutoPath`](../trajectory/auto-path.md) using [`AutoPlanConfig.defaults()`](../trajectory/auto-plan-config.md).
+* **`followAutoPath(MotionController controller, DriveInterface drive, Mechanism driveMechanism, AutoPath path, AutoPlanConfig config)`** (`Command`): Follows an [`AutoPath`](../trajectory/auto-path.md), fires [`EventTracker`](../events/event-tracker.md) callbacks through `config.onEvent()`, and stops at the end when `config.stopAtEnd()` is `true`.
+
+Every command clamps loop `dt` to `[0.001, 0.1]` seconds and calls `controller.cancel()` plus `drive.stop()` if canceled.
 
 ## Example (Commands v3)
 
 ```java
+AutoPlanConfig plan =
+    AutoPlanConfig.builder()
+        .withOnEvent(namedCommands::trigger)
+        .withStopAtEnd(true)
+        .build();
+
 Command scoreAuto =
-    PathingCommands.pathfindToPose(
-        controller,
-        drive,
-        driveMechanism,
-        new Pose2d(5.2, 4.0, Rotation2d.fromDegrees(180)),
-        MotionConstraints.defaultSwerve());
+    PathingCommands.followAutoPath(controller, drive, driveMechanism, importedPath, plan);
 ```

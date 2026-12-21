@@ -39,6 +39,7 @@
   * [AttcCbfSafetyFilter](java-reference/safety/attc-cbf-safety-filter.md)
 * [Trajectory](java-reference/trajectory/README.md)
   * [AutoPath](java-reference/trajectory/auto-path.md)
+  * [AutoPlanConfig](java-reference/trajectory/auto-plan-config.md)
   * [PathImporter](java-reference/trajectory/path-importer.md)
   * [TrajectorySource](java-reference/trajectory/trajectory-source.md)
   * [TrajectorySample](java-reference/trajectory/trajectory-sample.md)
