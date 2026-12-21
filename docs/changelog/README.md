@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (post-v2027.1.0-alpha1, 2026-12-05)
+
+* Added BLine-Lib 2027 `path_elements[]` JSON import in [`PathImporter`](../api-reference/java-reference/trajectory/path-importer.md) (`fromBLineJson(...)` and auto-detection inside `importPath(...)`), including `translation`, `waypoint`, `rotation`, `event_trigger`, and `constraints.max_velocity_meters_per_sec` parsing.
+* Added [`AutoPlanConfig`](../api-reference/java-reference/trajectory/auto-plan-config.md) and Commands v3 [`PathingCommands.followAutoPath(...)`](../api-reference/java-reference/commands/pathing-commands.md) for running `AutoPath` trajectories with `EventTracker` callbacks, custom command names, and configurable end-of-path stopping.
+* Added unit-safe WPILib 2027 `Measure` constructors, factories, and builders across [`MotionConstraints`](../api-reference/java-reference/core/motion-constraints.md) (`of(...)` and `builder()`), [`MotionProfile`](../api-reference/java-reference/config/motion-profile.md) (`of(...)`), [`PathEvent`](../api-reference/java-reference/events/path-event.md) (`atRemainingDistance`, `atTime`, `atPose`), and [`AllianceFlipper`](../api-reference/java-reference/core/alliance-flipper.md) (`Distance` constructor and `fieldLength()` / `fieldWidth()`).
+
 ## v2027.1.0-alpha1 (2026-12-03)
 
 * Repositioned YAPL as a standalone FRC 2027 path generation and path following library (removed all external pathing tool hooks).
