@@ -10,3 +10,4 @@ out/
 .project
 logs/
 *.wpilog
+__pycache__/

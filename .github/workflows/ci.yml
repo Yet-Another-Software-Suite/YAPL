@@ -15,15 +15,23 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Check docs, links, ASCII and vendordep files
         run: sh scripts/check-docs-and-vendordep.sh
+
+      # release.yml runs this script. A bug in it could drop older versions from the CDN's metadata.
+      - name: Test the CDN metadata script
+        run: python3 -m unittest discover -s .github/scripts -v
 
   build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Set up JDK 25 (Adoptium)
         uses: actions/setup-java@v5
@@ -35,7 +43,7 @@ jobs:
       - name: Build, format check, test, and Javadoc
         run: |
           chmod +x gradlew
-          ./gradlew spotlessCheck build test javadoc
+          ./gradlew spotlessCheck build test javadoc aggregateJavadoc
 
       - name: Check that vendordeps/ matches the generated files
         run: |
