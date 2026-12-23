@@ -4,6 +4,11 @@
 
 ### Fixed
 
+* The robot no longer swings wide at the corners of a route or circles the goal. [`PolylineFollower`](../api-reference/java-reference/control/polyline-follower.md) now slows down before each corner and before the end, and [`PolarDriveToPose`](../api-reference/java-reference/control/polar-drive-to-pose.md) slows down early enough to stop at the goal. Both leave room for a drivetrain that reaches a new speed a little late. On a square corner at `3 m/s` and `3 m/s^2`, with a drivetrain that reaches a new speed `0.15 s` late, the swing past the corner went from `1.81 m` to `0.22 m`. The new [`PathSpeedLimits`](../api-reference/java-reference/control/path-speed-limits.md) holds the math.
+* A trajectory that ends at rest now ends on its final pose. When its time was up, `followTrajectory` used to report `ARRIVED` wherever the robot was, up to a meter short. Now it lines up on the final pose the way `pathfindToPose` does.
+* Paths made from waypoints (YAPL Studio files, `PathImporter.fromWaypoints(...)`) now start and end at rest, speed up and slow down at a set acceleration, and slow down for corners. They used to jump straight to the cruise speed. They take a little longer than before.
+* [`PathImporter`](../api-reference/java-reference/trajectory/path-importer.md) can read YAPL Studio files again. Studio writes `xMeters` and `yMeters`, and the importer only looked for `x` and `y`. It now also uses the speed and acceleration from Studio's **Robot & Grid** tab.
+* A value you change under `YAPL/Tuning/` now stays when the next path starts. Each path command used to write its own limits over it.
 * The default field is now the official 2026 welded field, `16.541 m` by `8.069 m`, in [`AutoPath`](../api-reference/java-reference/trajectory/auto-path.md) and YAPL Studio. It was `16.54 m` by `8.21 m`, so rotated Red paths were `0.141 m` off in Y. Poses converted to the center of the field with the old size were `0.0705 m` off in Y. If you corrected for this in your own code, remove the correction.
 * The `navgrid.json` that YAPL Studio exports now has 41 rows instead of 42. Export yours again to get the right field size.
 * The vendordep files in `vendordeps/` now use `wpilibYear` and match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.

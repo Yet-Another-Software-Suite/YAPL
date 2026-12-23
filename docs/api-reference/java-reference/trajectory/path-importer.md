@@ -3,7 +3,7 @@
 **Package:** `yapl.core.trajectory`\
 **Javadoc:** [`PathImporter`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/PathImporter.html)
 
-Path importer for **PathPlanner** (`.path`), **BLine** (2027 `path_elements` JSON), **Choreo** (`.traj`) and plain JSON files. It works out the format by itself. It also builds [AutoPath](auto-path.md) instances from waypoint lists or wraps external blue-origin samplers.
+Path importer for **PathPlanner** (`.path`), **BLine** (2027 `path_elements` JSON), **Choreo** (`.traj`) and plain JSON files. It works out the format by itself. For a YAPL Studio file, it reads the waypoints' `xMeters` and `yMeters`, and takes the speed and acceleration from the **Robot & Grid** tab (`robotConfig.maxVel` and `maxAccel`). It also builds [AutoPath](auto-path.md) instances from waypoint lists or wraps external blue-origin samplers.
 
 ```java
 import yapl.core.trajectory.PathImporter;

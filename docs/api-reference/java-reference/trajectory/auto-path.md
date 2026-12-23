@@ -4,7 +4,7 @@
 **Implements:** [TrajectorySource](trajectory-source.md)\
 **Javadoc:** [`AutoPath`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/AutoPath.html)
 
-Immutable autonomous path holding waypoints, time-indexed [TrajectorySample](trajectory-sample.md)s, [PathEvent](../events/path-event.md) triggers, cruise speed, and alliance flipping. If constructed with waypoints only, YAPL makes samples along straight lines between them, at one constant speed.
+Immutable autonomous path holding waypoints, time-indexed [TrajectorySample](trajectory-sample.md)s, [PathEvent](../events/path-event.md) triggers, cruise speed, and alliance flipping. If constructed with waypoints only, YAPL makes samples along straight lines between them. They start and end at rest, speed up and slow down at the acceleration you give (`DEFAULT_ACCEL_MPS2`, `3.0 m/s^2`, if you give none), never go faster than the cruise speed, and slow down for each corner.
 
 ```java
 import yapl.core.trajectory.AutoPath;
@@ -24,7 +24,18 @@ public AutoPath(
     List<PathEvent> events,
     double cruiseSpeedMps,
     AllianceFlipper allianceFlipper)
+
+public AutoPath(
+    String name,
+    List<Pose2d> waypoints,
+    List<TrajectorySample> samples,
+    List<PathEvent> events,
+    double cruiseSpeedMps,
+    double accelMps2,
+    AllianceFlipper allianceFlipper)
 ```
+
+The first one times made samples with `DEFAULT_ACCEL_MPS2` (`3.0 m/s^2`). The second uses `accelMps2`.
 
 ## Methods
 

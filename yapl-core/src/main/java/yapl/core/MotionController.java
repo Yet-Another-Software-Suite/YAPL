@@ -43,6 +43,7 @@ public final class MotionController {
   private static final double STALL_PROGRESS_EPSILON_METERS = 0.02;
   private static final double TRAJECTORY_POS_KP = 3.0;
   private static final double TRAJECTORY_HEADING_KP = 5.0;
+  private static final double TRAJECTORY_END_AT_REST_MPS = 0.05;
 
   private final Pathfinder pathfinder;
   private final PolylineFollower polylineFollower;
@@ -159,7 +160,7 @@ public final class MotionController {
     Objects.requireNonNull(blueOriginGoal, "blueOriginGoal must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
     if (this.telemetry != null) {
-      this.telemetry.seedTuningEntries(activeConstraints);
+      this.activeConstraints = this.telemetry.applyTuningOverrides(activeConstraints);
     }
     this.lastCurrentPose = currentPose;
     this.activeTrajectory = null;
@@ -192,7 +193,7 @@ public final class MotionController {
     Objects.requireNonNull(blueOriginGoal, "blueOriginGoal must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
     if (this.telemetry != null) {
-      this.telemetry.seedTuningEntries(activeConstraints);
+      this.activeConstraints = this.telemetry.applyTuningOverrides(activeConstraints);
     }
     this.lastCurrentPose = currentPose;
     this.activeTrajectory = null;
@@ -209,7 +210,7 @@ public final class MotionController {
     Objects.requireNonNull(trajectory, "trajectory must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
     if (this.telemetry != null) {
-      this.telemetry.seedTuningEntries(activeConstraints);
+      this.activeConstraints = this.telemetry.applyTuningOverrides(activeConstraints);
     }
     this.lastCurrentPose = currentPose;
     this.activeTrajectory = trajectory;
@@ -342,8 +343,18 @@ public final class MotionController {
     }
 
     if (trajectoryElapsedSeconds >= totalTime) {
-      state = MotionState.ARRIVED;
-      return new ChassisVelocities(0.0, 0.0, 0.0);
+      ChassisVelocities endVelocity = s.fieldVelocities();
+      if (Math.hypot(endVelocity.vx, endVelocity.vy) > TRAJECTORY_END_AT_REST_MPS) {
+        // A trajectory that ends at speed hands off to whatever runs next.
+        state = MotionState.ARRIVED;
+        return new ChassisVelocities(0.0, 0.0, 0.0);
+      }
+      // The trajectory ends at rest, but the robot may still be behind it. Line up on the final
+      // pose (activeGoal) the same way pathfindToPose ends, instead of stopping where it is.
+      closeInAligner.reset();
+      closeInAligner.seedVelocity(lastCommandedVelocities);
+      state = MotionState.CLOSE_IN_ALIGN;
+      return stepCloseIn(currentPose, dtSeconds);
     }
 
     ChassisVelocities raw = new ChassisVelocities(vx, vy, omega);

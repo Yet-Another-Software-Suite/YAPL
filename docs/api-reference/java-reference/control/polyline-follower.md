@@ -3,7 +3,7 @@
 **Package:** `yapl.core.control`\
 **Javadoc:** [`PolylineFollower`](https://javadocs.yassrobotics.com/yapl/yapl/core/control/PolylineFollower.html)
 
-Geometric polyline follower with proportional cross-track correction, projection-based `t_ratio` waypoint handoff, and acceleration-limited velocity output.
+Geometric polyline follower with proportional cross-track correction, projection-based `t_ratio` waypoint handoff, and acceleration-limited velocity output. It slows down before each corner and before the end of the route, so the robot does not swing wide (see [`PathSpeedLimits`](path-speed-limits.md)).
 
 ```java
 import yapl.core.control.PolylineFollower;
