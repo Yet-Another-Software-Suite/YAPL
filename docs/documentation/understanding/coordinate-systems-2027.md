@@ -37,8 +37,8 @@ import org.wpilib.math.geometry.Rotation2d;
 import yapl.core.FieldCoordinateSystem;
 
 Pose2d bluePose = new Pose2d(2.0, 4.0, new Rotation2d());
-Pose2d centerPose = FieldCoordinateSystem.blueWallToCenterRed(bluePose, 16.54, 8.07);
-// centerPose is x = 6.27, y = 0.035, facing 180 degrees
+Pose2d centerPose = FieldCoordinateSystem.blueWallToCenterRed(bluePose, 16.541, 8.069);
+// centerPose is x = 6.2705, y = 0.0345, facing 180 degrees
 ```
 
 The last two numbers are the field's length and width in meters. `centerRedToBlueWall(...)` goes the other way.

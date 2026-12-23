@@ -47,7 +47,7 @@ public final class FieldNavGridLoader {
 
 Pass the result to your pathfinder: `new BitSetThetaStarPathfinder(FieldNavGridLoader.loadFromDeploy())`.
 
-**Check it:** print `getCols()` and `getRows()` in simulation. A 16.54 m by 8.21 m field with 0.20 m cells gives 83 columns and 42 rows.
+**Check it:** print `getCols()` and `getRows()` in simulation. A 16.541 m by 8.069 m field with 0.20 m cells gives 83 columns and 41 rows.
 {% endstep %}
 {% endstepper %}
 
@@ -57,7 +57,7 @@ List the walls as rectangles, in meters from the Blue corner:
 
 ```json
 {
-  "field_size": { "x": 16.54, "y": 8.07 },
+  "field_size": { "x": 16.541, "y": 8.069 },
   "nodeSizeMeters": 0.10,
   "obstacles": [
     { "minX": 4.0, "minY": 3.0, "maxX": 5.0, "maxY": 5.0, "inflationMeters": 0.62 }

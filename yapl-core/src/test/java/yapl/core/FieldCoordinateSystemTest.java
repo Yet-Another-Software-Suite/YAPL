@@ -15,8 +15,8 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.nav.NavGrid;
 
 class FieldCoordinateSystemTest {
-  private static final double FIELD_L = 16.54;
-  private static final double FIELD_W = 8.21;
+  private static final double FIELD_L = 16.541;
+  private static final double FIELD_W = 8.069;
 
   @Test
   void blueWallAndCenterRedConversionsAreExactInvolutions() {
@@ -31,6 +31,24 @@ class FieldCoordinateSystemTest {
     assertEquals(bluePose.getX(), roundTrip.getX(), 1e-9);
     assertEquals(bluePose.getY(), roundTrip.getY(), 1e-9);
     assertEquals(bluePose.getRotation().getDegrees(), roundTrip.getRotation().getDegrees(), 1e-6);
+  }
+
+  /** Ground truth: tag 1 in WPILib's {@code 2026-rebuilt-welded.json} AprilTag layout. */
+  @Test
+  void weldedAprilTag1MatchesWpilibGroundTruthInBothCoordinateSystems() {
+    double weldedLengthMeters = 16.541;
+    double weldedWidthMeters = 8.069;
+    Pose2d blueWallTag1 = new Pose2d(11.8779798, 7.4247756, Rotation2d.fromDegrees(180.0));
+    Pose2d centerRedTag1 = new Pose2d(-3.6074798, -3.3902756, Rotation2d.fromDegrees(0.0));
+
+    assertPoseEquals(
+        centerRedTag1,
+        FieldCoordinateSystem.blueWallToCenterRed(
+            blueWallTag1, weldedLengthMeters, weldedWidthMeters));
+    assertPoseEquals(
+        blueWallTag1,
+        FieldCoordinateSystem.centerRedToBlueWall(
+            centerRedTag1, weldedLengthMeters, weldedWidthMeters));
   }
 
   @Test
@@ -77,5 +95,12 @@ class FieldCoordinateSystemTest {
     Translation2d snapped =
         centerGrid.snapToNearestWalkable(new Translation2d(0.0, 0.0)).orElseThrow();
     assertTrue(Math.hypot(snapped.getX(), snapped.getY()) >= 0.5);
+  }
+
+  /** Compares headings by their difference, so that -180 and 180 degrees count as equal. */
+  private static void assertPoseEquals(Pose2d expected, Pose2d actual) {
+    assertEquals(expected.getX(), actual.getX(), 1e-9);
+    assertEquals(expected.getY(), actual.getY(), 1e-9);
+    assertEquals(0.0, actual.getRotation().minus(expected.getRotation()).getRadians(), 1e-9);
   }
 }

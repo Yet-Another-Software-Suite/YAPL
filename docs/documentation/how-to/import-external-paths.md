@@ -45,7 +45,7 @@ import yapl.core.trajectory.PathImporter;
 public final class AutoRoutes {
   // Use the same flipper values as your MotionController.
   private static final AllianceFlipper FLIPPER =
-      new AllianceFlipper(16.54, 8.07, AllianceFlipper.FlipMode.ROTATIONAL_180);
+      new AllianceFlipper(16.541, 8.069, AllianceFlipper.FlipMode.ROTATIONAL_180);
 
   private AutoRoutes() {}
 

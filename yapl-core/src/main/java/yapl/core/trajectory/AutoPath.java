@@ -23,8 +23,9 @@ import yapl.core.events.PathEvent;
  * {@code PathingCommands.followTrajectory(...)}.
  */
 public final class AutoPath implements TrajectorySource {
-  private static final double DEFAULT_FIELD_LENGTH_METERS = 16.54;
-  private static final double DEFAULT_FIELD_WIDTH_METERS = 8.21;
+  // Welded field from WPILib's 2026-rebuilt-welded.json. Keep in sync with studio/index.html.
+  private static final double DEFAULT_FIELD_LENGTH_METERS = 16.541;
+  private static final double DEFAULT_FIELD_WIDTH_METERS = 8.069;
   private static final double MIN_SEGMENT_METERS = 1e-6;
   private static final double MIN_DT_SECONDS = 1e-6;
 
@@ -43,7 +44,8 @@ public final class AutoPath implements TrajectorySource {
    * @param samples ordered time-stamped Blue-origin samples (if empty, synthesized from waypoints)
    * @param events scheduled path events attached to this path
    * @param cruiseSpeedMps nominal cruise speed in m/s used when synthesizing samples
-   * @param allianceFlipper flipper used when {@code flipForRed} is true
+   * @param allianceFlipper flipper used when {@code flipForRed} is true, or {@code null} for the
+   *     2026 welded field (16.541 m by 8.069 m) with {@code ROTATIONAL_180} symmetry
    */
   public AutoPath(
       String name,

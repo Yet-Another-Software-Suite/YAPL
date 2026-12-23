@@ -16,10 +16,10 @@ There are two kinds of field:
 * **Rotated (`ROTATIONAL_180`):** turn the Blue half around the center of the field and you get the Red half. Both `x` and `y` change.
 * **Mirrored (`MIRROR_X`):** the Red half is a reflection of the Blue half. `x` changes and `y` stays the same.
 
-For example, take the pose (2.0, 3.0) on a 16.54 m by 8.07 m field:
+For example, take the pose (2.0, 3.0) on a 16.541 m by 8.069 m field:
 
-* Rotated, it becomes (14.54, 5.07).
-* Mirrored, it becomes (14.54, 3.0).
+* Rotated, it becomes (14.541, 5.069).
+* Mirrored, it becomes (14.541, 3.0).
 
 The heading flips as well. The field size you give the flipper has to match the real field, or every Red pose is off by the difference.
 

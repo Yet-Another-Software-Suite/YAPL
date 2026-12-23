@@ -83,8 +83,8 @@ class PathImporterTest {
     assertEquals(2.0, blueMid.fieldVelocities().vx, 1e-6);
 
     TrajectorySample redMid = path.sampleAt(0.5, true).orElseThrow();
-    assertEquals(16.54 - 3.0, redMid.pose().getX(), 1e-6);
-    assertEquals(8.21 - 2.0, redMid.pose().getY(), 1e-6);
+    assertEquals(16.541 - 3.0, redMid.pose().getX(), 1e-6);
+    assertEquals(8.069 - 2.0, redMid.pose().getY(), 1e-6);
     assertEquals(-2.0, redMid.fieldVelocities().vx, 1e-6);
   }
 
