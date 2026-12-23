@@ -47,6 +47,8 @@ public final class PathingTelemetry implements AutoCloseable {
   private final DoubleEntry headingTolRadEntry;
   private final DoubleEntry handoffRadiusEntry;
   private final DoubleEntry stallTimeoutEntry;
+  private MotionConstraints lastSeededConstraints;
+  private MotionConstraints lastRequestedConstraints;
 
   private final StructLogEntry<Pose2d> goalPoseLog;
   private final StringLogEntry stateLog;
@@ -169,11 +171,96 @@ public final class PathingTelemetry implements AutoCloseable {
     return verbosity;
   }
 
+  /**
+   * Returns the constraints a new path should use: {@code requested}, except for any {@code
+   * Tuning/} value someone set on NetworkTables to something other than what the previous path
+   * asked for, which is kept. Then
+   * writes the result back to the {@code Tuning/} entries. Below {@link TelemetryVerbosity#HIGH}
+   * this returns {@code requested} unchanged.
+   *
+   * <p>Without this, starting a path would overwrite a value tuned between runs with the
+   * command's own constraints.
+   *
+   * @param requested the constraints passed to the path command
+   * @return the constraints to use for the new path
+   */
+  public MotionConstraints applyTuningOverrides(MotionConstraints requested) {
+    Objects.requireNonNull(requested, "requested must not be null");
+    if (verbosity != TelemetryVerbosity.HIGH) {
+      return requested;
+    }
+    // What YAPL would have put in the entries if nobody had tuned them.
+    MotionConstraints seeded =
+        lastRequestedConstraints != null ? lastRequestedConstraints : lastSeededConstraints;
+    lastRequestedConstraints = requested;
+    if (seeded == null) {
+      seedTuningEntries(requested);
+      return requested;
+    }
+    double maxLin =
+        keepTuned(maxLinearMpsEntry, seeded.maxLinearMps(), requested.maxLinearMps(), true);
+    double maxAcc =
+        keepTuned(
+            maxLinearAccelEntry, seeded.maxLinearAccelMps2(), requested.maxLinearAccelMps2(), true);
+    double maxAng =
+        keepTuned(
+            maxAngularRadPerSecEntry,
+            seeded.maxAngularRadPerSec(),
+            requested.maxAngularRadPerSec(),
+            true);
+    double posTol =
+        keepTuned(
+            posTolMetersEntry,
+            seeded.positionToleranceMeters(),
+            requested.positionToleranceMeters(),
+            true);
+    double headTol =
+        keepTuned(
+            headingTolRadEntry,
+            seeded.headingToleranceRad(),
+            requested.headingToleranceRad(),
+            true);
+    double handoff =
+        keepTuned(
+            handoffRadiusEntry,
+            seeded.terminalHandoffRadiusMeters(),
+            requested.terminalHandoffRadiusMeters(),
+            false);
+    double stall =
+        keepTuned(
+            stallTimeoutEntry,
+            seeded.stallTimeoutSeconds(),
+            requested.stallTimeoutSeconds(),
+            false);
+    MotionConstraints result =
+        new MotionConstraints(
+            maxLin,
+            maxAcc,
+            maxAng,
+            requested.maxAngularAccelRadPerSec2(),
+            posTol,
+            headTol,
+            handoff,
+            stall);
+    seedTuningEntries(result);
+    return result;
+  }
+
+  /** The entry's value if someone set it to something other than {@code seeded} (and it is valid). */
+  private static double keepTuned(
+      DoubleEntry entry, double seeded, double requested, boolean mustBePositive) {
+    double value = entry.get(seeded);
+    boolean changed = Double.compare(value, seeded) != 0;
+    boolean valid = mustBePositive ? isPositiveFinite(value) : isNonNegativeFinite(value);
+    return changed && valid ? value : requested;
+  }
+
   /** Seeds {@link TelemetryVerbosity#HIGH} NT4 live-tuning entries with the active constraints. */
   public void seedTuningEntries(MotionConstraints constraints) {
     if (verbosity != TelemetryVerbosity.HIGH || constraints == null) {
       return;
     }
+    lastSeededConstraints = constraints;
     maxLinearMpsEntry.set(constraints.maxLinearMps());
     maxLinearAccelEntry.set(constraints.maxLinearAccelMps2());
     maxAngularRadPerSecEntry.set(constraints.maxAngularRadPerSec());

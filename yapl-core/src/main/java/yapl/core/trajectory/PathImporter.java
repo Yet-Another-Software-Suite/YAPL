@@ -133,7 +133,7 @@ public final class PathImporter {
     Object waypointsObj = obj.get("waypoints");
     if (waypointsObj instanceof List<?> wpList && !wpList.isEmpty()) {
       List<Pose2d> waypoints = parseWaypoints(wpList, obj);
-      return new AutoPath(name, waypoints, List.of(), events, cruiseSpeed, null);
+      return new AutoPath(name, waypoints, List.of(), events, cruiseSpeed, extractAccel(obj), null);
     }
 
     // 3. Generic pose/point array fields: poses[], points[], path[]
@@ -432,8 +432,9 @@ public final class PathImporter {
       Rotation2d rot = readRotation(m, new Rotation2d());
       return new Pose2d(x, y, rot);
     }
-    double x = requireDouble(m, label + ".x", "x");
-    double y = requireDouble(m, label + ".y", "y");
+    // YAPL Studio writes xMeters / yMeters.
+    double x = requireDouble(m, label + ".x", "x", "xMeters");
+    double y = requireDouble(m, label + ".y", "y", "yMeters");
     Rotation2d rot = readRotation(m, new Rotation2d());
     return new Pose2d(x, y, rot);
   }
@@ -492,7 +493,29 @@ public final class PathImporter {
     return out;
   }
 
+  /** YAPL Studio's robotConfig.maxAccel, or {@link AutoPath#DEFAULT_ACCEL_MPS2}. */
+  private static double extractAccel(Map<String, Object> root) {
+    if (root.get("robotConfig") instanceof Map<?, ?> rMap) {
+      @SuppressWarnings("unchecked")
+      Map<String, Object> r = (Map<String, Object>) rMap;
+      Optional<Double> a = readDouble(r, "maxAccel", "maxAccelMps2");
+      if (a.isPresent() && a.get() > 0.0) {
+        return a.get();
+      }
+    }
+    return AutoPath.DEFAULT_ACCEL_MPS2;
+  }
+
   private static double extractCruiseSpeed(Map<String, Object> root, double fallback) {
+    // YAPL Studio: the robot's top speed from the Robot & Grid tab.
+    if (root.get("robotConfig") instanceof Map<?, ?> rMap) {
+      @SuppressWarnings("unchecked")
+      Map<String, Object> r = (Map<String, Object>) rMap;
+      Optional<Double> v = readDouble(r, "maxVel", "maxVelocityMps");
+      if (v.isPresent() && v.get() > 0.0) {
+        return v.get();
+      }
+    }
     if (root.get("constraints") instanceof Map<?, ?> cMap) {
       @SuppressWarnings("unchecked")
       Map<String, Object> c = (Map<String, Object>) cMap;

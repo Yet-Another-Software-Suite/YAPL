@@ -49,7 +49,7 @@ At `MID` and above:
 * **`CommandedVxMps`, `CommandedVyMps`, `CommandedOmegaRadPerSec`:** the speeds YAPL asked for, field-relative.
 * **`TotalReplans`, `AvgReplanMicros`:** used by [`DynamicPathFollower`](../../api-reference/java-reference/nav/dynamic-path-follower.md). `MotionController` always sends 0.
 
-At `HIGH`, under `YAPL/Tuning/`, you can change these while a path runs:
+At `HIGH`, under `YAPL/Tuning/`, you can change these while a path runs or between runs. A value you change stays for the next paths too:
 
 * `MaxLinearMps`
 * `MaxLinearAccelMps2`

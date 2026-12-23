@@ -75,7 +75,18 @@ public final class PolylineFollower {
     double distToTarget = toTarget.getNorm();
     double remainingDist = computeRemainingDistance(pos);
 
-    double desiredSpeed = Math.min(constraints.maxLinearMps(), remainingDist * translationKp);
+    // Slow down early enough for the corners ahead and to stop at the end, so the robot does not
+    // swing wide of the route.
+    double brakingLimit =
+        PathSpeedLimits.speedLimit(
+            waypoints,
+            activeIndex,
+            pos,
+            constraints.maxLinearMps(),
+            constraints.maxLinearAccelMps2(),
+            handoffRadiusMeters);
+    double desiredSpeed =
+        Math.min(Math.min(constraints.maxLinearMps(), remainingDist * translationKp), brakingLimit);
     double dirX = distToTarget > MIN_SEGMENT_METERS ? toTarget.getX() / distToTarget : 0.0;
     double dirY = distToTarget > MIN_SEGMENT_METERS ? toTarget.getY() / distToTarget : 0.0;
 

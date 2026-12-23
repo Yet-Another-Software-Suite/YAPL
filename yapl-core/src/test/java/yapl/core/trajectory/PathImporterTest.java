@@ -51,12 +51,15 @@ class PathImporterTest {
         PathEvent.TriggerType.REMAINING_DISTANCE_METERS, path.events().get(1).triggerType());
     assertEquals(PathEvent.TriggerType.ELAPSED_TIME, path.events().get(2).triggerType());
     assertEquals(PathEvent.TriggerType.POSE_RADIUS, path.events().get(3).triggerType());
-    assertEquals(1.0, path.totalTimeSeconds(), 1e-3);
+    // 4m from rest to rest at 3m/s^2 (never reaching the 4m/s cruise speed).
+    assertEquals(restToRestSeconds(4.0), path.totalTimeSeconds(), 0.06);
 
-    TrajectorySample mid = path.sampleAt(0.5, false).orElseThrow();
-    assertEquals(4.0, mid.pose().getX(), 1e-2);
+    // Halfway through the time is about halfway along (speeding up and slowing down mirror each
+    // other, apart from the 20ms sample steps), with the heading halfway turned.
+    TrajectorySample mid = path.sampleAt(path.totalTimeSeconds() / 2.0, false).orElseThrow();
+    assertEquals(4.0, mid.pose().getX(), 0.1);
     assertEquals(4.0, mid.pose().getY(), 1e-2);
-    assertEquals(45.0, mid.pose().getRotation().getDegrees(), 1.0);
+    assertEquals(45.0, mid.pose().getRotation().getDegrees(), 2.5);
   }
 
   @Test
@@ -107,7 +110,7 @@ class PathImporterTest {
     assertEquals("AnchorPath", path.name());
     assertEquals(15.0, path.waypoints().get(0).getRotation().getDegrees(), 1e-6);
     assertEquals(-45.0, path.waypoints().get(1).getRotation().getDegrees(), 1e-6);
-    assertEquals(1.0, path.totalTimeSeconds(), 1e-3);
+    assertEquals(restToRestSeconds(3.0), path.totalTimeSeconds(), 0.06);
   }
 
   @Test
@@ -118,7 +121,7 @@ class PathImporterTest {
     AutoPath path = PathImporter.importPath(file, 4.0);
     assertEquals("custom_route", path.name());
     assertEquals(2, path.waypoints().size());
-    assertEquals(1.0, path.totalTimeSeconds(), 1e-3);
+    assertEquals(restToRestSeconds(4.0), path.totalTimeSeconds(), 0.06);
     assertTrue(path.sampleAt(0.5, false).isPresent());
   }
 
@@ -149,5 +152,44 @@ class PathImporterTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> PathImporter.importPathJson("{\"hello\": 123}", "bad"));
+  }
+
+  @Test
+  void importPathJsonReadsYaplStudioExport() {
+    // The format YAPL Studio's Export / Import dialog writes.
+    String json =
+        """
+        {
+          "version": "2027.0.0-alpha8",
+          "format": "yapl-path",
+          "name": "north_loop",
+          "robotConfig": { "len": 0.72, "wid": 0.72, "maxVel": 2.0, "maxAccel": 2.0 },
+          "waypoints": [
+            { "xMeters": 2.2, "yMeters": 4.03, "headingDeg": 0, "maxVelocityMps": 2.0 },
+            { "xMeters": 3.4, "yMeters": 5.55, "headingDeg": 0, "maxVelocityMps": 2.0 },
+            { "xMeters": 6.0, "yMeters": 5.55, "headingDeg": 0, "maxVelocityMps": 2.0 },
+            { "xMeters": 6.8, "yMeters": 4.03, "headingDeg": 180, "maxVelocityMps": 2.0 }
+          ],
+          "events": []
+        }
+        """;
+
+    AutoPath path = PathImporter.importPathJson(json, "fallback");
+
+    assertEquals("north_loop", path.name());
+    assertEquals(4, path.waypoints().size());
+    assertEquals(3.4, path.waypoints().get(1).getX(), 1e-9);
+    assertEquals(5.55, path.waypoints().get(1).getY(), 1e-9);
+    assertEquals(2.0, path.cruiseSpeedMps(), 1e-9);
+    double fastest = 0.0;
+    for (TrajectorySample s : path.samples()) {
+      fastest = Math.max(fastest, Math.hypot(s.fieldVelocities().vx, s.fieldVelocities().vy));
+    }
+    assertTrue(fastest <= 2.0 + 1e-9, "never faster than the Studio max velocity");
+  }
+
+  /** Time to drive {@code meters} from rest to rest at {@link AutoPath#DEFAULT_ACCEL_MPS2}. */
+  private static double restToRestSeconds(double meters) {
+    return 2.0 * Math.sqrt(meters / AutoPath.DEFAULT_ACCEL_MPS2);
   }
 }

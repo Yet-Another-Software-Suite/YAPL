@@ -26,6 +26,7 @@ In most robot code you do not construct `PathingTelemetry` directly; attach it w
 
 * **`getVerbosity()`** (`TelemetryVerbosity`): Active verbosity tier (`LOW`, `MID`, or `HIGH`).
 * **`seedTuningEntries(MotionConstraints constraints)`** (`void`): Seeds `Tuning/` NT4 entries at `HIGH` verbosity.
+* **`applyTuningOverrides(MotionConstraints requested)`** (`MotionConstraints`): The limits a new path uses: `requested`, except any `Tuning/` value someone changed, which is kept. Returns `requested` below `HIGH`.
 * **`pollLiveTunedConstraints(MotionConstraints current)`** (`MotionConstraints`): Reads `Tuning/` overrides at `HIGH`; returns `current` unchanged at `LOW`/`MID`.
 * **`publish(...)` / `publishSnapshot(...)`** (`void`): Publishes the state, poses, velocities, distances and replan counts allowed by the verbosity.
 * **`close()`** (`void`): Closes NT4 publishers and releases resources.

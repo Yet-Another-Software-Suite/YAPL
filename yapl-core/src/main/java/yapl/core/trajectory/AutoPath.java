@@ -12,6 +12,7 @@ import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.AllianceFlipper;
+import yapl.core.control.PathSpeedLimits;
 import yapl.core.events.PathEvent;
 
 /**
@@ -28,6 +29,13 @@ public final class AutoPath implements TrajectorySource {
   private static final double DEFAULT_FIELD_WIDTH_METERS = 8.069;
   private static final double MIN_SEGMENT_METERS = 1e-6;
   private static final double MIN_DT_SECONDS = 1e-6;
+  private static final double SAMPLE_PERIOD_SECONDS = 0.02;
+
+  /**
+   * Acceleration in m/s^2 used to time synthesized samples when none is given: speeding up from
+   * the start, slowing for corners, and stopping at the end.
+   */
+  public static final double DEFAULT_ACCEL_MPS2 = 3.0;
 
   private final String name;
   private final List<Pose2d> waypoints;
@@ -54,6 +62,33 @@ public final class AutoPath implements TrajectorySource {
       List<PathEvent> events,
       double cruiseSpeedMps,
       AllianceFlipper allianceFlipper) {
+    this(name, waypoints, samples, events, cruiseSpeedMps, DEFAULT_ACCEL_MPS2, allianceFlipper);
+  }
+
+  /**
+   * Creates a standalone {@link AutoPath} whose synthesized samples speed up and slow down at
+   * {@code accelMps2}.
+   *
+   * @param name human-readable path name
+   * @param waypoints ordered Blue-origin waypoints (at least 2)
+   * @param samples ordered time-stamped Blue-origin samples (if empty, synthesized from waypoints)
+   * @param events scheduled path events attached to this path
+   * @param cruiseSpeedMps top speed in m/s used when synthesizing samples
+   * @param accelMps2 acceleration in m/s^2 used when synthesizing samples
+   * @param allianceFlipper flipper used when {@code flipForRed} is true, or {@code null} for the
+   *     2026 welded field (16.541 m by 8.069 m) with {@code ROTATIONAL_180} symmetry
+   */
+  public AutoPath(
+      String name,
+      List<Pose2d> waypoints,
+      List<TrajectorySample> samples,
+      List<PathEvent> events,
+      double cruiseSpeedMps,
+      double accelMps2,
+      AllianceFlipper allianceFlipper) {
+    if (!Double.isFinite(accelMps2) || accelMps2 <= 0.0) {
+      throw new IllegalArgumentException("accelMps2 must be positive and finite, got " + accelMps2);
+    }
     this.name = Objects.requireNonNull(name, "name must not be null");
     Objects.requireNonNull(waypoints, "waypoints must not be null");
     Objects.requireNonNull(samples, "samples must not be null");
@@ -82,7 +117,7 @@ public final class AutoPath implements TrajectorySource {
             "AutoPath requires at least 2 waypoints when samples are empty");
       }
       this.waypoints = List.copyOf(waypoints);
-      this.samples = synthesizeSamples(this.waypoints, cruiseSpeedMps);
+      this.samples = synthesizeSamples(this.waypoints, cruiseSpeedMps, accelMps2);
     }
   }
 
@@ -190,48 +225,108 @@ public final class AutoPath implements TrajectorySource {
     return List.of(samples.get(0).pose(), samples.get(samples.size() - 1).pose());
   }
 
+  /**
+   * Times the waypoints like a robot would drive them: speeding up from rest at {@code accelMps2},
+   * never faster than {@code cruiseSpeedMps}, slowing for each corner (see {@link
+   * PathSpeedLimits#cornerSpeed}) and stopping at the last waypoint. Heading changes are spread over
+   * each segment, at no more than half a turn per second.
+   */
   private static List<TrajectorySample> synthesizeSamples(
-      List<Pose2d> waypoints, double cruiseSpeedMps) {
-    List<TrajectorySample> out = new ArrayList<>();
-    double elapsed = 0.0;
-    for (int i = 0; i < waypoints.size() - 1; i++) {
+      List<Pose2d> waypoints, double cruiseSpeedMps, double accelMps2) {
+    int n = waypoints.size();
+    // Speed allowed at each waypoint: 0 at both ends, the corner limit in between, then lowered so
+    // the robot can reach (and leave) every waypoint at that speed.
+    double[] len = new double[n - 1];
+    double[] cap = new double[n - 1];
+    for (int i = 0; i < n - 1; i++) {
       Pose2d a = waypoints.get(i);
       Pose2d b = waypoints.get(i + 1);
-      double dx = b.getX() - a.getX();
-      double dy = b.getY() - a.getY();
-      double dist = Math.hypot(dx, dy);
+      len[i] = a.getTranslation().getDistance(b.getTranslation());
+      double dTheta =
+          Math.abs(wrapAngle(b.getRotation().getRadians() - a.getRotation().getRadians()));
+      cap[i] = dTheta > 1e-9 ? Math.min(cruiseSpeedMps, len[i] * Math.PI / dTheta) : cruiseSpeedMps;
+    }
+    double[] v = new double[n];
+    for (int i = 1; i < n - 1; i++) {
+      v[i] =
+          Math.min(
+              Math.min(cap[i - 1], cap[i]),
+              PathSpeedLimits.cornerSpeed(
+                  waypoints.get(i - 1).getTranslation(),
+                  waypoints.get(i).getTranslation(),
+                  waypoints.get(i + 1).getTranslation(),
+                  cruiseSpeedMps,
+                  accelMps2));
+    }
+    for (int i = 1; i < n; i++) {
+      v[i] = Math.min(v[i], PathSpeedLimits.brakingSpeed(v[i - 1], len[i - 1], accelMps2));
+    }
+    for (int i = n - 2; i >= 0; i--) {
+      v[i] = Math.min(v[i], PathSpeedLimits.brakingSpeed(v[i + 1], len[i], accelMps2));
+    }
+
+    List<TrajectorySample> out = new ArrayList<>();
+    out.add(new TrajectorySample(0.0, waypoints.get(0), new ChassisVelocities(0.0, 0.0, 0.0)));
+    double t = 0.0;
+    for (int i = 0; i < n - 1; i++) {
+      Pose2d a = waypoints.get(i);
+      Pose2d b = waypoints.get(i + 1);
       double dTheta = wrapAngle(b.getRotation().getRadians() - a.getRotation().getRadians());
-      double segTime = Math.max(dist / cruiseSpeedMps, Math.abs(dTheta) / Math.PI);
-      if (segTime < MIN_DT_SECONDS) {
-        if (i == 0) {
-          out.add(new TrajectorySample(elapsed, a, new ChassisVelocities(0.0, 0.0, 0.0)));
+      if (len[i] < MIN_SEGMENT_METERS) {
+        // Turn in place at half a turn per second.
+        double turnTime = Math.abs(dTheta) / Math.PI;
+        int steps = (int) Math.ceil(turnTime / SAMPLE_PERIOD_SECONDS);
+        for (int k = 1; k <= steps; k++) {
+          double frac = (double) k / steps;
+          double omega = k == steps ? 0.0 : Math.copySign(Math.PI, dTheta);
+          out.add(
+              new TrajectorySample(
+                  t + frac * turnTime,
+                  new Pose2d(
+                      a.getTranslation(),
+                      new Rotation2d(a.getRotation().getRadians() + frac * dTheta)),
+                  new ChassisVelocities(0.0, 0.0, omega)));
         }
+        t += turnTime;
         continue;
       }
-      int steps = Math.max(2, (int) Math.ceil(segTime / 0.02));
-      double vx = dist > MIN_SEGMENT_METERS ? dx / segTime : 0.0;
-      double vy = dist > MIN_SEGMENT_METERS ? dy / segTime : 0.0;
-      double omega = dTheta / segTime;
-      int startStep = out.isEmpty() ? 0 : 1;
-      for (int s = startStep; s <= steps; s++) {
-        double frac = (double) s / steps;
-        double t = elapsed + frac * segTime;
+      double ux = (b.getX() - a.getX()) / len[i];
+      double uy = (b.getY() - a.getY()) / len[i];
+      double minStep = 0.5 * accelMps2 * SAMPLE_PERIOD_SECONDS * SAMPLE_PERIOD_SECONDS;
+      double speed = v[i];
+      double d = 0.0;
+      while (d < len[i] - 1e-9) {
+        // Speed up (at most accelMps2), but never past the cruise cap or faster than lets the
+        // robot brake for the next waypoint's speed.
+        double next = Math.min(cap[i], speed + accelMps2 * SAMPLE_PERIOD_SECONDS);
+        double ahead = d + 0.5 * (speed + next) * SAMPLE_PERIOD_SECONDS;
+        next = Math.min(next, PathSpeedLimits.brakingSpeed(v[i + 1], len[i] - ahead, accelMps2));
+        double step = Math.max(0.5 * (speed + next) * SAMPLE_PERIOD_SECONDS, minStep);
+        double dt = SAMPLE_PERIOD_SECONDS;
+        if (d + step >= len[i] - 1e-9) {
+          // The last bit of the segment, covered at the average of the two speeds.
+          double left = len[i] - d;
+          next = v[i + 1];
+          dt = 2.0 * left / Math.max(speed + next, minStep / SAMPLE_PERIOD_SECONDS);
+          step = left;
+        }
+        d += step;
+        t += dt;
+        speed = next;
+        double frac = Math.min(1.0, d / len[i]);
+        boolean last = i == n - 2 && d >= len[i] - 1e-9;
+        double sampleSpeed = last ? 0.0 : speed;
         Pose2d pose =
             new Pose2d(
                 new Translation2d(lerp(a.getX(), b.getX(), frac), lerp(a.getY(), b.getY(), frac)),
                 new Rotation2d(a.getRotation().getRadians() + frac * dTheta));
-        boolean isLastPoint = (i == waypoints.size() - 2 && s == steps);
-        ChassisVelocities vel =
-            isLastPoint
-                ? new ChassisVelocities(0.0, 0.0, 0.0)
-                : new ChassisVelocities(vx, vy, omega);
-        out.add(new TrajectorySample(t, pose, vel));
+        out.add(
+            new TrajectorySample(
+                t,
+                pose,
+                new ChassisVelocities(
+                    ux * sampleSpeed, uy * sampleSpeed, dTheta / len[i] * sampleSpeed)));
       }
-      elapsed += segTime;
-    }
-    if (out.isEmpty()) {
-      Pose2d p = waypoints.get(0);
-      out.add(new TrajectorySample(0.0, p, new ChassisVelocities(0.0, 0.0, 0.0)));
     }
     return List.copyOf(out);
   }
