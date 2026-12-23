@@ -75,7 +75,8 @@ class PathImporterFieldFrameTest {
             """,
             "anchors");
 
-    TrajectorySample middle = path.sampleAt(0.5, false).orElseThrow();
+    // 3m from rest to rest at 3m/s^2 takes 2s, and is halfway along at its top speed after 1s.
+    TrajectorySample middle = path.sampleAt(1.0, false).orElseThrow();
     assertPose(8.2705 - 3.0, 4.0345 - 3.0, Math.PI, middle.pose());
     assertVelocities(-3.0, 0.0, 0.0, middle.fieldVelocities());
   }

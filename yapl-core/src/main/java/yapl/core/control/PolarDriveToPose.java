@@ -79,7 +79,15 @@ public final class PolarDriveToPose {
       withinToleranceSeconds = 0.0;
     }
 
-    double speed = Math.min(constraints.maxLinearMps(), dist * distanceKp);
+    // The proportional term alone brakes too late from speed; also cap the speed so the robot
+    // can stop at the goal with its acceleration limit.
+    double speed =
+        Math.min(
+            Math.min(constraints.maxLinearMps(), dist * distanceKp),
+            PathSpeedLimits.brakingSpeed(
+                0.0,
+                dist,
+                constraints.maxLinearAccelMps2() * PathSpeedLimits.BRAKING_ACCEL_FRACTION));
     double targetVx = dist > MIN_DIST_METERS ? (error.getX() / dist) * speed : 0.0;
     double targetVy = dist > MIN_DIST_METERS ? (error.getY() / dist) * speed : 0.0;
 
