@@ -620,19 +620,24 @@
 
 <script>
 (() => {
-  const FIELD_W = 16.54;
-  const FIELD_H = 8.21;
-  const MIDLINE_X = 8.27;
+  // Welded field from WPILib's 2026-rebuilt-welded.json. Keep in sync with AutoPath.java.
+  const FIELD_W = 16.541;
+  const FIELD_H = 8.069;
+  const MIDLINE_X = FIELD_W / 2;
   const GRID_CELL = 0.25;
   const GRID_COLS = Math.ceil(FIELD_W / GRID_CELL);
   const GRID_ROWS = Math.ceil(FIELD_H / GRID_CELL);
+  // Exported navgrid.json resolution. The export dialog shows these same counts.
+  const NAVGRID_CELL = 0.20;
+  const NAVGRID_COLS = Math.ceil(FIELD_W / NAVGRID_CELL);
+  const NAVGRID_ROWS = Math.ceil(FIELD_H / NAVGRID_CELL);
 
   // 2026 REBUILT chassis-blocking obstacles (Hubs + sealed Tower pockets)
   const STATIC_OBSTACLES = [
     { name: 'Blue Hub', minX: 4.02, minY: 3.43, maxX: 5.22, maxY: 4.63, color: '#1d4ed8' },
     { name: 'Red Hub',  minX: 11.32, minY: 3.43, maxX: 12.52, maxY: 4.63, color: '#b91c1c' },
     { name: 'Blue Tower Pocket', minX: 0.00, minY: 3.05, maxX: 1.15, maxY: 5.05, color: '#1e3a8a' },
-    { name: 'Red Tower Pocket',  minX: 15.39, minY: 3.05, maxX: 16.54, maxY: 5.05, color: '#7f1d1d' },
+    { name: 'Red Tower Pocket',  minX: 15.39, minY: 3.05, maxX: FIELD_W, maxY: 5.05, color: '#7f1d1d' },
     { name: 'Blue S Pillar', minX: 4.25, minY: 1.46, maxX: 5.00, maxY: 1.76, color: '#475569', shortLabel: '' },
     { name: 'Blue N Pillar', minX: 4.25, minY: 6.45, maxX: 5.00, maxY: 6.75, color: '#475569', shortLabel: '' },
     { name: 'Red S Pillar',  minX: 11.54, minY: 1.46, maxX: 12.29, maxY: 1.76, color: '#475569', shortLabel: '' },
@@ -654,9 +659,9 @@
     { label: 'Blue Bump S', minX: 4.25, minY: 1.76, maxX: 5.00, maxY: 3.31, color: 'rgba(59,130,246,0.22)' },
     { label: 'Red Bump N',  minX: 11.54, minY: 4.75, maxX: 12.29, maxY: 6.45, color: 'rgba(239,68,68,0.22)' },
     { label: 'Red Bump S',  minX: 11.54, minY: 1.76, maxX: 12.29, maxY: 3.31, color: 'rgba(239,68,68,0.22)' },
-    { label: 'N Trench',    minX: 4.25, minY: 6.75, maxX: 5.00, maxY: 8.10, color: 'rgba(34,197,94,0.14)' },
+    { label: 'N Trench',    minX: 4.25, minY: 6.75, maxX: 5.00, maxY: FIELD_H, color: 'rgba(34,197,94,0.14)' },
     { label: 'S Trench',    minX: 4.25, minY: 0.11, maxX: 5.00, maxY: 1.46, color: 'rgba(34,197,94,0.14)' },
-    { label: 'N Trench',    minX: 11.54, minY: 6.75, maxX: 12.29, maxY: 8.10, color: 'rgba(34,197,94,0.14)' },
+    { label: 'N Trench',    minX: 11.54, minY: 6.75, maxX: 12.29, maxY: FIELD_H, color: 'rgba(34,197,94,0.14)' },
     { label: 'S Trench',    minX: 11.54, minY: 0.11, maxX: 12.29, maxY: 1.46, color: 'rgba(34,197,94,0.14)' }
   ];
 
@@ -1828,16 +1833,13 @@
   }
 
   function buildNavGridJson() {
-    const nodeSize = 0.20;
-    const cols = Math.ceil(FIELD_W / nodeSize);
-    const rows = Math.ceil(FIELD_H / nodeSize);
     const inf = state.robot.inflation;
     const grid = [];
-    for (let r = 0; r < rows; r++) {
-      const y = (r + 0.5) * nodeSize;
+    for (let r = 0; r < NAVGRID_ROWS; r++) {
+      const y = (r + 0.5) * NAVGRID_CELL;
       const row = [];
-      for (let c = 0; c < cols; c++) {
-        const x = (c + 0.5) * nodeSize;
+      for (let c = 0; c < NAVGRID_COLS; c++) {
+        const x = (c + 0.5) * NAVGRID_CELL;
         let blocked = false;
         for (const o of STATIC_OBSTACLES) {
           if (x >= o.minX - inf && x <= o.maxX + inf && y >= o.minY - inf && y <= o.maxY + inf) {
@@ -1849,7 +1851,7 @@
       }
       grid.push(row);
     }
-    return JSON.stringify({ field_size: { x: FIELD_W, y: FIELD_H }, nodeSizeMeters: nodeSize, grid }, null, 2);
+    return JSON.stringify({ field_size: { x: FIELD_W, y: FIELD_H }, nodeSizeMeters: NAVGRID_CELL, grid }, null, 2);
   }
 
   function buildJavaSnippet() {
@@ -1913,10 +1915,10 @@ ${evLines}
       box.value = buildYaplJson();
       meta.textContent = `${state.waypoints.length} waypoints · ${state.events.length} events`;
     } else if (state.exportTab === 'navgrid') {
-      hint.textContent = 'Save into src/main/deploy/yapl/navgrid.json (0.20 m resolution, exact REBUILT obstacles).';
+      hint.textContent = `Save into src/main/deploy/yapl/navgrid.json (${NAVGRID_CELL.toFixed(2)} m resolution, exact REBUILT obstacles).`;
       box.readOnly = true;
       box.value = buildNavGridJson();
-      meta.textContent = '83 × 42 cells (0.20 m)';
+      meta.textContent = `${NAVGRID_COLS} \u00d7 ${NAVGRID_ROWS} cells (${NAVGRID_CELL.toFixed(2)} m)`;
     } else if (state.exportTab === 'java') {
       hint.textContent = 'Drop directly into your WPILib 2027 Commands v3 robot project.';
       box.readOnly = true;
@@ -2108,14 +2110,14 @@ ${evLines}
 
   function flipGeometryX() {
     state.waypoints.forEach(w => {
-      w.x = Number((FIELD_W - w.x).toFixed(2));
+      w.x = Number((FIELD_W - w.x).toFixed(3));
       w.headingDeg = wrapDeg(180 - w.headingDeg);
     });
     state.obstacles.forEach(o => {
-      o.x = Number((FIELD_W - o.x).toFixed(2));
+      o.x = Number((FIELD_W - o.x).toFixed(3));
     });
     state.events.forEach(e => {
-      if (e.triggerType === 'POSE_RADIUS') e.x = Number((FIELD_W - e.x).toFixed(2));
+      if (e.triggerType === 'POSE_RADIUS') e.x = Number((FIELD_W - e.x).toFixed(3));
     });
   }
 

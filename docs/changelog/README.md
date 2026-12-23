@@ -4,6 +4,8 @@
 
 ### Fixed
 
+* The default field is now the official 2026 welded field, `16.541 m` by `8.069 m`, in [`AutoPath`](../api-reference/java-reference/trajectory/auto-path.md) and YAPL Studio. It was `16.54 m` by `8.21 m`, so rotated Red paths were `0.141 m` off in Y. Poses converted to the center of the field with the old size were `0.0705 m` off in Y. If you corrected for this in your own code, remove the correction.
+* The `navgrid.json` that YAPL Studio exports now has 41 rows instead of 42. Export yours again to get the right field size.
 * The vendordep files in `vendordeps/` now use `wpilibYear` and match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.
 * `./gradlew` can now be run right after cloning on macOS and Linux.
 * Corrected the docs where they did not match the code. The most important one: [`DriveInterface`](../api-reference/java-reference/core/drive-interface.md) takes **field-relative** speeds. The tutorial said robot-relative.

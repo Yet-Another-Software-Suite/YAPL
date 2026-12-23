@@ -20,8 +20,8 @@ import yapl.core.safety.CbfObstacleFilter;
 import yapl.core.telemetry.TelemetryVerbosity;
 
 public final class YaplFactory {
-  private static final double FIELD_LENGTH_METERS = 16.54;
-  private static final double FIELD_WIDTH_METERS = 8.07;
+  private static final double FIELD_LENGTH_METERS = 16.541;
+  private static final double FIELD_WIDTH_METERS = 8.069;
   private static final double CELL_SIZE_METERS = 0.10;
 
   // Placeholder: half the diagonal of a 0.80 m square robot, plus 0.05 m of margin.

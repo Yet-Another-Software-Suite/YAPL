@@ -15,7 +15,7 @@ import yapl.core.AllianceFlipper.FlipMode;
 ## Constructors
 
 * **`AllianceFlipper(Distance fieldLength, Distance fieldWidth, FlipMode mode)`**: Creates a flipper from strongly typed WPILib `Distance` dimensions.
-* **`AllianceFlipper(double fieldLengthMeters, double fieldWidthMeters, FlipMode mode)`**: Creates a flipper from raw meter values (for example `16.54`, `8.07`).
+* **`AllianceFlipper(double fieldLengthMeters, double fieldWidthMeters, FlipMode mode)`**: Creates a flipper from raw meter values (for example `16.541`, `8.069`).
 
 All poses are measured from the Blue corner (`BLUE_WALL`).
 

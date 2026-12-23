@@ -74,7 +74,7 @@ public final class StudioRoute {
   public static AutoPath create() {
     return PathImporter.fromWaypoints("StudioRoute", WAYPOINTS, 2.0, EVENTS)
         .withAllianceFlipper(
-            new AllianceFlipper(16.54, 8.07, AllianceFlipper.FlipMode.ROTATIONAL_180));
+            new AllianceFlipper(16.541, 8.069, AllianceFlipper.FlipMode.ROTATIONAL_180));
   }
 }
 ```
@@ -106,5 +106,5 @@ In the same window, open the **navgrid.json** tab and press **Download File**. S
 * **An event runs too early or too late:** a time trigger does not wait for a slow robot. Use distance or position instead.
 
 {% hint style="info" %}
-Studio measures from the Blue corner, on a 16.54 m by 8.21 m field. WPILib lists the 2026 field as 8.07 m wide, so check poses near the far wall on the real field.
+Studio measures from the Blue corner, on a 16.541 m by 8.069 m field. That is WPILib's size for the 2026 welded field, and `AutoPath` uses the same one by default.
 {% endhint %}
