@@ -93,7 +93,9 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 5px 10px;
-    transition: border-color 0.15s, background 0.15s;
+    transition-property: border-color, background-color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
   }
   .btn {
     cursor: pointer;
@@ -102,8 +104,16 @@
     align-items: center;
     gap: 5px;
     white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
   }
-  .btn:hover { border-color: #4b5563; background: #242e3b; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn { transition-property: border-color, background-color, scale; }
+    .btn:not(:disabled):active { scale: 0.96; }
+  }
+  @media (hover: hover) {
+    .btn:not(:disabled):hover { border-color: #4b5563; background: #242e3b; }
+  }
   .btn.active {
     background: var(--accent-dim);
     border-color: var(--accent);
@@ -115,9 +125,11 @@
     color: #052e16;
     font-weight: 600;
   }
-  .btn.primary:hover { background: #16a34a; border-color: #16a34a; }
   .btn.danger { color: #fda4af; }
-  .btn.danger:hover { border-color: var(--rose); background: rgba(244, 63, 94, 0.15); }
+  @media (hover: hover) {
+    .btn.primary:not(:disabled):hover { background: #16a34a; border-color: #16a34a; }
+    .btn.danger:not(:disabled):hover { border-color: var(--rose); background: rgba(244, 63, 94, 0.15); }
+  }
   .btn.blue-active { background: rgba(59, 130, 246, 0.2); border-color: var(--blue); color: #93c5fd; }
   .btn.red-active { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #fca5a5; }
   .btn:focus-visible, select:focus-visible, input:focus-visible {
@@ -158,6 +170,8 @@
     width: 100%;
     max-width: 100%;
     height: auto;
+    /* Keeps the field's shape while the backing store is resized to the on-screen size (see resizeCanvas). */
+    aspect-ratio: 1100 / 546;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: #232931;
@@ -170,7 +184,8 @@
     left: 20px;
     bottom: 18px;
     background: rgba(13, 17, 23, 0.86);
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.4);
     border-radius: 6px;
     padding: 4px 9px;
     font-size: 11px;
@@ -182,7 +197,8 @@
     right: 20px;
     bottom: 18px;
     background: rgba(13, 17, 23, 0.88);
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.4);
     border-radius: 6px;
     padding: 4px 9px;
     font-family: var(--font-mono);
@@ -270,6 +286,7 @@
   .panel-body {
     flex: 1;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 12px;
     display: flex;
     flex-direction: column;
@@ -278,12 +295,15 @@
   .panel-section {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 7px;
+    /* Inputs inside are 4px, inset by 10px of padding and a 1px border. */
+    border-radius: 15px;
     padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
+  /* Holds list cards (13px, inset by 10px and a 1px border). */
+  .panel-section:has(> .item-list) { border-radius: 24px; }
   .section-head {
     display: flex;
     align-items: center;
@@ -299,7 +319,8 @@
   .list-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    /* Inputs inside are 4px, inset by 8px of padding and a 1px border. */
+    border-radius: 13px;
     padding: 8px;
     cursor: pointer;
   }
@@ -332,6 +353,7 @@
   }
   .field-label input {
     width: 100%;
+    border-radius: 4px;
     padding: 4px 6px;
     font-family: var(--font-mono);
     font-size: 11px;
@@ -368,7 +390,8 @@
     max-width: 720px;
     max-height: 88vh;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.5);
     border-radius: 10px;
     display: flex;
     flex-direction: column;
@@ -391,6 +414,7 @@
   .modal-content {
     padding: 14px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -408,6 +432,7 @@
     font-size: 11px;
     line-height: 1.5;
     resize: vertical;
+    overscroll-behavior: contain;
   }
   .modal-footer {
     display: flex;
@@ -420,8 +445,10 @@
   .toast {
     position: fixed;
     bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: fit-content;
     background: #16a34a;
     color: #052e16;
     font-weight: 600;
@@ -430,6 +457,7 @@
     font-size: 12px;
     opacity: 0;
     pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     transition: opacity 0.2s;
     z-index: 60;
   }
@@ -756,6 +784,10 @@
   // DOM refs
   const canvas = document.getElementById('fieldCanvas');
   const ctx = canvas.getContext('2d');
+  // Everything is drawn in this fixed view. resizeCanvas() sizes the backing store to the canvas's on-screen size
+  // times devicePixelRatio and scales the view to fill it, so lines and labels stay sharp at any size and zoom.
+  const VIEW_W = 1100;
+  const VIEW_H = 546;
   const coordPill = document.getElementById('coordPill');
   const canvasHint = document.getElementById('canvasHint');
   const timeSlider = document.getElementById('timeSlider');
@@ -794,8 +826,8 @@
   // Coordinate transforms (field NWU meters -> canvas pixels, Blue on left X=0, Y=0 at bottom)
   function fieldToCanvas(fx, fy) {
     const pad = 16;
-    const w = canvas.width - pad * 2;
-    const h = canvas.height - pad * 2;
+    const w = VIEW_W - pad * 2;
+    const h = VIEW_H - pad * 2;
     return {
       cx: pad + (fx / FIELD_W) * w,
       cy: pad + (1 - fy / FIELD_H) * h
@@ -803,8 +835,8 @@
   }
   function canvasToField(cx, cy) {
     const pad = 16;
-    const w = canvas.width - pad * 2;
-    const h = canvas.height - pad * 2;
+    const w = VIEW_W - pad * 2;
+    const h = VIEW_H - pad * 2;
     return {
       x: clamp(((cx - pad) / w) * FIELD_W, 0.25, FIELD_W - 0.25),
       y: clamp((1 - (cy - pad) / h) * FIELD_H, 0.25, FIELD_H - 0.25)
@@ -1244,7 +1276,7 @@
   // Canvas Renderer
   // =========================================================================
   function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
     // Field floor
     const tl = fieldToCanvas(0, FIELD_H);
@@ -1677,8 +1709,8 @@
   // =========================================================================
   function getCanvasPos(evt) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    const scaleX = VIEW_W / rect.width;
+    const scaleY = VIEW_H / rect.height;
     return {
       cx: (evt.clientX - rect.left) * scaleX,
       cy: (evt.clientY - rect.top) * scaleY
@@ -2407,8 +2439,34 @@ ${evLines}
     }
   });
 
+  // Sharp canvas: match the backing store to the on-screen size times devicePixelRatio, then scale the fixed
+  // VIEW_W x VIEW_H view onto it. Changing canvas.width resets the context, so the transform is set after.
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const bw = Math.max(1, Math.round(rect.width * dpr));
+    const bh = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(bw / VIEW_W, 0, 0, bh / VIEW_H, 0, 0);
+    draw();
+  }
+  new ResizeObserver(resizeCanvas).observe(canvas);
+  // Moving the window to a screen with a different pixel density changes devicePixelRatio but not the size.
+  function watchPixelRatio() {
+    matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener('change', () => {
+      resizeCanvas();
+      watchPixelRatio();
+    }, { once: true });
+  }
+  watchPixelRatio();
+
   // Boot
   loadPreset('auto2pass');
+  resizeCanvas();
 })();
 </script>
 </body>

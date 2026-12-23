@@ -9,6 +9,7 @@
 * The vendordep files in `vendordeps/` now use `wpilibYear` and match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.
 * `./gradlew` can now be run right after cloning on macOS and Linux.
 * Corrected the docs where they did not match the code. The most important one: [`DriveInterface`](../api-reference/java-reference/core/drive-interface.md) takes **field-relative** speeds. The tutorial said robot-relative.
+* YAPL Studio's field is no longer blurry. It was drawn at a fixed `1100 x 546` pixels and stretched to fit the window, and it ignored high-density screens. It is now drawn at the real screen resolution. Studio's notification text is sharp too, and its buttons, panels and dialog got small polish fixes.
 
 ### Documentation
 
