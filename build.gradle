@@ -92,6 +92,26 @@ subprojects {
     }
 }
 
+// One Javadoc site for all three modules, published to GitHub Pages by .github/workflows/pages.yml.
+tasks.register('aggregateJavadoc', Javadoc) {
+    description = 'Builds one Javadoc site from yapl-core, yapl-commands2 and yapl-commands3.'
+    group = 'Documentation'
+    destinationDir = layout.buildDirectory.dir('docs/javadoc').get().asFile
+    title = 'YAPL API'
+    javadocTool = project(':yapl-core').tasks.named('javadoc', Javadoc).flatMap { it.javadocTool }
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+subprojects { module ->
+    module.plugins.withId('java-library') {
+        rootProject.tasks.named('aggregateJavadoc', Javadoc) {
+            source module.sourceSets.main.allJava
+            classpath += module.sourceSets.main.compileClasspath
+        }
+    }
+}
+
 tasks.named('build') {
     dependsOn 'vendordepJsons', subprojects.collect { "${it.path}:build" }
 }

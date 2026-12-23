@@ -1,0 +1,130 @@
+name: YAPL Studio and Javadoc
+
+# Publishes https://yet-another-software-suite.github.io/YAPL/:
+#   studio/              YAPL Studio
+#   javadocs/, javadoc/  the Javadoc of all three modules (javadocs.yassrobotics.com/yapl/ serves
+#                        javadocs/, and javadoc/ is a copy)
+# The rest of gh-pages (releases/ and the vendordep JSONs) belongs to release.yml. A Pages deployment
+# replaces the whole site, so this always deploys the complete branch. release.yml calls this
+# workflow after it has pushed a release to gh-pages.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build Studio and Javadoc
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25 (Adoptium)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Build YAPL and the Javadoc
+        run: |
+          chmod +x gradlew
+          ./gradlew assemble aggregateJavadoc
+
+      - name: Stage the site
+        run: |
+          mkdir site
+          cp -R studio site/studio
+          cp -R build/docs/javadoc site/javadocs
+          cp -R build/docs/javadoc site/javadoc
+          for page in studio/index.html javadocs/index.html javadocs/yapl/core/MotionController.html \
+            javadocs/yapl/commands2/PathingCommands.html javadocs/yapl/commands3/PathingCommands.html; do
+            test -s "site/$page" || { echo "::error::$page is missing"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: studio-and-javadoc
+          path: site/
+          if-no-files-found: error
+
+  # The only job here with write access, so it does not check out or build anything from main.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: studio-and-javadoc
+          path: site/
+
+      - name: Update studio/ and the Javadoc on gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Git asks gh for the token when it needs one, so it is never written to .git/config.
+          gh auth setup-git
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          # ls-remote exits with 2 when the branch does not exist yet. Other errors stop the job.
+          status=0
+          git ls-remote --exit-code --heads "$remote" refs/heads/gh-pages || status=$?
+          case $status in
+            0) git clone --branch gh-pages --depth 1 "$remote" gh-pages ;;
+            2) git init -b gh-pages gh-pages && git -C gh-pages remote add origin "$remote" ;;
+            *) exit "$status" ;;
+          esac
+
+          # These folders are replaced whole, so pages of removed classes go away.
+          rm -rf gh-pages/studio gh-pages/javadocs gh-pages/javadoc
+          cp -R site/. gh-pages/
+
+          cd gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- studio javadocs javadoc
+          if git diff --cached --quiet; then
+            echo "Studio and the Javadoc have not changed."
+            exit 0
+          fi
+          git commit -q -m "Studio and Javadoc for ${GITHUB_SHA::7}"
+          # release.yml may have pushed in the meantime. It changes other files, so a rebase is enough.
+          git push origin gh-pages || { git pull --rebase origin gh-pages && git push origin gh-pages; }
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      # deploy-pages refuses to choose between two artifacts with the same name, which is what
+      # re-running this job would leave behind. The attempt number keeps them apart.
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: gh-pages/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

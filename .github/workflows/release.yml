@@ -11,6 +11,17 @@ on:
         description: "Mark as Latest release (unchecked = prerelease)"
         type: boolean
         default: false
+      updateUnversionedJson:
+        description: "Update yapl_commands2.json and yapl_commands3.json (uncheck for a WPILib beta release while teams still use alpha-8)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   release:
@@ -18,16 +29,26 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pages: write
-      id-token: write
     env:
+      # build.gradle reads releaseVersion. The scripts below use RELEASE_VERSION.
       releaseVersion: ${{ inputs.releaseVersion }}
+      RELEASE_VERSION: ${{ inputs.releaseVersion }}
+      UPDATE_UNVERSIONED_JSON: ${{ inputs.updateUnversionedJson }}
     steps:
-      - uses: actions/checkout@v4
+      # The version becomes part of file names, URLs and a git tag.
+      - name: Check the release version
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9A-Za-z._-]+$ ]]; then
+            echo "::error::The release version may only contain letters, digits, dots, underscores and hyphens."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 25
@@ -38,76 +59,116 @@ jobs:
       - name: Verify formatting and run tests
         run: ./gradlew spotlessCheck test
 
-      # Pass 1: clean publish for offline zip
+      # Pass 1: clean publish for the offline zip and the CDN
       - name: Publish clean offline artifacts
         run: ./gradlew publishAllPublicationsToGhPagesRepository vendordepJsons
 
       - name: Build offline install zip
         run: |
           mkdir -p release-artifacts offline/maven offline/vendordeps
-          cp -r build/maven/releases/. offline/maven/
+          cp -R build/maven/releases/. offline/maven/
           cp build/maven/yapl_commands2.json build/maven/yapl_commands3.json offline/vendordeps/
-          (cd offline && zip -qr "$GITHUB_WORKSPACE/release-artifacts/${{ inputs.releaseVersion }}-YAPL-Offline.zip" maven vendordeps)
+          (cd offline && zip -qr "$GITHUB_WORKSPACE/release-artifacts/$RELEASE_VERSION-YAPL-Offline.zip" maven vendordeps)
+
+      # Gradle's maven-metadata.xml files list only this version, so add it to the history the CDN
+      # already has. This has to come after the offline zip, which only contains this version.
+      - name: Add this version to the CDN's maven metadata
+        run: python3 .github/scripts/merge_cdn_metadata.py build/maven/releases https://cdn.yassrobotics.com/
+
+      # Laid out like /srv/maven on the CDN: the maven repo (yapl/...) and the vendordep JSONs at the
+      # root. publish-maven-cdn uploads it. The build makes no yapl_core.json: both variants already
+      # include yapl-core.
+      - name: Stage the CDN upload
+        run: |
+          mkdir cdn
+          cp -R build/maven/releases/. cdn/
+          for variant in commands2 commands3; do
+            json="build/maven/yapl_${variant}.json"
+            jq -e --arg v "$RELEASE_VERSION" '.version == $v' "$json"
+            cp "$json" "cdn/yapl_${variant}-${RELEASE_VERSION}.json"
+            if [ "$UPDATE_UNVERSIONED_JSON" = "true" ]; then
+              cp "$json" "cdn/yapl_${variant}.json"
+            fi
+          done
+          find cdn -type f | sort
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: maven-cdn
+          path: cdn/
+          if-no-files-found: error
 
       # Pass 2: publish on top of gh-pages history (or create gh-pages orphan branch on first release)
       - name: Prepare gh-pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Git asks gh for the token when it needs one, so it is never written to .git/config.
+          gh auth setup-git
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           rm -rf build/maven
-          if git ls-remote --exit-code --heads origin gh-pages > /dev/null 2>&1; then
-            git clone --branch gh-pages --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" build/maven
-          else
-            mkdir -p build/maven
-            cd build/maven
-            git init -b gh-pages
-            git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          fi
+          # ls-remote exits with 2 when the branch does not exist yet. Other errors stop the release.
+          status=0
+          git ls-remote --exit-code --heads "$remote" refs/heads/gh-pages || status=$?
+          case $status in
+            0) git clone --branch gh-pages --depth 1 "$remote" build/maven ;;
+            2) git init -b gh-pages build/maven && git -C build/maven remote add origin "$remote" ;;
+            *) exit "$status" ;;
+          esac
 
-      - name: Publish to gh-pages tree and stage YAPL Studio
+      - name: Publish to gh-pages tree
         run: |
           ./gradlew publishAllPublicationsToGhPagesRepository vendordepJsons
           cd build/maven
           for variant in commands2 commands3; do
-            cp "yapl_${variant}.json" "yapl_${variant}-${{ inputs.releaseVersion }}.json"
-            cp "yapl_${variant}.json" "${{ github.workspace }}/release-artifacts/yapl_${variant}.json"
-            cp "yapl_${variant}-${{ inputs.releaseVersion }}.json" "${{ github.workspace }}/release-artifacts/"
+            cp "yapl_${variant}.json" "yapl_${variant}-${RELEASE_VERSION}.json"
+            cp "yapl_${variant}.json" "yapl_${variant}-${RELEASE_VERSION}.json" "$GITHUB_WORKSPACE/release-artifacts/"
+            if [ "$UPDATE_UNVERSIONED_JSON" != "true" ]; then
+              # Back to the one from the last release, if there was one.
+              rm "yapl_${variant}.json"
+              if git cat-file -e "HEAD:yapl_${variant}.json" 2> /dev/null; then
+                git checkout HEAD -- "yapl_${variant}.json"
+              fi
+            fi
           done
-          mkdir -p studio
-          cp -r "${{ github.workspace }}/studio/." studio/
 
+      # Only adds the maven repo and the vendordep JSONs. studio/, javadocs/ and javadoc/ belong to
+      # pages.yml and stay as they are.
       - name: Push gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
         working-directory: build/maven
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A -- releases 'yapl_*.json'
           if ! git diff --cached --quiet; then
-            git commit -m "Release YAPL ${{ inputs.releaseVersion }}"
-            git push -u origin gh-pages
+            git commit -q -m "Release YAPL $RELEASE_VERSION"
+            # pages.yml may have pushed in the meantime. It changes other files, so a rebase is enough.
+            git push origin gh-pages || { git pull --rebase origin gh-pages && git push origin gh-pages; }
           fi
 
       - name: Create and push release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v${{ inputs.releaseVersion }}"
+          TAG="v$RELEASE_VERSION"
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
             git push origin ":refs/tags/$TAG"
           fi
-          git tag -f "$TAG" ${{ github.sha }}
-          git push origin "$TAG"
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push origin "refs/tags/$TAG"
 
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Write release notes
         run: |
-          TAG="v${{ inputs.releaseVersion }}"
-          WPILIB_YEAR=$(jq -r .wpilibYear build/maven/yapl_commands3.json)
-          if [ "${{ inputs.publish }}" = "true" ]; then
-            RELEASE_FLAGS="--latest"
-          else
-            RELEASE_FLAGS="--prerelease"
-          fi
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release delete "$TAG" --yes
-          fi
+          json="release-artifacts/yapl_commands3-${RELEASE_VERSION}.json"
+          # Alpha-8 JSONs have "wpilibYear": "2027_alpha7", later ones "wpilibVersion": "2027.1-1".
+          # GradleRIO looks for vendordeps in the WPILib folder with that name: 2027_alpha7 or 2027.
+          WPILIB_YEAR=$(jq -er '(.wpilibVersion // .wpilibYear) | split(".")[0]' "$json")
+          # The alpha installers use ~/.wpilib on macOS. The beta moved it to ~/wpilib.
+          MAC_HOME=$(jq -er 'if .wpilibVersion then "~/wpilib" else "~/.wpilib" end' "$json")
+          # Without new unversioned JSONs, only the versioned URLs lead to this release.
+          if [ "$UPDATE_UNVERSIONED_JSON" = "true" ]; then SUFFIX=""; else SUFFIX="-$RELEASE_VERSION"; fi
           cat <<EOF > release-notes.md
           ## Installation
 
@@ -119,18 +180,122 @@ jobs:
 
           | Command framework | Vendordep URL |
           | --- | --- |
-          | Commands v3 | \`https://cdn.yassrobotics.com/yapl_commands3.json\` |
-          | Commands v2 | \`https://cdn.yassrobotics.com/yapl_commands2.json\` |
+          | Commands v3 | \`https://cdn.yassrobotics.com/yapl_commands3$SUFFIX.json\` |
+          | Commands v2 | \`https://cdn.yassrobotics.com/yapl_commands2$SUFFIX.json\` |
 
-          Pinned to this release: \`https://cdn.yassrobotics.com/yapl_commands3-${{ inputs.releaseVersion }}.json\` and \`https://cdn.yassrobotics.com/yapl_commands2-${{ inputs.releaseVersion }}.json\`.
+          Pinned to this release: \`https://cdn.yassrobotics.com/yapl_commands3-$RELEASE_VERSION.json\` and \`https://cdn.yassrobotics.com/yapl_commands2-$RELEASE_VERSION.json\`.
 
           ### Offline
 
-          Download \`${{ inputs.releaseVersion }}-YAPL-Offline.zip\` and extract into your WPILib \`$WPILIB_YEAR\` home folder (\`C:\Users\Public\wpilib\$WPILIB_YEAR\` on Windows or \`~/wpilib/$WPILIB_YEAR\` on macOS/Linux).
+          Download \`$RELEASE_VERSION-YAPL-Offline.zip\` and extract it into your WPILib \`$WPILIB_YEAR\` home folder. Its \`maven\` and \`vendordeps\` folders merge into the ones that are already there. The vendordep files end up in:
+
+          * **Windows:** \`C:\\Users\\Public\\wpilib\\$WPILIB_YEAR\\vendordeps\`
+          * **macOS:** \`$MAC_HOME/$WPILIB_YEAR/vendordeps\`
+          * **Linux:** \`~/.local/share/wpilib/$WPILIB_YEAR/vendordeps\`
+
+          Then run **WPILib: Manage Vendor Libraries > Install new libraries (offline)**.
 
           ### Links
 
           * **Documentation:** https://yapl.yassrobotics.com
           * **YAPL Studio:** https://yet-another-software-suite.github.io/YAPL/studio/
+          * **Javadoc:** https://yet-another-software-suite.github.io/YAPL/javadocs/
           EOF
-          gh release create "$TAG"             --title "YAPL $TAG"             --notes-file release-notes.md             --generate-notes             $RELEASE_FLAGS             release-artifacts/*
+          cat release-notes.md
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          TAG="v$RELEASE_VERSION"
+          if [ "$PUBLISH" = "true" ]; then
+            RELEASE_FLAG="--latest"
+          else
+            RELEASE_FLAG="--prerelease"
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release delete "$TAG" --yes
+          fi
+          gh release create "$TAG" \
+            --title "YAPL $TAG" \
+            --notes-file release-notes.md \
+            --generate-notes \
+            "$RELEASE_FLAG" \
+            release-artifacts/*
+
+  # Puts the new releases/ and vendordep JSONs online. Pushing to gh-pages with GITHUB_TOKEN does not
+  # deploy anything by itself.
+  pages:
+    name: GitHub Pages
+    needs: [release]
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  # Uploads the release (every maven artifact and the vendordep JSONs) to cdn.yassrobotics.com. The
+  # yams-deploy account, which the YASS libraries share, only accepts MAVEN_SSH_KEY through
+  # `rrsync -wo /srv/maven`: it can write files under /srv/maven, but cannot read them back, run
+  # commands or reach anything else. The secrets live in the maven-cloud environment, which should
+  # only deploy from main.
+  # If this job fails, re-run it: the maven-cdn artifact has everything it uploads.
+  publish-maven-cdn:
+    name: Release - Maven CDN
+    needs: [release]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    environment:
+      name: maven-cloud
+      url: https://cdn.yassrobotics.com/
+    env:
+      RELEASE_VERSION: ${{ inputs.releaseVersion }}
+      UPDATE_UNVERSIONED_JSON: ${{ inputs.updateUnversionedJson }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: maven-cdn
+          path: cdn/
+
+      # The host key is pinned in MAVEN_KNOWN_HOSTS, so ssh never trusts an unknown server.
+      # --checksum skips files the CDN already has, no --delete keeps older versions, and
+      # --delay-updates puts every file in place only after the whole upload succeeds, so nobody
+      # downloads metadata for jars that are not there yet.
+      - name: Upload to the Maven CDN
+        env:
+          SSH_KEY: ${{ secrets.MAVEN_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.MAVEN_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/yapl-ci)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -rl --checksum --delay-updates \
+            -e "ssh -i $HOME/.ssh/yapl-ci -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes" \
+            cdn/ yams-deploy@159.223.199.132:
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/yapl-ci
+
+      - name: Check the release is served
+        run: |
+          cdn="https://cdn.yassrobotics.com"
+          v="$RELEASE_VERSION"
+          check_json() {
+            curl -fsS "$cdn/$1" | jq -e --arg v "$v" '.version == $v'
+          }
+          for module in core commands2 commands3; do
+            for extension in pom jar; do
+              curl -fsS -o /dev/null "$cdn/yapl/yapl-$module/$v/yapl-$module-$v.$extension"
+            done
+            curl -fsS -o metadata.xml "$cdn/yapl/yapl-$module/maven-metadata.xml"
+            grep -F "<version>$v</version>" metadata.xml
+          done
+          for variant in commands2 commands3; do
+            check_json "yapl_${variant}-$v.json"
+            if [ "$UPDATE_UNVERSIONED_JSON" = "true" ]; then
+              check_json "yapl_${variant}.json"
+            fi
+          done
