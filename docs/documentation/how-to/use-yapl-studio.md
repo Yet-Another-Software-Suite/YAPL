@@ -1,60 +1,110 @@
-# Use YAPL Studio
+---
+icon: pen-ruler
+description: Draw a path in your browser, then use it in your robot code.
+---
 
-**YAPL Studio** (`studio/index.html`) is a standalone browser path editor for YAPL. You can draw waypoints, preview live any-angle Theta* obstacle routing (smooth line-of-sight paths around field walls), place mechanism triggers, and export JSON or Commands v3 Java without installing desktop software.
+# How do I use YAPL Studio?
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
+**YAPL Studio** is a path editor that runs in your browser. You place waypoints on the field, see the route around obstacles, and copy the result into your robot code.
 
-## Before you start
-
-* Open `studio/index.html` in Chrome or Edge (needed if you want to load your `src/main/deploy/` folder directly).
-* Have your robot's bumper length, bumper width, and max speed handy (or export `deploy/yapl/yapl_config.json` from [`PathingConfig`](../../api-reference/java-reference/config/README.md)).
+It is one file in the YAPL download: `studio/index.html`. Nothing to install. If you don't have it yet, download YAPL as shown in [Install YAPL](../tutorials/install-yapl.md).
 
 {% stepper %}
 {% step %}
-### Load your robot specs
+### Open it and set your robot's size
 
-Click **Open deploy/** and select your robot project's `src/main/deploy/` folder, or enter bumper size and speed limits manually in the **Robot & Grid** tab. Toggle **Show NavGrid Blocked Cells** to inspect the inflated obstacle cells around field structures.
+1. Open `studio/index.html` in Chrome or Edge.
+2. Open the **Robot & Grid** tab and type your bumper length, bumper width and top speed.
+3. Set **Inflation (m)** to half your robot's diagonal, plus 0.05 m. The starting value of 0.36 m is too small for most robots.
 
-<figure><img src="../.gitbook/assets/yapl-studio-workspace.png" alt="YAPL Studio workspace showing the Robot and Grid tab, inflated NavGrid blocked cells, robot footprint, and cyan Theta* route"><figcaption><p>YAPL Studio with robot bumper specs, speed limits, and inflated NavGrid cells displayed on the field.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/yapl-studio-workspace.png" alt="YAPL Studio with the Robot and Grid tab open. The field shows blocked cells around the walls, the robot's outline and a cyan route."><figcaption><p>The Robot & Grid tab, with blocked cells shown on the field.</p></figcaption></figure>
 
-**Check it:** The robot footprint on the field matches your bumper dimensions and your max velocity updates in the sidebar.
+**Check it:** the robot drawn on the field has the shape of your bumpers. Tick **Show NavGrid Blocked Cells** to see the inflated walls.
 {% endstep %}
 
 {% step %}
-### Place waypoints and check live routing
+### Place your waypoints
 
-Click on the field to add waypoints, drag handles to adjust positions, and set headings for each point. YAPL Studio runs any-angle Theta* live around static obstacles and draggable red opponent circles.
+Choose **+ Waypoint** and click the field. Drag a point to move it, and set its heading in the sidebar. To see how the route reacts to another robot, choose **+ Opponent** and drag the red circle.
 
-<figure><img src="../.gitbook/assets/yapl-studio-live-routing.gif" alt="Animated preview of YAPL Studio dynamically rerouting a cyan Theta* path around a moving red opponent circle while playing back the robot along the timeline"><figcaption><p>Live any-angle Theta* rerouting around a moving opponent circle with real-time timeline playback.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/yapl-studio-live-routing.gif" alt="A cyan route bending around a red opponent circle as the circle moves across the field"><figcaption><p>The cyan route changes as the opponent moves.</p></figcaption></figure>
 
-**Check it:** The cyan route clears all walls, hubs, pillars, and opponent circles with zero collision warnings in the top bar.
+**Check it:** the top bar shows no collision warning.
 {% endstep %}
 
 {% step %}
-### Add mechanism event triggers
+### Add events
 
-Open the **Events & Obs** tab and add triggers using any of YAPL's four [`PathEvent.TriggerType`](../../api-reference/java-reference/events/README.md) modes: `PROGRESS_RATIO`, `REMAINING_DISTANCE_METERS`, `ELAPSED_TIME`, or draggable `POSE_RADIUS` zones.
+An event runs a robot action partway along the path, such as lowering an intake. Open **Events & Obs**, press **+ Add**, and choose when it runs.
 
-<figure><img src="../.gitbook/assets/yapl-studio-events.png" alt="YAPL Studio Events and Obstacles tab showing chronologically sorted mechanism triggers and POSE_RADIUS zones on the field"><figcaption><p>Mechanism event triggers sorted chronologically in the sidebar and highlighted on the field.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/yapl-studio-events.png" alt="The Events and Obs tab, with a list of events in the order they run and a circle on the field for a position trigger"><figcaption><p>Events are listed in the order they run.</p></figcaption></figure>
 
-**Check it:** Your events sort automatically in chronological execution order and highlight along the preview timeline.
+**Check it:** the event appears in the list. Write down its name and number, because you will type them into your code.
 {% endstep %}
 
 {% step %}
-### Optimize and export
+### Copy the waypoints into your code
 
-Click **Auto-Optimize** to smooth drive time and align travel headings (click **Undo** if you want your manual headings back). Then click **Export / Import** to save **YAPL Path JSON** to `src/main/deploy/yapl/`, export `navgrid.json`, or copy the generated Commands v3 Java snippet.
+Press **Export / Import**, open the **Commands v3 Java** tab, and copy the `WAYPOINTS` list. Put it in a class like this one, and add your events by hand:
 
-<figure><img src="../.gitbook/assets/yapl-studio-export.png" alt="YAPL Studio Export and Import dialog showing generated YAPL Path JSON and Commands v3 export options after Auto-Optimize"><figcaption><p>Exporting an optimized path to YAPL JSON, navgrid.json, or Commands v3 Java directly from the browser.</p></figcaption></figure>
+```java
+package first.robot;
 
-**Check it:** Your exported `.json` file loads cleanly with [`PathImporter.importPath(...)`](../../api-reference/java-reference/trajectory/README.md) in Java.
+import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import yapl.core.AllianceFlipper;
+import yapl.core.events.PathEvent;
+import yapl.core.trajectory.AutoPath;
+import yapl.core.trajectory.PathImporter;
+
+public final class StudioRoute {
+  // Paste the waypoints from YAPL Studio here.
+  private static final List<Pose2d> WAYPOINTS =
+      List.of(
+          new Pose2d(2.0, 4.0, Rotation2d.fromDegrees(0.0)),
+          new Pose2d(6.5, 4.0, Rotation2d.fromDegrees(90.0)));
+
+  // Type your events by hand.
+  private static final List<PathEvent> EVENTS =
+      List.of(PathEvent.atProgress(0.5, "deployIntake"));
+
+  private StudioRoute() {}
+
+  public static AutoPath create() {
+    return PathImporter.fromWaypoints("StudioRoute", WAYPOINTS, 2.0, EVENTS)
+        .withAllianceFlipper(
+            new AllianceFlipper(16.54, 8.07, AllianceFlipper.FlipMode.ROTATIONAL_180));
+  }
+}
+```
+
+Follow it with [`PathingCommands.followAutoPath(...)`](import-external-paths.md#follow-the-path).
+
+<figure><img src="../.gitbook/assets/yapl-studio-export.png" alt="The Export and Import window, with tabs for path JSON, navgrid.json and Commands v3 Java"><figcaption><p>Each tab is a different thing you can export.</p></figcaption></figure>
+
+{% hint style="warning" %}
+**Use the Java tab for paths.** YAPL can't load the **YAPL Path JSON** file yet, because the two use different names for the same values. The exported `registerEvents` method does not compile either, so leave it out.
+{% endhint %}
+
+**Check it:** `./gradlew build` says `BUILD SUCCESSFUL`.
+{% endstep %}
+
+{% step %}
+### Export the field map
+
+In the same window, open the **navgrid.json** tab and press **Download File**. Save it as `src/main/deploy/yapl/navgrid.json`, then [load it](load-navgrid-json.md).
+
+**Check it:** your robot code starts without a file error.
 {% endstep %}
 {% endstepper %}
 
-## Troubleshooting
+## If it does not work
 
-* **Open deploy/ button is disabled:** Your browser doesn't support the File System Access API. Use Chrome or Edge, or paste/download JSON files manually.
-* **Route shows a collision warning:** Drag the waypoint away from the inflated obstacle boundary, or check that your intake extension length in the **Robot & Grid** tab matches your physical robot.
-* **Event fires too early or late:** Switch from `ELAPSED_TIME` to `REMAINING_DISTANCE_METERS` or `POSE_RADIUS` so the trigger stays accurate even when dynamic obstacle avoidance slows the robot down.
+* **The robot drives through a wall that the cyan route avoids:** `followAutoPath` drives straight from one waypoint to the next. Add waypoints until the straight lines are clear, or use [`pathfindToPose`](../../api-reference/java-reference/commands/pathing-commands.md), which plans around walls.
+* **Open deploy/ does nothing:** your browser can't open folders. Use Chrome or Edge.
+* **An event runs too early or too late:** a time trigger does not wait for a slow robot. Use distance or position instead.
+
+{% hint style="info" %}
+Studio measures from the Blue corner, on a 16.54 m by 8.21 m field. WPILib lists the 2026 field as 8.07 m wide, so check poses near the far wall on the real field.
+{% endhint %}

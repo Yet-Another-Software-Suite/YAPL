@@ -1,43 +1,61 @@
-# Verify Symmetry, Clearance, and Loop Budgets in CI
+---
+icon: vial-circle-check
+description: Check your path code with tests before it reaches the field.
+---
 
-Bugs in autonomous math are expensive to discover on a competition field. YAPL ships deterministic pure-Java JUnit 5 verification gates that run in **CI** (Continuous Integration, such as GitHub Actions) on every pull request.
+# How do I verify alliance-flip symmetry, swept clearance, and loop budgets in CI?
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
-
-## Key terms
-
-* **Involution:** Flipping a Blue pose to Red and flipping it a second time returns the exact original Blue pose (`flip(flip(pose)) == pose`).
-* **Swept obstacle clearance:** Checking that every interpolated point between waypoints stays clear of blocked [`NavGrid`](../../api-reference/java-reference/nav/README.md) cells.
-* **Warm-JVM latency budget:** Timing hot-loop calls after Java's **JIT** (Just-In-Time) compiler warms up so you measure real SystemCore match performance (`< 500 µs/op`).
+This page is for people who change YAPL itself. **CI** (continuous integration) means GitHub runs the tests each time you push.
 
 {% stepper %}
 {% step %}
-### Run the full local verification suite
+### Run the tests on your computer
 
-Run formatting, compilation, JUnit tests, and Javadoc verification in one command:
+From the YAPL folder:
 
 ```sh
 ./gradlew spotlessCheck build test javadoc
 ```
 
-**Check it:** Confirm `BUILD SUCCESSFUL`, including:
-* `FieldCoordinateSystemTest` (exact `BLUE_WALL` / `CENTER_RED` round-trip transforms and `NavGrid` origin checks).
-* `PathingSafetyInvariantsTest` (1,000-trial alliance-flip involution, swept `0.02 m` obstacle clearance, and 500-trial accel-limiter/handoff fuzz bounds).
-* `YaplConcurrencyAndLatencyBudgetTest` (sub-500 µs (microseconds)/op warm-JVM budget across 50,000 iterations).
-* `PathImporterTest` (generic JSON schema auto-detection and Red-alliance flipping).
+**Check it:** the last lines say `BUILD SUCCESSFUL`.
+
+If the format check fails, run `./gradlew spotlessApply`. It fixes the formatting for you.
 {% endstep %}
 
 {% step %}
-### Keep `spotlessCheck` and `test` in your CI workflow
+### Check the docs
 
-Include `./gradlew spotlessCheck test` in your GitHub Actions workflow so formatting or math regressions fail before merge.
+On macOS, Linux or Git Bash:
 
-**Check it:** Push a branch or open a pull request and confirm the `build-and-test` job reports green.
+```sh
+sh scripts/check-docs-and-vendordep.sh
+```
+
+It looks for broken links, long tutorials, characters that are not plain ASCII, and vendordep files that don't match.
+
+**Check it:** it prints `Docs and vendordep checks passed` If it finds problems, it lists each one with its file.
+{% endstep %}
+
+{% step %}
+### Push and look at the result
+
+Open a pull request. GitHub runs the same checks.
+
+**Check it:** the `docs-and-vendordep` and `build-and-test` jobs are green.
 {% endstep %}
 {% endstepper %}
 
-## Troubleshooting
+## What the tests cover
 
-* **`spotlessCheck` fails on a pull request:** Run `./gradlew spotlessApply` locally to format Java code to Google Java Format (100-character limit) and commit the result.
+* **Flipping (`PathingSafetyInvariantsTest`):** flipping a pose to Red and back gives the same pose, over 1,000 random poses.
+* **Clearance (`PathingSafetyInvariantsTest`):** a planned path is checked every 0.02 m, and never goes inside an obstacle.
+* **Coordinates (`FieldCoordinateSystemTest`):** changing between the 2026 and 2027 field origins and back gives the same pose.
+* **Speed (`YaplConcurrencyAndLatencyBudgetTest`):** one acceleration limit plus one cache lookup averages under 500 microseconds. This is on the test computer, not the SystemCore, and it does not cover the pathfinder.
+* **Importing (`PathImporterTest`):** each supported file format loads.
+
+## Test your own paths
+
+The same ideas work in your robot project. Two tests worth having:
+
+* Every goal pose has a path from every start pose, so `findPath(...)` is never empty.
+* Each pose, flipped to Red, is still inside the field and not in a wall.

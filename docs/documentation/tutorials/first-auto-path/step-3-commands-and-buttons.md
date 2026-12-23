@@ -1,109 +1,202 @@
 ---
 icon: gamepad
-description: >-
-  Bind YAPL pathfinding and mechanism triggers to autonomous and driver buttons using
-  WPILib 2027 Commands v3 (recommended) or legacy Commands v2.
+description: Start the path from an autonomous op mode.
 ---
 
-# Step 3: Bind Commands (v3 & v2)
+# Step 3: Write the Command
 
-Now connect your [`MotionController`](step-2-controller-and-navgrid.md) and [`DriveInterface`](step-1-drive-interface.md) to real robot commands.
+You have a drive and a controller. Now write a command that joins them, and start it when the robot is enabled.
 
-## Key Terms on This Page
+## Words on this page
 
-* **Commands v3 (`first.robot.Robot`):** WPILib 2027's coroutine command framework. Subsystems and bindings live directly in `first.robot.Robot` (there is no `RobotContainer` class), and cleanup runs inside `.whenCanceled(...)`.
-* **Mechanism (Commands v3):** WPILib 2027's requirement handle that ensures only one command controls your swerve drivetrain at a time.
-* **[`MotionConstraints`](../../../api-reference/java-reference/core/README.md):** Velocity, acceleration, and arrival tolerance limits passed into each path command.
-* **[`NamedCommands`](../../../api-reference/java-reference/commands/pathing-commands.md):** YAPL's unified command registry so you can also fire intake/arm/shooter commands along paths.
+* **Requirement:** the mechanism a command needs. Two commands can't use the same mechanism at once, so nothing fights over your drivetrain.
+* [**`MotionConstraints`**](../../../api-reference/java-reference/core/motion-constraints.md): the speed limits, and how close to the goal counts as arrived.
+* **Scheduler:** the part of WPILib that runs your commands every loop.
 
 {% stepper %}
 {% step %}
-### Bind an autonomous path and a teleop align button
+### Create the path command
 
-Choose the tab matching your robot's command framework. Both tabs are complete and self-contained.
+Make `RobotPaths.java` next to `Robot.java`:
 
 {% tabs %}
-{% tab title="Commands v3 (WPILib 2027)" %}
+{% tab title="Commands v3" %}
 ```java
 package first.robot;
 
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+
+import first.robot.mechanisms.DriveMechanism;
 import org.wpilib.command3.Command;
-import org.wpilib.command3.Mechanism;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import yapl.commands3.PathingCommands;
-import yapl.core.DriveInterface;
 import yapl.core.MotionConstraints;
 import yapl.core.MotionController;
 
 public final class RobotPaths {
-  private static final Pose2d BLUE_SCORE_POSE = new Pose2d(5.2, 4.0, new Rotation2d());
-  private static final MotionConstraints SAFE_FIRST_RUN = MotionConstraints.defaultSwerve();
+  // Placeholder goal, written for the Blue alliance. YAPL flips it on Red.
+  private static final Pose2d BLUE_GOAL = new Pose2d(7.0, 4.0, Rotation2d.fromDegrees(90.0));
+
+  // Slow limits for a first run.
+  private static final MotionConstraints FIRST_RUN =
+      MotionConstraints.builder()
+          .maxLinearVelocity(MetersPerSecond.of(1.5))
+          .maxLinearAcceleration(MetersPerSecondPerSecond.of(2.0))
+          .build();
 
   private RobotPaths() {}
 
-  public static Command firstAutoPath(
-      MotionController controller, DriveInterface drive, Mechanism driveMechanism) {
+  public static Command driveToGoal(MotionController controller, DriveMechanism drive) {
     return PathingCommands.pathfindToPose(
-        controller, drive, driveMechanism, BLUE_SCORE_POSE, SAFE_FIRST_RUN);
-  }
-
-  public static Command quickAlignToPose(
-      MotionController controller,
-      DriveInterface drive,
-      Mechanism driveMechanism,
-      Pose2d targetPose) {
-    return PathingCommands.driveToPose(
-        controller, drive, driveMechanism, targetPose, SAFE_FIRST_RUN);
+        controller, drive.getYaplDrive(), drive, BLUE_GOAL, FIRST_RUN);
   }
 }
 ```
 {% endtab %}
 
-{% tab title="Commands v2 (Legacy)" %}
+{% tab title="Commands v2" %}
 ```java
 package first.robot;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+
+import first.robot.subsystems.DriveSubsystem;
+import org.wpilib.command2.Command;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import yapl.commands2.PathingCommands;
-import yapl.core.DriveInterface;
 import yapl.core.MotionConstraints;
 import yapl.core.MotionController;
 
-public final class LegacyRobotPaths {
-  private static final Pose2d BLUE_SCORE_POSE = new Pose2d(5.2, 4.0, new Rotation2d());
-  private static final MotionConstraints SAFE_FIRST_RUN = MotionConstraints.defaultSwerve();
+public final class RobotPaths {
+  // Placeholder goal, written for the Blue alliance. YAPL flips it on Red.
+  private static final Pose2d BLUE_GOAL = new Pose2d(7.0, 4.0, Rotation2d.fromDegrees(90.0));
 
-  private LegacyRobotPaths() {}
+  // Slow limits for a first run.
+  private static final MotionConstraints FIRST_RUN =
+      MotionConstraints.builder()
+          .maxLinearVelocity(MetersPerSecond.of(1.5))
+          .maxLinearAcceleration(MetersPerSecondPerSecond.of(2.0))
+          .build();
 
-  public static Command firstAutoPath(
-      MotionController controller, DriveInterface drive, Subsystem driveSubsystem) {
+  private RobotPaths() {}
+
+  public static Command driveToGoal(MotionController controller, DriveSubsystem drive) {
     return PathingCommands.pathfindToPose(
-        controller, drive, driveSubsystem, BLUE_SCORE_POSE, SAFE_FIRST_RUN);
+        controller, drive.getYaplDrive(), drive, BLUE_GOAL, FIRST_RUN);
   }
 }
 ```
 {% endtab %}
 {% endtabs %}
 
-**Check it:** Trigger `firstAutoPath(...)` in simulation. Confirm that releasing or canceling the command immediately calls `drive.stop()` so the robot never coasts unchecked.
+[`pathfindToPose`](../../../api-reference/java-reference/commands/pathing-commands.md) stops the drive when it arrives, and also when it is canceled.
+
+**Check it:** run `./gradlew build`. It says `BUILD SUCCESSFUL`.
+
+If it does not:
+
+* **`incompatible types: DriveMechanism cannot be converted to Mechanism`:** the class in step 1 is missing `implements Mechanism`.
+* **`package yapl.commands3 does not exist`:** you installed the Commands v2 vendordep. Use the v2 tab, or install `yapl_commands3.json` instead.
 {% endstep %}
 
 {% step %}
-### Add safe driver takeover
+### Run it from an op mode
 
-Bind your teleop align button with `whileTrue(...)` (not `onTrue(...)`) so the driver can let go of the button at any moment to regain full manual joystick control.
+{% tabs %}
+{% tab title="Commands v3" %}
+Make `FirstPathAuto.java` next to `Robot.java`:
 
-**Check it:** Hold the align button in simulation, release it halfway to the goal, and verify the swerve immediately returns to joystick control with zero residual velocity.
+```java
+package first.robot;
+
+import org.wpilib.command3.Trigger;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.opmode.Autonomous;
+import org.wpilib.opmode.OpMode;
+
+@Autonomous
+public class FirstPathAuto implements OpMode {
+  private final Trigger enabled = new Trigger(RobotState::isEnabled);
+
+  public FirstPathAuto(Robot robot) {
+    enabled.onTrue(RobotPaths.driveToGoal(robot.controller, robot.drive));
+  }
+}
+```
+
+Then add the drive and controller to `Robot.java`. This is the whole file:
+
+```java
+package first.robot;
+
+import first.robot.mechanisms.DriveMechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.framework.OpModeRobot;
+import yapl.core.MotionController;
+
+public class Robot extends OpModeRobot {
+  public final DriveMechanism drive = new DriveMechanism();
+  public final MotionController controller = YaplFactory.createController();
+
+  @Override
+  public void robotPeriodic() {
+    drive.updateInputs();
+    Scheduler.getDefault().run();
+    controller.updateTelemetry();
+  }
+}
+```
+
+If your `Robot.java` already has code, keep it and add these lines to it.
+{% endtab %}
+
+{% tab title="Commands v2" %}
+Add these two fields to `RobotContainer`:
+
+```java
+private final DriveSubsystem drive = new DriveSubsystem();
+private final MotionController controller = YaplFactory.createController();
+```
+
+Give `RobotContainer` this method too:
+
+```java
+public void updateYapl() {
+  drive.updateInputs();
+  controller.updateTelemetry();
+}
+```
+
+Then:
+
+1. Return `RobotPaths.driveToGoal(controller, drive)` from `getAutonomousCommand()`.
+2. In `Robot.java`, call `updateYapl()` on your `RobotContainer` in `robotPeriodic()`.
+
+In step 4, enable **Autonomous**. There is no op mode called `FirstPathAuto` in this version.
+{% endtab %}
+{% endtabs %}
+
+**Check it:** run `./gradlew build` again. It says `BUILD SUCCESSFUL`. The robot moves in step 4.
+
+If it does not:
+
+* **`controller has private access in Robot`:** the op mode reads `robot.controller` and `robot.drive`, so both fields must be `public`.
+* **`cannot find symbol`:** an import is missing. Copy the `import` lines as well as the class.
 {% endstep %}
 {% endstepper %}
 
-## Troubleshooting
+## Drive to a pose while a button is held
 
-* **Robot keeps creeping after canceling a path** - Likely Cause: Cleanup hook did not stop the drivetrain; Fix: Use [`PathingCommands.pathfindToPose(...)`](../../../api-reference/java-reference/commands/pathing-commands.md) directly; it wires `controller.cancel()` and `drive.stop()` into `.whenCanceled(...)` automatically.
-* **Teleop joystick fights the auto-align command** - Likely Cause: Drive default command and YAPL command do not share the same `Mechanism` requirement; Fix: Pass the exact same `Mechanism` (Commands v3) or `Subsystem` (Commands v2) into both commands.
+In teleop, bind the same command with `whileTrue`, not `onTrue`. The driver then gets control back by letting go. In the template's `ExampleTeleop.java`, that looks like this:
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+```java
+robot.exampleController
+    .faceDown()
+    .whileTrue(RobotPaths.driveToGoal(robot.controller, robot.drive));
+```
+
+Your joystick driving command must require the same `DriveMechanism`. Otherwise both commands drive the robot at once.

@@ -28,16 +28,14 @@ public record MotionConstraints(
     double stallTimeoutSeconds)
 ```
 
-| Field | Units | Default | Rule |
-| --- | --- | --- | --- |
-| `maxLinearMps` | `m/s` | `4.5` | `> 0` |
-| `maxLinearAccelMps2` | `m/s^2` | `6.0` | `> 0` |
-| `maxAngularRadPerSec` | `rad/s` | `2*pi` | `> 0` |
-| `maxAngularAccelRadPerSec2` | `rad/s^2` | `4*pi` | `> 0` |
-| `positionToleranceMeters` | `m` | `0.04` | `> 0` |
-| `headingToleranceRad` | `rad` | `0.0436` | `> 0` |
-| `terminalHandoffRadiusMeters` | `m` | `1.0` | `>= 0` |
-| `stallTimeoutSeconds` | `s` | `5.0` | `>= 0` |
+* **`maxLinearMps`** (4.5 m/s): must be `> 0`.
+* **`maxLinearAccelMps2`** (6.0 m/s^2): must be `> 0`.
+* **`maxAngularRadPerSec`** (2*pi rad/s): must be `> 0`.
+* **`maxAngularAccelRadPerSec2`** (4*pi rad/s^2): must be `> 0`.
+* **`positionToleranceMeters`** (0.04 m): must be `> 0`.
+* **`headingToleranceRad`** (0.0436 rad): must be `> 0`.
+* **`terminalHandoffRadiusMeters`** (1.0 m): must be `>= 0`.
+* **`stallTimeoutSeconds`** (5.0 s): must be `>= 0`.
 
 ## Factory methods
 

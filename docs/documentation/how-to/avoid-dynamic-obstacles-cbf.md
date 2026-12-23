@@ -1,73 +1,143 @@
-# Avoid Dynamic Opponents with CBF
+---
+icon: shield-halved
+description: Keep clear of other robots while YAPL drives.
+---
 
-Static [`NavGrid`](load-navgrid-json.md) maps protect you from field walls, but during a match opponents and stalled robots move across your lanes. YAPL provides three layered defenses that run at **50 to 250 Hz** with zero third-party dependencies.
+# How do I avoid dynamic opponents with CBF?
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
+A [`NavGrid`](load-navgrid-json.md) knows about walls, but not about other robots. If your robot can see opponents, such as with a camera, you can pass their positions to YAPL.
 
-## Key terms
+There are three tools:
 
-* **CBF (Control Barrier Function):** A real-time velocity filter ([`CbfObstacleFilter`](../../api-reference/java-reference/safety/README.md)) that projects your desired field-relative `ChassisVelocities` onto the closest safe velocity outside an obstacle circle.
-* **aTTC-CBF (adversarial Time-to-Collision CBF):** An upgraded filter ([`AttcCbfSafetyFilter`](../../api-reference/java-reference/safety/README.md)) that expands an opponent's safety radius using their worst-case acceleration and uncertainty margin so your robot steers clear early.
-* **[`DisabledRobotObstaclePromoter`](../../api-reference/java-reference/nav/README.md):** Stamps a confirmed stalled robot into your [`NavGrid`](../../api-reference/java-reference/nav/README.md) so [`BitSetThetaStarPathfinder`](../../api-reference/java-reference/nav/README.md) routes cleanly around it.
-* **Alpha gain (`alpha`):** Controls how firmly the filter slows as you approach the obstacle boundary (`2.0` to `4.0` is a solid starting range).
+* **An obstacle filter**, for any robot near your path. It is built into [`MotionController`](../../api-reference/java-reference/core/motion-controller.md).
+* **A filter for moving robots**, for your own drive code. It uses the opponent's speed as well.
+* **Marking a parked robot on the map**, so the next path goes around it.
 
-<figure><img src="../.gitbook/assets/yapl-cbf-obstacle-avoidance.png" alt="Diagram of YAPL CBF obstacle avoidance projecting a desired velocity vector smoothly around a circular robot obstacle"><figcaption><p>Instead of slamming on the brakes, CbfObstacleFilter removes only the inward velocity component pointing into the obstacle so your swerve slides cleanly around it.</p></figcaption></figure>
+**CBF** stands for control barrier function. It is a rule that removes the part of a speed that points into an obstacle.
+
+<figure><img src="../.gitbook/assets/yapl-cbf-obstacle-avoidance.png" alt="A robot heading past a round obstacle. The part of its speed pointing at the obstacle is removed, so it slides along the edge."><figcaption><p>The filter removes only the part of the speed that points at the obstacle.</p></figcaption></figure>
+
+## The complete file
+
+```java
+package first.robot;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import yapl.core.MotionController;
+import yapl.core.nav.BoundedPathCache;
+import yapl.core.nav.DisabledRobotObstaclePromoter;
+import yapl.core.nav.NavGrid;
+import yapl.core.safety.AttcCbfSafetyFilter;
+import yapl.core.safety.AttcCbfSafetyFilter.AdversarialObstacle;
+import yapl.core.safety.CbfObstacleFilter.CircularObstacle;
+
+public final class OpponentAvoidance {
+  // Placeholders: measure your own robot.
+  private static final double ROBOT_RADIUS_METERS = 0.45;
+  private static final double CLEARANCE_METERS = 0.95;
+
+  private final MotionController controller;
+  private final NavGrid navGrid;
+  private final DisabledRobotObstaclePromoter promoter =
+      new DisabledRobotObstaclePromoter(ROBOT_RADIUS_METERS, 0.10);
+  private final AttcCbfSafetyFilter movingFilter = AttcCbfSafetyFilter.softYieldDefaults(4.5);
+
+  public OpponentAvoidance(MotionController controller, NavGrid navGrid) {
+    this.controller = controller;
+    this.navGrid = navGrid;
+  }
+
+  /** Call once per loop with the opponents your vision sees. */
+  public void updateOpponents(List<Translation2d> opponents) {
+    List<CircularObstacle> circles = new ArrayList<>();
+    for (Translation2d opponent : opponents) {
+      circles.add(new CircularObstacle(opponent, CLEARANCE_METERS));
+    }
+    controller.setDynamicObstacles(circles);
+  }
+
+  /** Filters your own drive code's field-relative velocities around one moving opponent. */
+  public ChassisVelocities avoidMoving(
+      Pose2d robotPose,
+      ChassisVelocities desired,
+      Translation2d opponent,
+      double opponentVx,
+      double opponentVy) {
+    var obstacle =
+        new AdversarialObstacle(opponent, opponentVx, opponentVy, CLEARANCE_METERS, 3.0, 0.10);
+    return movingFilter.filter(robotPose.getTranslation(), desired, List.of(obstacle));
+  }
+
+  /** Adds a parked robot to the NavGrid. The next path you start goes around it. */
+  public void markParked(String robotId, Translation2d position) {
+    promoter.promote(robotId, position, ROBOT_RADIUS_METERS);
+    restamp();
+  }
+
+  /** Removes a robot that started moving again. */
+  public void markMoving(String robotId) {
+    promoter.demote(robotId);
+    restamp();
+  }
+
+  private void restamp() {
+    navGrid.clearDynamicObstacles();
+    promoter.stampIntoNavGrid(navGrid);
+  }
+}
+```
 
 {% stepper %}
 {% step %}
-### Feed live opponent circles into `MotionController`
+### Pass in the opponents you can see
 
-Add this fragment inside your 20 ms `periodic()` method, converting tracked opponent positions into [`CbfObstacleFilter.CircularObstacle`](../../api-reference/java-reference/safety/README.md) records:
+Call `updateOpponents(...)` once per loop, before the scheduler runs. Give it positions in meters on the field.
 
-```java
-// Fragment inside your 20 ms periodic() method (controller is your MotionController)
-List<CbfObstacleFilter.CircularObstacle> liveOpponents =
-    List.of(new CbfObstacleFilter.CircularObstacle(new Translation2d(6.5, 3.25), 0.95));
-controller.setDynamicObstacles(liveOpponents);
-```
+`CLEARANCE_METERS` is the closest the two robot centers may get: your radius, plus theirs, plus a small gap.
 
-**Check it:** Place a stationary opponent directly on your planned route in simulation. Your robot slides smoothly around the `0.95 m` clearance circle and rejoins the path.
+**Check it:** in simulation, put an opponent about 0.3 m to one side of the path. Your robot moves around it and still arrives.
 {% endstep %}
 
 {% step %}
-### Upgrade to `AttcCbfSafetyFilter` for moving defenders
+### Mark a parked robot on the map
 
-When you track opponent velocities (`vx`, `vy`), filter field-relative `ChassisVelocities` through [`AttcCbfSafetyFilter`](../../api-reference/java-reference/safety/README.md) inside your drive loop:
+The filter can't get past a robot that sits exactly on the path. There is no "side" to slide to, so your robot stops in front of it.
 
-```java
-// Fragment inside your drive loop (currentPose and desiredFieldSpeeds from your swerve drive)
-AttcCbfSafetyFilter attcFilter = new AttcCbfSafetyFilter(3.0, 0.35, 4.5);
-AttcCbfSafetyFilter.AdversarialObstacle obs =
-    new AttcCbfSafetyFilter.AdversarialObstacle(
-        new Translation2d(6.5, 3.25), -1.8, 0.4, 0.95, 3.0, 0.10);
+When an opponent has not moved for a second or two, call `markParked(...)`. Then start the path again. The controller only plans when a path starts, so the new path goes around.
 
-ChassisVelocities safeFieldSpeeds =
-    attcFilter.filter(currentPose.getTranslation(), desiredFieldSpeeds, List.of(obs));
-```
+When the opponent drives away, call `markMoving(...)`.
 
-**Check it:** Verify `attcFilter.effectiveTubeRadiusMeters(obs)` is larger than `0.95 m` (expanded by `maxAdversarialAccelMps2` and `uncertaintyMarginMeters`), and that passing `Double.NaN` speeds fails closed to zero velocity.
+**Check it:** in simulation, mark a robot in the middle of the path and start again. The new path bends around it.
 {% endstep %}
 
 {% step %}
-### Promote stalled robots into the `NavGrid`
+### Filter your own drive code
 
-If an opponent stalls mid-field, stamp it into your [`NavGrid`](../../api-reference/java-reference/nav/README.md) with [`DisabledRobotObstaclePromoter`](../../api-reference/java-reference/nav/README.md) so global Theta* replans around it:
+Skip this unless you write your own speeds, such as in teleop. [`AttcCbfSafetyFilter`](../../api-reference/java-reference/safety/attc-cbf-safety-filter.md) keeps a bigger gap from robots that move fast.
 
-```java
-// Fragment when a stalled robot is detected (navGrid is your shared NavGrid)
-DisabledRobotObstaclePromoter promoter = new DisabledRobotObstaclePromoter(0.45, 0.10);
-promoter.promote("opp-254", new Translation2d(6.5, 3.25), 0.45);
-promoter.stampIntoNavGrid(navGrid);
-```
+Pass field-relative speeds to `avoidMoving(...)`. The result is field-relative too.
 
-**Check it:** Call `promoter.demote("opp-254")` and `promoter.stampIntoNavGrid(navGrid)` when the robot moves again and confirm the blocked dynamic cells clear cleanly.
+**Check it:** drive toward a simulated opponent. Your robot slows and slides past it.
 {% endstep %}
 {% endstepper %}
 
-## Troubleshooting
+## Choose how early it slows down
 
-* **Robot oscillates in front of a dead robot:** Stamp stalled robots into [`NavGrid`](../../api-reference/java-reference/nav/README.md) via [`DisabledRobotObstaclePromoter`](../../api-reference/java-reference/nav/README.md) and clear your [`BoundedPathCache`](../../api-reference/java-reference/nav/README.md) so Theta* replans immediately.
-* **Robot stops too far from opponents:** Set `baseRadiusMeters` to `selfRadius + opponentRadius + 0.08 m` (don't double-count both radii) and start `alpha` between `2.5` and `3.5`.
-* **Robot drives in circles when filtering custom trajectories:** `AttcCbfSafetyFilter.filter(...)` returns **field-relative** `ChassisVelocities`; convert to robot-relative via `ChassisVelocities.fromFieldRelativeSpeeds(...)` before passing to your swerve `DriveInterface`.
+`CbfObstacleFilter` takes one number, `alpha`. A **higher** value lets the robot get closer before it slows. At 4.5 m/s, heading straight at an obstacle:
+
+* `1.0` (the default) starts slowing 4.5 m from its edge.
+* `2.0` starts at 2.2 m.
+* `4.0` starts at 1.1 m.
+
+Try it in simulation before you raise it. Your robot also needs room to brake.
+
+## If it does not work
+
+* **The robot stops in front of an opponent, and the state turns to `STALLED`:** the opponent is right on the path. Mark it as parked and start the path again.
+* **The robot still avoids a spot where nobody is:** `clearDynamicObstacles()` must run before you stamp the map again, as in `restamp()` above.
+* **The robot stays too far away:** the clearance counts someone's size twice. It is measured center to center.
+* **The robot drives the wrong way:** a robot-relative speed got in. See [step 1 of the tutorial](../tutorials/first-auto-path/step-1-drive-interface.md).

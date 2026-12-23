@@ -1,33 +1,37 @@
 # YAPL (Yet Another Pathing Library)
 
-Standalone FRC 2027 path generation, obstacle avoidance, and path following for **SystemCore**, Java 25, and WPILib **Commands v3**.
+YAPL drives an FRC swerve robot to a place on the field. It plans a path around walls, follows it, and lines up at the end. It is written in Java 25 for WPILib 2027 and the **SystemCore**.
 
-> [!NOTE]
-> **WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+<p align="center"><img src="docs/documentation/.gitbook/assets/yapl-motion-pipeline.svg" alt="How YAPL fits together. A goal pose and a NavGrid map go into MotionController, which plans a route, follows it and filters speeds near other robots. Field-relative speeds go out through DriveInterface to your swerve drive, and the drive sends its pose back." width="800"></p>
 
-## What YAPL includes
+## What it does
 
-<p align="center"><img src="docs/documentation/.gitbook/assets/yapl-standalone-architecture.png" alt="Standalone YAPL architecture showing YAPL Studio, PathImporter, PathingConfig, FieldCoordinateSystem, NavGrid Theta*, DynamicPathFollower, AttcCbfSafetyFilter, Commands v3, and SystemCore AdvantageScope" width="900"></p>
+* **Plans on the robot.** [`BitSetThetaStarPathfinder`](docs/api-reference/java-reference/nav/bitset-theta-star-pathfinder.md) finds a route around the walls on your [`NavGrid`](docs/api-reference/java-reference/nav/nav-grid.md) map.
+* **Works with your drivetrain.** YAMS, YAGSL, CTRE or your own swerve code, through a three-method [`DriveInterface`](docs/api-reference/java-reference/core/drive-interface.md).
+* **Helps around other robots.** Safety filters slow or steer the robot when an opponent is close.
+* **Follows paths from other tools.** [`PathImporter`](docs/api-reference/java-reference/trajectory/path-importer.md) reads PathPlanner, Choreo and BLine files.
+* **Comes with commands.** For Commands v3 and Commands v2. The robot stops when a path ends or is canceled.
+* **Includes a path editor.** [YAPL Studio](studio/README.md) runs in your browser.
 
-* **YAPL Studio (`studio/index.html`):** Standalone browser path editor with live any-angle Theta* obstacle routing, all four `PathEvent` trigger modes, two-stage Auto-Optimize, and Commands v3 Java export.
-* **Fast replanning (`yapl.core.nav`):** Compact `BitSet` `NavGrid`, `BitSetThetaStarPathfinder`, `BoundedPathCache`, and high-level `DynamicPathFollower` with corridor hysteresis and anti-stall recovery.
-* **Live collision safety (`yapl.core.safety`):** Soft-yield `AttcCbfSafetyFilter` and `CbfObstacleFilter` keep your robot clear of moving opponents and field structures.
-* **Standalone paths & generic import (`yapl.core.trajectory`):** `AutoPath` implements `TrajectorySource` directly, and `PathImporter.importPath(...)` imports exported JSON paths from YAPL Studio or any external generator automatically.
-* **Single-source robot config (`yapl.core.config`):** `PathingConfig` imports swerve hardware values from YAGSL, YAMS, or CTRE Phoenix 6 and writes `deploy/yapl/yapl_config.json`.
-* **Commands v3 bindings (`yapl-commands3`):** Coroutine-based `PathingCommands` and `NamedCommands` with automatic `.whenCanceled(...)` stop hooks.
+## Get started
+
+1. [Install YAPL](docs/documentation/tutorials/install-yapl.md)
+2. [Build your first auto path](docs/documentation/tutorials/first-auto-path/README.md), in simulation
 
 ## Documentation
 
-Read the full GitBook docs under `docs/`:
+* [Tutorials, how-to guides and concepts](docs/documentation/README.md)
+* [API reference](docs/api-reference/README.md)
+* [Changelog](docs/changelog/README.md)
 
-* **Overview & quick links:** [`docs/home/README.md`](docs/home/README.md)
-* **Tutorials, how-tos & concepts:** [`docs/documentation/README.md`](docs/documentation/README.md)
-* **API reference:** [`docs/api-reference/README.md`](docs/api-reference/README.md)
-* **Changelog:** [`docs/changelog/README.md`](docs/changelog/README.md)
-* **YAPL Studio guide:** [`studio/README.md`](studio/README.md)
+> [!NOTE]
+> YAPL measures poses from the Blue corner of the field, as in the 2026 game. When the 2027 game is released, all of YAPL moves to the new center-of-field origin. See [WPILib 2027 coordinate system](docs/documentation/understanding/coordinate-systems-2027.md).
 
-## Quick build check
+## Work on YAPL
 
 ```sh
 ./gradlew spotlessCheck build test javadoc
+sh scripts/check-docs-and-vendordep.sh
 ```
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. YAPL is licensed under [LGPL-3.0-or-later](LICENSE.txt).

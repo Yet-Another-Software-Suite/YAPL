@@ -1,14 +1,21 @@
 # YAPL Studio
 
-Standalone browser-based path editor, live any-angle Theta* obstacle router, and WPILib 2027 Commands v3 code exporter for **YAPL** (Yet Another Pathing Library).
+YAPL Studio is a path editor for YAPL. It is one HTML file with nothing to install: open `studio/index.html` in Chrome or Edge.
 
-## Features
-- Interactive `16.54 x 8.21 m` 2026 REBUILT field with Hubs, sealed Tower pockets, solid Ramp/Trench divider pillars, Bumps, Trenches, and Auto Midline legality check.
-- Live client-side any-angle Theta* obstacle routing with full Minkowski opponent inflation and draggable dynamic opponent circles.
-- All four `PathEvent.TriggerType` modes (`PROGRESS_RATIO`, `REMAINING_DISTANCE_METERS`, `ELAPSED_TIME`, and draggable `POSE_RADIUS` zones) auto-sorted chronologically by resolved execution time.
-- Two-stage **Auto-Optimize** button (curvature-aware drive-time smoothing + travel-aligned intake heading optimization) with 1-click Undo.
-- Direct `src/main/deploy/` folder reader (Chrome/Edge File System Access API) for `yapl/yapl_config.json`, `swerve/modules/physicalproperties.json`, and `yapl/commands_manifest.json`, plus 1-click export to YAPL Path JSON, `navgrid.json`, and Commands v3 Java.
+**Start here:** [How do I use YAPL Studio?](../docs/documentation/how-to/use-yapl-studio.md)
 
-## WPILib 2027 Coordinate System Transition
-- YAPL Studio currently runs on the legacy 2023-2026 **Blue Wall** field layout (`[0, 16.54] x [0, 8.21] m`) for 2026 REBUILT testing.
-- **All of YAPL and YAPL Studio will be updated to use the WPILib 2027 Systemcore `Center/Red` coordinate system (`(0, 0)` at field center, `+X` facing away from Red toward Blue) exclusively once the 2027 game is released.**
+## What it does
+
+* Shows the 2026 REBUILT field with its walls, and warns you when the robot would hit one.
+* Draws a route around walls and opponents while you drag them.
+* Places events along the path by progress, distance left, time or position.
+* **Auto-Optimize** smooths the path and turns the robot to face the way it travels. **Undo** puts it back.
+* Reads your robot's size from your project's `src/main/deploy/` folder, in Chrome and Edge.
+
+## What you can export
+
+* **`navgrid.json`:** the field map. YAPL loads it as it is.
+* **Commands v3 Java:** use the `WAYPOINTS` list. Leave out `registerEvents`, which does not compile yet.
+* **YAPL Path JSON:** can be opened in Studio again. YAPL's `PathImporter` can't read it yet.
+
+Studio measures from the Blue corner, on a 16.54 m by 8.21 m field. It moves to the 2027 center-of-field origin when the 2027 game is released.

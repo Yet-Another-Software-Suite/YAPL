@@ -6,7 +6,19 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
+  docs-and-vendordep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check docs, links, ASCII and vendordep files
+        run: sh scripts/check-docs-and-vendordep.sh
+
   build-and-test:
     runs-on: ubuntu-latest
     steps:
@@ -24,3 +36,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew spotlessCheck build test javadoc
+
+      - name: Check that vendordeps/ matches the generated files
+        run: |
+          ./gradlew vendordepJsons
+          diff -u vendordeps/yapl_commands2.json build/maven/yapl_commands2.json
+          diff -u vendordeps/yapl_commands3.json build/maven/yapl_commands3.json

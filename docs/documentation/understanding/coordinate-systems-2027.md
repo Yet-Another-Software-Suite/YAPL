@@ -1,50 +1,48 @@
+---
+icon: compass
+description: Where (0, 0) is on the field in 2026, where it moves in 2027, and what YAPL uses.
+---
+
 # WPILib 2027 Coordinate System
 
+Every pose is measured from a starting point on the field, called the **origin**. For the 2027 game, WPILib moves it. This page explains the change and what it means for your YAPL code.
+
+## The two systems
+
+* **`BLUE_WALL` (2023 to 2026):** (0, 0) is the right corner of the Blue wall, as seen by the Blue drivers. `+X` points toward Red. Every `x` and `y` on the field is positive.
+* **`CENTER_RED` (2027 on):** (0, 0) is the center of the field. `+X` points away from the Red wall, toward Blue. Half the field has negative numbers.
+
+<figure><img src="../.gitbook/assets/yapl-alliance-flipping.png" alt="Two field drawings. In the 2027 one the origin is at the center of the field. In the 2023 to 2026 one it is at the corner of the Blue wall."><figcaption><p>The same field with each origin.</p></figcaption></figure>
+
+These stay the same in both: `+Y` is to the left when you look along `+X`, and turning counterclockwise is positive.
+
+## What YAPL uses today
+
 {% hint style="warning" %}
-**Exclusive 2027 Cutover:** YAPL supports legacy `BLUE_WALL` natively so teams can test on 2026 REBUILT fields. Once the 2027 FRC game is released, **all of YAPL** (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to the WPILib 2027 SystemCore **`CENTER_RED`** coordinate system exclusively.
+**Write your poses in `BLUE_WALL` for now.** When the 2027 game is released, all of YAPL moves to `CENTER_RED`: `NavGrid`, `AllianceFlipper`, `AutoPath` and YAPL Studio.
 {% endhint %}
 
-## What changes in WPILib 2027
+Only some classes understand `CENTER_RED` already:
 
-Starting with FRC 2027 and FTC 2027-2028 on SystemCore, FIRST is moving to a unified **Center/Red** field frame:
+* **Ready:** [`FieldCoordinateSystem`](../../api-reference/java-reference/core/field-coordinate-system.md), which converts poses, and [`NavGrid`](../../api-reference/java-reference/nav/nav-grid.md), when you pass it to the constructor.
+* **`BLUE_WALL` only:** [`AllianceFlipper`](../../api-reference/java-reference/core/alliance-flipper.md), [`NavGridJsonLoader`](../../api-reference/java-reference/nav/nav-grid-json-loader.md), [`DynamicPathFollower`](../../api-reference/java-reference/nav/dynamic-path-follower.md) and YAPL Studio.
 
-* **Origin `(0, 0, 0)`:** Exact center of the field on the floor surface (instead of the rightmost corner of the Blue alliance wall).
-* **`+X` axis:** Points away from the Red alliance wall toward the Blue alliance wall.
-* **`+Y` and `+Z` axes (NWU, North-West-Up, unchanged):** Standing behind the Red wall looking downfield (`+X`), `+Y` points left, `+Z` points up, `0 deg` aligns with `+X`, and counter-clockwise (CCW) rotation is positive.
-* **Robot frame (unchanged):** `+X` forward, `+Y` left, `+Z` up, CCW positive.
+Don't mix the two in one robot program.
 
-## Coordinate system comparison
-
-<figure><img src="../.gitbook/assets/yapl-alliance-flipping.png" alt="Comparison of WPILib 2027 CENTER_RED field origin at center versus legacy 2023-2026 BLUE_WALL origin at Blue corner"><figcaption><p>WPILib 2027 CENTER_RED places (0, 0) at field center; legacy BLUE_WALL is retained only for 2026 REBUILT testing until 2027 game release.</p></figcaption></figure>
-
-* **`CENTER_RED` (FRC 2027+, FTC 2027-2028+):** Origin at field center; `+X` points away from the Red wall toward Blue; bounds `[-L/2, +L/2] x [-W/2, +W/2]`.
-* **`BLUE_WALL` (Legacy FRC 2023-2026):** Origin at the rightmost corner of the Blue wall; `+X` points away from Blue toward Red; bounds `[0, L] x [0, W]`.
-
-## Why `CENTER_RED` simplifies alliance flipping
-
-Because `(0, 0)` sits at the center of the field, flipping poses to the opposing alliance no longer depends on field length `L` or width `W`:
-
-* **180-degree rotational symmetry:** `(x, y, theta)` becomes `(-x, -y, theta + pi)`.
-* **Mirror-X symmetry:** `(x, y, theta)` becomes `(-x, y, pi - theta)`.
-
-## Converting between legacy `BLUE_WALL` and `CENTER_RED`
-
-For a field of length `L` and width `W`, [`FieldCoordinateSystem`](../../api-reference/java-reference/core/README.md) provides exact round-trip conversions (`x_c = L/2 - x_b`, `y_c = W/2 - y_b`, `theta_c = theta_b + pi`):
+## Convert a pose
 
 ```java
-// Fragment inside robot initialization
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import yapl.core.FieldCoordinateSystem;
-import yapl.core.nav.NavGrid;
 
-// WPILib 2027 Center/Red grid covering [-L/2, +L/2] x [-W/2, +W/2]
-NavGrid grid2027 = new NavGrid(16.54, 8.21, 0.20, FieldCoordinateSystem.CENTER_RED);
-
-// Legacy 2026 Blue-Wall grid covering [0, L] x [0, W] (for 2026 REBUILT testing)
-NavGrid legacyGrid = new NavGrid(16.54, 8.21, 0.20);
-
-// Convert a legacy Blue-Wall pose into 2027 Center/Red
-Pose2d legacyPose = new Pose2d(2.0, 4.0, new Rotation2d());
-Pose2d centerRedPose = FieldCoordinateSystem.blueWallToCenterRed(legacyPose, 16.54, 8.21);
+Pose2d bluePose = new Pose2d(2.0, 4.0, new Rotation2d());
+Pose2d centerPose = FieldCoordinateSystem.blueWallToCenterRed(bluePose, 16.54, 8.07);
+// centerPose is x = 6.27, y = 0.035, facing 180 degrees
 ```
+
+The last two numbers are the field's length and width in meters. `centerRedToBlueWall(...)` goes the other way.
+
+## Why the change helps
+
+With the origin in the center, flipping between alliances no longer needs the field size. On a rotated field, (x, y) becomes (-x, -y). A wrong field width can't move your Red poses anymore.

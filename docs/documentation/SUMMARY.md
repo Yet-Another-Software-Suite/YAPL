@@ -9,13 +9,13 @@
 * [Your First Auto Path](tutorials/first-auto-path/README.md)
   * [Step 1: Wire Your DriveInterface](tutorials/first-auto-path/step-1-drive-interface.md)
   * [Step 2: Build the NavGrid & Controller](tutorials/first-auto-path/step-2-controller-and-navgrid.md)
-  * [Step 3: Bind Commands (v3 & v2)](tutorials/first-auto-path/step-3-commands-and-buttons.md)
+  * [Step 3: Write the Command](tutorials/first-auto-path/step-3-commands-and-buttons.md)
   * [Step 4: Simulate & View in AdvantageScope](tutorials/first-auto-path/step-4-simulate-and-advantagescope.md)
 
 ## How-To Guides
 
 * [How do I load a field NavGrid from JSON?](how-to/load-navgrid-json.md)
-  * [Use YAPL Studio](how-to/use-yapl-studio.md)
+  * [How do I use YAPL Studio?](how-to/use-yapl-studio.md)
 * [How do I import exported paths into YAPL?](how-to/import-external-paths.md)
 * [How do I avoid dynamic opponents with CBF?](how-to/avoid-dynamic-obstacles-cbf.md)
 * [How do I aim while driving with rotation overrides?](how-to/override-heading-while-driving.md)

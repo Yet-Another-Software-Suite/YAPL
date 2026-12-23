@@ -1,68 +1,103 @@
 ---
 icon: plug
-description: >-
-  Wrap your swerve drivetrain in YAPL's 4-method DriveInterface using robot-relative speeds.
+description: Tell YAPL where your robot is and how to move it.
 ---
 
 # Step 1: Wire Your DriveInterface
 
-YAPL does not care whether your swerve uses YAMS, YAGSL, Phoenix 6, or custom WPILib code. Instead, you connect your drivetrain through a single Java record called **[`DriveInterface`](../../../api-reference/java-reference/core/README.md)**.
+YAPL works with any swerve drive: YAMS, YAGSL, CTRE or your own. It only needs three things from it:
 
-## Key Terms on This Page
+* where the robot is
+* how fast it is moving
+* a way to tell it to move
 
-* **`Pose2d`:** Your robot's 2D field position `(xMeters, yMeters)` and heading (`Rotation2d`), measured from the Blue alliance origin corner.
-* **`ChassisVelocities`:** WPILib 2027's velocity container holding forward speed (`.vx` in m/s), left speed (`.vy` in m/s), and counterclockwise spin rate (`.omega` in rad/s).
-* **Robot-relative vs. field-relative:** Robot-relative speeds are measured forward/left from the robot's own front bumper; field-relative speeds are measured along the field's X and Y axes.
-* **Odometry:** Your robot's live estimated `Pose2d` computed from wheel encoders, gyro, and vision.
+You hand those over in a [`DriveInterface`](../../../api-reference/java-reference/core/drive-interface.md).
+
+## Words on this page
+
+* **`Pose2d`:** the robot's position in meters, and the way it faces.
+* **`ChassisVelocities`:** a speed in three parts. `vx` and `vy` are in meters per second. `omega` is the spin, in radians per second, and counterclockwise is positive.
+* **Field-relative:** measured along the field. `vx` always points away from the Blue wall, whichever way the robot faces.
+* **Robot-relative:** measured from the robot. `vx` always points out of the front bumper.
+
+{% hint style="warning" %}
+**YAPL uses field-relative speeds, both ways.** If you give it robot-relative methods, the robot drives off in the wrong direction as soon as it turns.
+{% endhint %}
 
 {% stepper %}
 {% step %}
-### Confirm your swerve methods
+### Create the drive mechanism
 
-Check that your swerve drivetrain class has these three methods (names may vary slightly in your project):
-
-* `Pose2d getPose()` returning Blue-origin field odometry.
-* `ChassisVelocities getRobotRelativeVelocities()` returning measured **robot-relative** speeds.
-* `void driveRobotRelative(ChassisVelocities speeds)` commanding **robot-relative** speeds to the swerve modules.
-
-**Check it:** Confirm that passing `(vx = 1.0, vy = 0.0, omega = 0.0)` into `driveRobotRelative` drives the robot straight forward along its own nose, regardless of which way the robot is facing on the field.
-{% endstep %}
-
-{% step %}
-### Create your `DriveInterface`
-
-Instantiate [`DriveInterface`](../../../api-reference/java-reference/core/README.md) once when setting up your robot in `first.robot`:
+Make a file called `DriveMechanism.java` in the `mechanisms` folder. This is a pretend swerve drive: it moves exactly as told. It lets you run the whole tutorial before your real drivetrain is ready.
 
 ```java
-package first.robot;
+package first.robot.mechanisms;
 
+import org.wpilib.command3.Mechanism;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.DriveInterface;
 
-public final class YaplDriveFactory {
-  private YaplDriveFactory() {}
+/** A pretend swerve drive for simulation. Swap it for your real drivetrain later. */
+public class DriveMechanism implements Mechanism {
+  private static final double LOOP_SECONDS = 0.02;
 
-  public static DriveInterface wrap(SwerveDrive swerve) {
-    return new DriveInterface(
-        swerve::getPose,
-        swerve::getRobotRelativeVelocities,
-        swerve::driveRobotRelative);
+  private Pose2d pose = new Pose2d(2.0, 4.0, new Rotation2d());
+  private ChassisVelocities fieldVelocities = new ChassisVelocities();
+
+  private final DriveInterface yaplDrive =
+      new DriveInterface(this::getPose, this::getFieldVelocities, this::driveFieldRelative);
+
+  /** Where the robot is on the field, in meters from the Blue corner. */
+  public Pose2d getPose() {
+    return pose;
+  }
+
+  /** How fast the robot is moving along the field's X and Y axes. */
+  public ChassisVelocities getFieldVelocities() {
+    return fieldVelocities;
+  }
+
+  /** Drives at speeds measured along the field's X and Y axes. */
+  public void driveFieldRelative(ChassisVelocities velocities) {
+    fieldVelocities = velocities;
+  }
+
+  /** The three methods above, packed up for YAPL. */
+  public DriveInterface getYaplDrive() {
+    return yaplDrive;
+  }
+
+  /** Moves the pretend robot. Robot.java calls this once per loop. */
+  public void updateInputs() {
+    pose =
+        new Pose2d(
+            pose.getX() + fieldVelocities.vx * LOOP_SECONDS,
+            pose.getY() + fieldVelocities.vy * LOOP_SECONDS,
+            pose.getRotation().plus(new Rotation2d(fieldVelocities.omega * LOOP_SECONDS)));
   }
 }
 ```
 
-{% hint style="info" %}
-[`DriveInterface.stop()`](../../../api-reference/java-reference/core/README.md) automatically sends `new ChassisVelocities(0.0, 0.0, 0.0)` to your `driveRobotRelative` consumer whenever a YAPL command finishes or is canceled.
-{% endhint %}
+Two parts to notice:
 
-**Check it:** Run `./gradlew compileJava`. The project compiles with zero errors and calling `driveInterface.stop()` zeroes all swerve module speeds in simulation.
+* The [`DriveInterface`](../../../api-reference/java-reference/core/drive-interface.md) takes the three methods in this order: pose, field velocities, drive.
+* `updateInputs()` moves the pretend robot a little each loop. You call it from `Robot.java` in step 3.
+
+**Check it:** run `./gradlew build`. It says `BUILD SUCCESSFUL`.
+
+If it does not:
+
+* **`package yapl.core does not exist`:** YAPL is not installed in this project. Go back to [Install YAPL](../install-yapl.md).
+* **`class DriveMechanism is public, should be declared in a file named...`:** the file name and the class name must match exactly.
 {% endstep %}
 {% endstepper %}
 
-## Troubleshooting
+## Using Commands v2?
 
-* **Robot drives in circles or wrong heading when commanded straight** - Likely Cause: Passed a field-relative drive method instead of robot-relative; Fix: Wire `driveRobotRelative` (convert field-relative speeds to robot-relative inside your swerve class only for driver joystick control).
-* **`NullPointerException` when creating [`DriveInterface`](../../../api-reference/java-reference/core/README.md)** - Likely Cause: One of the three method references is `null`; Fix: Construct your `SwerveDrive` before calling `YaplDriveFactory.wrap(swerve)`.
+Write `extends SubsystemBase` instead of `implements Mechanism`, and import `org.wpilib.command2.SubsystemBase`. This tutorial's v2 code calls the class `DriveSubsystem`, in the `subsystems` folder. The rest of the class stays the same.
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+## Already have a swerve drive?
+
+Finish the tutorial with the pretend drive first. Step 4 shows how to [connect your own](step-4-simulate-and-advantagescope.md#move-to-your-real-drivetrain).

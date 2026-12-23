@@ -11,5 +11,5 @@ import yapl.core.nav.Pathfinder;
 
 ## Methods
 
-* **`findPath(Translation2d start, Translation2d goal)`** - Returns: `Optional<List<Translation2d>>`; Description: Computes a waypoint polyline from `start` to `goal`, or empty if unreachable
-* **`warmup()`** - Returns: `void`; Description: Optional JIT pre-warming hook called before autonomous (default no-op)
+* **`findPath(Translation2d start, Translation2d goal)`** (`Optional<List<Translation2d>>`): Computes a waypoint polyline from `start` to `goal`, or empty if unreachable.
+* **`warmup()`** (`void`): Optional. Called at startup to make the first plan quicker. Does nothing by default.

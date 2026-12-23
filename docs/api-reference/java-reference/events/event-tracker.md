@@ -17,8 +17,6 @@ public EventTracker(List<PathEvent> events)
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `update(double progressRatio, double remainingDistanceMeters, double elapsedSeconds, Pose2d pose, Consumer<String> onEventFired)` | `int` | Evaluates all unfired events, invokes `onEventFired`, and returns fire count |
-| `firedEventNames()` | `List<String>` | Unmodifiable list of event names already fired this run |
-| `reset()` | `void` | Clears fired state so the tracker can be reused |
+* **`update(double progressRatio, double remainingDistanceMeters, double elapsedSeconds, Pose2d pose, Consumer<String> onEventFired)`** (`int`): Evaluates all unfired events, invokes `onEventFired`, and returns fire count.
+* **`firedEventNames()`** (`List<String>`): Unmodifiable list of event names already fired this run.
+* **`reset()`** (`void`): Clears fired state so the tracker can be reused.

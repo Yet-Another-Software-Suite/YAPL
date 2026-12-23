@@ -33,7 +33,7 @@ public MotionController(
 
 * **`IDLE`**: no active motion. `update(...)` returns zero velocities.
 * **`FOLLOWING_POLYLINE`**: tracking a pathfinder polyline until entering `terminalHandoffRadiusMeters`.
-* **`FOLLOWING_TRAJECTORY`**: tracking a time-indexed [TrajectorySource](../trajectory/trajectory-source.md).
+* **`FOLLOWING_TRAJECTORY`**: following a time-indexed [TrajectorySource](../trajectory/trajectory-source.md). It ends when the time is up, with no stall check.
 * **`CLOSE_IN_ALIGN`**: final polar alignment to the goal pose.
 * **`ARRIVED`**: robot reached goal within position and heading tolerances.
 * **`STALLED`**: robot made less than `0.02 m` progress for longer than `stallTimeoutSeconds`.
@@ -41,47 +41,40 @@ public MotionController(
 
 ## Telemetry and setup
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `withTelemetry(String tableName, TelemetryVerbosity verbosity)` | `MotionController` | Attaches NT4 telemetry and returns `this` |
-| `withTelemetry(String tableName, TelemetryVerbosity verbosity, DataLog dataLog)` | `MotionController` | Attaches NT4 + WPILib DataLog telemetry |
-| `getTelemetry()` | `Optional<PathingTelemetry>` | Returns attached telemetry instance, if any |
-| `updateTelemetry()` | `void` | Publishes snapshot and polls `HIGH` live tuning |
-| `warmup()` | `void` | Runs pathfinder JIT warmup before autonomous |
+* **`withTelemetry(String tableName, TelemetryVerbosity verbosity)`** (`MotionController`): Attaches NT4 telemetry and returns `this`.
+* **`withTelemetry(String tableName, TelemetryVerbosity verbosity, DataLog dataLog)`** (`MotionController`): Attaches NT4 + WPILib DataLog telemetry.
+* **`getTelemetry()`** (`Optional<PathingTelemetry>`): Returns attached telemetry instance, if any.
+* **`updateTelemetry()`** (`void`): Publishes the current values. At `HIGH`, it also applies values changed under `Tuning/`. Each `start...` call goes back to the limits you pass in.
+* **`warmup()`** (`void`): Plans one path, so the first real plan is quicker. Call it once at startup.
 
 ## Runtime overrides
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `setRotationOverride(Supplier<OptionalDouble> rotationOverrideRadPerSec)` | `void` | Overrides angular velocity while driving |
-| `clearRotationOverride()` | `void` | Clears any active rotation override |
-| `setDynamicObstacles(List<CircularObstacle> obstacles)` | `void` | Updates circular obstacles for the CBF filter |
+* **`setRotationOverride(Supplier<OptionalDouble> rotationOverrideRadPerSec)`** (`void`): Replaces the spin YAPL would command. The value is limited to `maxAngularRadPerSec`. It stays set until you clear it.
+* **`clearRotationOverride()`** (`void`): Clears any active rotation override.
+* **`setDynamicObstacles(List<CircularObstacle> obstacles)`** (`void`): Updates circular obstacles for the CBF filter.
 
 ## Motion lifecycle
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `startPathfindToPose(Pose2d start, ChassisVelocities speeds, Pose2d blueGoal, MotionConstraints constraints)` | `MotionState` | Plans a path and starts polyline tracking |
-| `startDriveToPose(Pose2d start, Pose2d blueGoal, MotionConstraints constraints)` | `MotionState` | Starts direct close-in alignment without pathfinding |
-| `startFollowTrajectory(TrajectorySource trajectory, Pose2d start, MotionConstraints constraints)` | `MotionState` | Starts time-indexed trajectory tracking |
-| `update(Pose2d currentPose, double dtSeconds)` | `ChassisVelocities` | Advances the FSM and returns field-relative speeds |
-| `cancel()` | `void` | Stops motion and resets state to `IDLE` |
+* **`startPathfindToPose(Pose2d currentPose, ChassisVelocities currentFieldSpeeds, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`MotionState`): Plans a path once and starts following it. It does not plan again if the map changes.
+* **`startDriveToPose(Pose2d currentPose, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`MotionState`): Drives straight to the goal, without planning around walls.
+* **`startFollowTrajectory(Pose2d currentPose, TrajectorySource trajectory, MotionConstraints constraints)`** (`MotionState`): Starts following a trajectory by time.
+* **`update(Pose2d currentPose, double dtSeconds)`** (`ChassisVelocities`): Advances the FSM and returns field-relative speeds.
+* **`cancel()`** (`void`): Stops motion and resets state to `IDLE`.
 
 ## State queries
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `getState()` | `MotionState` | Current finite-state machine state |
-| `isFinished()` | `boolean` | `true` in `ARRIVED`, `STALLED`, `NO_PATH`, or `IDLE` |
-| `getActiveGoal()` | `Pose2d` | Current goal pose (already alliance-flipped) |
-| `getActiveConstraints()` | `MotionConstraints` | Active constraints, including live-tuned values |
-| `getLastCrossTrackErrorMeters()` | `double` | Most recent cross-track error in meters |
+* **`getState()`** (`MotionState`): Current finite-state machine state.
+* **`isFinished()`** (`boolean`): `true` in `ARRIVED`, `STALLED`, `NO_PATH`, or `IDLE`.
+* **`getActiveGoal()`** (`Pose2d`): Current goal pose (already alliance-flipped).
+* **`getActiveConstraints()`** (`MotionConstraints`): Active constraints, including live-tuned values.
+* **`getLastCrossTrackErrorMeters()`** (`double`): Distance from the planned line in meters. Never negative.
 
 ## Example
 
 ```java
-controller.warmup();
+// Once, at startup:
 controller.withTelemetry("YAPL", TelemetryVerbosity.HIGH);
+controller.warmup();
 
 // In robotPeriodic():
 controller.updateTelemetry();

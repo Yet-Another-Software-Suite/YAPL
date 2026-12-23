@@ -3,7 +3,7 @@
 **Package:** `yapl.core.trajectory`\
 **Javadoc:** [`PathImporter`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/PathImporter.html)
 
-Auto-detecting path importer for **PathPlanner** (`.path`), **BLine** (2027 `path_elements` JSON), **Choreo** (`.traj`), and **YAPL Studio** JSON files. It also builds [AutoPath](auto-path.md) instances from waypoint lists or wraps external blue-origin samplers.
+Path importer for **PathPlanner** (`.path`), **BLine** (2027 `path_elements` JSON), **Choreo** (`.traj`) and plain JSON files. It works out the format by itself. It also builds [AutoPath](auto-path.md) instances from waypoint lists or wraps external blue-origin samplers.
 
 ```java
 import yapl.core.trajectory.PathImporter;
@@ -11,7 +11,7 @@ import yapl.core.trajectory.PathImporter;
 
 ## Methods
 
-* **`importPath(Path jsonFile)`** (`AutoPath`): Loads and auto-detects a PathPlanner, BLine, Choreo, or YAPL Studio JSON file (`DEFAULT_CRUISE_SPEED_MPS = 3.5`).
+* **`importPath(Path jsonFile)`** (`AutoPath`): Loads and auto-detects a PathPlanner, BLine, Choreo or plain JSON file (`DEFAULT_CRUISE_SPEED_MPS = 3.5`).
 * **`importPath(Path jsonFile, double defaultCruiseSpeedMps)`** (`AutoPath`): Loads and auto-detects a path JSON file using a custom fallback cruise speed.
 * **`importPathJson(String json, String fallbackName)`** (`AutoPath`): Parses raw JSON text using the default `3.5 m/s` fallback cruise speed.
 * **`importPathJson(String json, String fallbackName, double defaultCruiseSpeedMps)`** (`AutoPath`): Parses raw JSON text with a custom fallback cruise speed.
@@ -19,7 +19,13 @@ import yapl.core.trajectory.PathImporter;
 * **`fromBLineJson(String json, String fallbackName, double defaultCruiseSpeedMps)`** (`AutoPath`): Parses BLine-Lib 2027 `path_elements[]` JSON with a custom fallback cruise speed.
 * **`fromWaypoints(String name, List<Pose2d> waypoints, double cruiseSpeedMps)`** (`AutoPath`): Builds an `AutoPath` directly from waypoints.
 * **`fromWaypoints(String name, List<Pose2d> waypoints, double cruiseSpeedMps, List<PathEvent> events)`** (`AutoPath`): Builds an `AutoPath` with attached [`PathEvent`](../events/path-event.md) triggers.
-* **`fromBlueOriginSampler(DoubleFunction<Optional<TrajectorySample>> sampler, double totalTimeSeconds, AllianceFlipper flipper)`** (`TrajectorySource`): Adapts any external blue-origin time sampler with automatic red-alliance flipping.
+* **`fromBlueOriginSampler(double totalTimeSeconds, AllianceFlipper flipper, DoubleFunction<Optional<TrajectorySample>> sampler)`** (`TrajectorySource`): Wraps your own Blue-side sampler, and flips it on Red.
+
+## What it does not read
+
+* **PathPlanner curves.** The control points are ignored, so curves become straight lines.
+* **PathPlanner event marker positions, on paths with more than two waypoints.** PathPlanner counts in waypoints, so `0.9` is just before the second one. YAPL reads `0.9` as 90% of the whole path, and `1` or more as the end. These events run too late. On a two-waypoint path the position is roughly right. On longer paths, set the events in Java with [`withEvents`](auto-path.md).
+* **YAPL Studio path files.** They use different names for the same values. [Copy the waypoints as Java](../../../documentation/how-to/use-yapl-studio.md#copy-the-waypoints-into-your-code) instead.
 
 ## Example
 

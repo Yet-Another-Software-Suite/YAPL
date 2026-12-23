@@ -16,20 +16,18 @@ import yapl.core.FieldCoordinateSystem;
 
 ## Conversion methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `blueWallToCenterRed(Translation2d pt, double lengthM, double widthM)` | `Translation2d` | Converts a `BLUE_WALL` translation to `CENTER_RED` |
-| `centerRedToBlueWall(Translation2d pt, double lengthM, double widthM)` | `Translation2d` | Converts a `CENTER_RED` translation to `BLUE_WALL` |
-| `blueWallToCenterRed(Pose2d pose, double lengthM, double widthM)` | `Pose2d` | Converts a `BLUE_WALL` pose to `CENTER_RED` |
-| `centerRedToBlueWall(Pose2d pose, double lengthM, double widthM)` | `Pose2d` | Converts a `CENTER_RED` pose to `BLUE_WALL` |
-| `rotateFieldVelocities180(ChassisVelocities velocities)` | `ChassisVelocities` | Negates `vx` and `vy` while keeping `omega` |
+* **`blueWallToCenterRed(Translation2d pt, double lengthM, double widthM)`** (`Translation2d`): Converts a `BLUE_WALL` translation to `CENTER_RED`.
+* **`centerRedToBlueWall(Translation2d pt, double lengthM, double widthM)`** (`Translation2d`): Converts a `CENTER_RED` translation to `BLUE_WALL`.
+* **`blueWallToCenterRed(Pose2d pose, double lengthM, double widthM)`** (`Pose2d`): Converts a `BLUE_WALL` pose to `CENTER_RED`.
+* **`centerRedToBlueWall(Pose2d pose, double lengthM, double widthM)`** (`Pose2d`): Converts a `CENTER_RED` pose to `BLUE_WALL`.
+* **`rotateFieldVelocities180(ChassisVelocities velocities)`** (`ChassisVelocities`): Negates `vx` and `vy` while keeping `omega`.
 
 ## Instance methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `flipTranslation(Translation2d pt, double lengthM, double widthM, FlipMode mode)` | `Translation2d` | Flips a translation in this coordinate system |
-| `flipRotation(Rotation2d rot, FlipMode mode)` | `Rotation2d` | Flips a heading in this coordinate system |
-| `flipPose(Pose2d pose, double lengthM, double widthM, FlipMode mode)` | `Pose2d` | Flips a pose in this coordinate system |
-| `minX(double fieldLengthMeters)` | `double` | Minimum valid X coordinate (`0.0` or `-length / 2`) |
-| `minY(double fieldWidthMeters)` | `double` | Minimum valid Y coordinate (`0.0` or `-width / 2`) |
+The three flip methods treat every mode except `ROTATIONAL_180` as `MIRROR_X`, including `NONE` and `MIRROR_Y`. Use [AllianceFlipper](alliance-flipper.md) for those two.
+
+* **`flipTranslation(Translation2d point, FlipMode mode, double fieldLengthMeters, double fieldWidthMeters)`** (`Translation2d`): Flips a point to the other alliance.
+* **`flipRotation(Rotation2d rot, FlipMode mode)`** (`Rotation2d`): Flips a heading in this coordinate system.
+* **`flipPose(Pose2d pose, FlipMode mode, double fieldLengthMeters, double fieldWidthMeters)`** (`Pose2d`): Flips a pose to the other alliance.
+* **`minX(double fieldLengthMeters)`** (`double`): Minimum valid X coordinate (`0.0` or `-length / 2`).
+* **`minY(double fieldWidthMeters)`** (`double`): Minimum valid Y coordinate (`0.0` or `-width / 2`).

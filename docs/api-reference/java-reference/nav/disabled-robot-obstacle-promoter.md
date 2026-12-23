@@ -18,10 +18,8 @@ public DisabledRobotObstaclePromoter(double selfRadiusMeters, double safetyMargi
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `promote(String robotId, Translation2d position, double obstacleRadiusMeters)` | `PromotedObstacle` | Registers or updates a disabled robot obstacle |
-| `demote(String robotId)` | `boolean` | Removes a robot once it resumes moving |
-| `stampIntoNavGrid(NavGrid navGrid)` | `void` | Stamps all promoted obstacles into `navGrid`'s dynamic layer |
-| `promotedObstacles()` | `Map<String, PromotedObstacle>` | Unmodifiable view of currently promoted obstacles |
-| `clear()` | `void` | Clears all promoted obstacles |
+* **`promote(String robotId, Translation2d position, double obstacleRadiusMeters)`** (`PromotedObstacle`): Registers or updates a disabled robot obstacle.
+* **`demote(String robotId)`** (`boolean`): Removes a robot once it resumes moving.
+* **`stampIntoNavGrid(NavGrid navGrid)`** (`void`): Adds the promoted robots to the dynamic layer. It does not clear old ones, so call `navGrid.clearDynamicObstacles()` first.
+* **`promotedObstacles()`** (`Map<String, PromotedObstacle>`): Unmodifiable view of currently promoted obstacles.
+* **`clear()`** (`void`): Clears all promoted obstacles.

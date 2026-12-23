@@ -23,6 +23,10 @@ import yapl.core.events.PathEvent.TriggerType;
 * **`atPose(Pose2d triggerPose, Distance radius, String eventName)`** (`PathEvent`): Fires when the robot enters `radius` of `triggerPose`.
 * **`atPose(Pose2d triggerPose, double radiusMeters, String eventName)`** (`PathEvent`): Raw-meter overload of `atPose`.
 
+{% hint style="warning" %}
+In `followAutoPath`, `atRemainingDistance` and `atPose` compare against Blue poses. On Red, use `atProgress` or `atTime`.
+{% endhint %}
+
 ## Evaluation
 
 * **`isTriggered(double progressRatio, double remainingDistanceMeters, double elapsedSeconds, Pose2d pose)`** (`boolean`): Returns `true` once this event's trigger condition is met on the current loop tick.

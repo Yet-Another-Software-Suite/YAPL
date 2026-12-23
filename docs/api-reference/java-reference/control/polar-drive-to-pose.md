@@ -15,14 +15,12 @@ import yapl.core.control.PolarDriveToPose;
 public PolarDriveToPose(
     double distanceKp, double headingKp, double convergenceHoldSeconds)
 
-public static PolarDriveToPose defaultSwerve()
+public static PolarDriveToPose defaultSwerve() // (3.5, 6.0, 0.10)
 ```
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `reset()` | `void` | Resets internal velocity state and convergence timer |
-| `seedVelocity(ChassisVelocities currentSpeeds)` | `void` | Seeds initial velocity for bumpless handoff from polyline following |
-| `calculate(Pose2d currentPose, Pose2d goalPose, MotionConstraints constraints, double dtSeconds, Supplier<OptionalDouble> rotationOverrideRadPerSec)` | `ChassisVelocities` | Computes field-relative alignment speeds |
-| `isArrived()` | `boolean` | `true` once pose stays within tolerance for `convergenceHoldSeconds` |
+* **`reset()`** (`void`): Resets internal velocity state and convergence timer.
+* **`seedVelocity(ChassisVelocities currentSpeeds)`** (`void`): Seeds initial velocity for a smooth handoff from polyline following.
+* **`calculate(Pose2d currentPose, Pose2d goalPose, MotionConstraints constraints, double dtSeconds, Supplier<OptionalDouble> rotationOverrideRadPerSec)`** (`ChassisVelocities`): Computes field-relative alignment speeds.
+* **`isArrived()`** (`boolean`): `true` once pose stays within tolerance for `convergenceHoldSeconds`.
