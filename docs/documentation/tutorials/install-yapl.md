@@ -1,104 +1,120 @@
 ---
 icon: download
-description: >-
-  Install YAPL into a WPILib 2027 Java 25 SystemCore project using Commands v3 (recommended)
-  or legacy Commands v2.
+description: Add YAPL to a WPILib 2027 robot project and check that it builds.
 ---
 
 # Install YAPL
 
-This page walks you through installing YAPL into a **WPILib 2027** (`2027.0.0-alpha-8`) **Java 25** project targeting **SystemCore**.
+This page adds YAPL to a **WPILib 2027** Java project for the SystemCore. It takes about ten minutes.
 
-## Before you start (Key Terms)
+## Before you start
 
-* **Vendordep (Vendor Dependency JSON):** A small JSON file in your robot's `vendordeps/` folder that tells Gradle where to download a robotics library.
-* **Commands v3 vs. Commands v2:** WPILib 2027 introduces **Commands v3** (coroutine-based commands in `org.wpilib.command3`, no `RobotContainer` required). Legacy projects still use **Commands v2** (`SubsystemBase`).
-* **`conflictsWith`:** A safety guard in YAPL's vendordep JSON that prevents installing `yapl-commands3` and `yapl-commands2` in the same project by mistake.
+You need:
 
-<figure><img src="../.gitbook/assets/yapl-vendordep-split-architecture.png" alt="YAPL split module architecture showing yapl-core with yapl-commands3 and yapl-commands2 as mutually exclusive command packages"><figcaption><p>Choose exactly one command module: yapl-commands3 for WPILib 2027 robots, or yapl-commands2 for legacy projects. Both pull yapl-core automatically.</p></figcaption></figure>
+* WPILib `2027.0.0-alpha-8`, which comes with Java 25.
+* A robot project made from the **Command v3 Robot** template. The Commands v2 template works too.
+* Git, to download YAPL.
+
+Three words you will see:
+
+* **Vendordep:** a small JSON file in your project's `vendordeps/` folder. It tells the build which library to add.
+* **Commands v3:** WPILib's 2027 command framework. Commands v2 is the older one, with `SubsystemBase`.
+* **Terminal:** the command window inside VS Code. Open it with **Terminal -> New Terminal**.
+
+YAPL has one vendordep for each command framework. Install only one of them.
+
+<figure><img src="../.gitbook/assets/yapl-vendordep-modules.svg" alt="Your robot project installs either yapl_commands3.json or yapl_commands2.json, never both. Each one brings in yapl-core by itself."><figcaption><p>Pick the file that matches your robot's command framework. Both bring in yapl-core for you.</p></figcaption></figure>
 
 {% stepper %}
 {% step %}
-### Check your WPILib 2027 project toolchain
+### Check that your project builds
 
-Open your robot project's `build.gradle` and `gradle.properties`. Confirm you are targeting **Java 25** and **GradleRIO `2027.0.0-alpha-8`** (which uses `frcYear` / `wpilibYear` set to `"2027_alpha7"` during the alpha toolchain).
+In your robot project's terminal, run:
 
-**Check it:** Run `./gradlew compileJava` in your project terminal. The build should finish with `BUILD SUCCESSFUL` before you add any vendor libraries.
+```sh
+./gradlew build
+```
+
+**Check it:** the last lines say `BUILD SUCCESSFUL`.
+
+If it does not:
+
+* **`Unsupported class file major version 69`:** the project is using an older Java. Open it in the WPILib 2027 version of VS Code.
+* **The project asks for a different GradleRIO version:** set the `org.wpilib.GradleRIO` version in `build.gradle` to `2027.0.0-alpha-8`.
 {% endstep %}
 
 {% step %}
-### Install the YAPL vendordep
-
-Pick the tab matching your robot's command framework. **Commands v3** is recommended for all new 2027 SystemCore robots.
+### Add the YAPL vendordep
 
 {% tabs %}
-{% tab title="Commands v3 (Recommended)" %}
-In VS Code, open the Command Palette (`Ctrl+Shift+P`), run **WPILib: Manage Vendor Libraries** -> **Install new libraries (online)**, and paste:
+{% tab title="Build it yourself" %}
+This way works without a published release.
 
-```text
-https://cdn.yassrobotics.com/yapl_commands3.json
-```
+1. Download YAPL next to your robot project, not inside it:
 
-Or add the Maven dependency directly in `build.gradle`:
+   ```sh
+   git clone https://github.com/Yet-Another-Software-Suite/YAPL.git
+   cd YAPL
+   ```
 
-```groovy
-repositories {
-  mavenCentral()
-  maven {
-    name = 'YASS'
-    url = uri('https://cdn.yassrobotics.com/')
-  }
-}
+2. Build it and put it in your computer's local library folder:
 
-dependencies {
-  implementation "yapl:yapl-core:2027.0.0-alpha8"
-  implementation "yapl:yapl-commands3:2027.0.0-alpha8"
-}
-```
+   ```sh
+   ./gradlew publishToMavenLocal vendordepJsons
+   ```
+
+3. Copy one file from `YAPL/build/maven/` into your robot project's `vendordeps/` folder:
+   * Commands v3: `yapl_commands3.json`
+   * Commands v2: `yapl_commands2.json`
+4. In your robot project's `build.gradle`, add this block above `dependencies {`:
+
+   ```groovy
+   repositories {
+       mavenLocal()
+   }
+   ```
+
+Each computer that builds your robot code needs these steps.
 {% endtab %}
 
-{% tab title="Commands v2 (Legacy)" %}
-In VS Code, open the Command Palette (`Ctrl+Shift+P`), run **WPILib: Manage Vendor Libraries** -> **Install new libraries (online)**, and paste:
+{% tab title="Online" %}
+1. Open the command palette with <kbd>Ctrl+Shift+P</kbd>.
+2. Run **WPILib: Manage Vendor Libraries**, then **Install new libraries (online)**.
+3. Paste the address for your command framework:
+   * Commands v3: `https://cdn.yassrobotics.com/yapl_commands3.json`
+   * Commands v2: `https://cdn.yassrobotics.com/yapl_commands2.json`
 
-```text
-https://cdn.yassrobotics.com/yapl_commands2.json
-```
-
-Or add the Maven dependency directly in `build.gradle`:
-
-```groovy
-repositories {
-  mavenCentral()
-  maven {
-    name = 'YASS'
-    url = uri('https://cdn.yassrobotics.com/')
-  }
-}
-
-dependencies {
-  implementation "yapl:yapl-core:2027.0.0-alpha8"
-  implementation "yapl:yapl-commands2:2027.0.0-alpha8"
-}
-```
+If you get a "not found" error, there is no published release at that address yet. Use the **Build it yourself** tab.
 {% endtab %}
 {% endtabs %}
 
-**Check it:** Run `./gradlew compileJava --refresh-dependencies`. Confirm Gradle resolves `yapl-core` and your chosen command module without errors.
+**Check it:** run `./gradlew build` in your robot project again. It still says `BUILD SUCCESSFUL`.
+
+If it does not:
+
+* **`Could not resolve yapl:yapl-core`:** the build can't find YAPL. Check that `mavenLocal()` is in `build.gradle`, and that the `publishToMavenLocal` step finished.
+* **`has invalid year`:** the JSON file is from a different WPILib version. Copy it again from `YAPL/build/maven/`.
+* **`Conflicting Vendor Dependency`:** check that only one YAPL file is in `vendordeps/`, and that `CommandsV3.json` (or `CommandsV2.json`) is there with it.
 {% endstep %}
 
 {% step %}
-### Verify imports in your editor
+### Use one YAPL class
 
-Open `src/main/java/first/robot/Robot.java` (or your main robot class) and add a test import for [`MotionController`](../../api-reference/java-reference/core/motion-controller.md) and [`PathingCommands`](../../api-reference/java-reference/commands/pathing-commands.md).
+Add this line at the start of your `Robot` constructor in `first/robot/Robot.java`:
 
-**Check it:** Confirm VS Code shows zero red underlines and `./gradlew test` passes cleanly.
+```java
+System.out.println(yapl.core.MotionConstraints.defaultSwerve());
+```
+
+Run `./gradlew build` once more.
+
+**Check it:** the build succeeds. When you simulate the robot, the console prints a line starting with `MotionConstraints[maxLinearMps=4.5`. You can then delete the line.
+
+If it does not:
+
+* **`package yapl.core does not exist`:** the vendordep is not in this project. Check that the JSON file is inside `vendordeps/`.
+* **VS Code shows red lines, but the build works:** run **Java: Clean Java Language Server Workspace** from the command palette.
 {% endstep %}
 {% endstepper %}
 
-## Troubleshooting
-
-* **`Could not find yapl:yapl-core:...`**: Check that `https://cdn.yassrobotics.com/` (or `mavenLocal()` for local builds) is inside `repositories {}`, and verify the version string.
-* **Vendordep conflict error between v2 and v3**: Remove one of `yapl_commands2.json` or `yapl_commands3.json` from `vendordeps/`. Only one command flavor may be active per robot project.
-* **`Unsupported class file major version 69`**: Set `JavaLanguageVersion.of(25)` in `build.gradle` and install the WPILib 2027 JDK 25 toolchain.
-
-> **WPILib 2027 Coordinate System Transition:** YAPL retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will move exclusively to the WPILib 2027 SystemCore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue).
+YAPL is ready. Build something with it in [Your First Auto Path](first-auto-path/README.md).

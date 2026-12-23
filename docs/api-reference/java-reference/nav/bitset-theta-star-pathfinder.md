@@ -4,7 +4,7 @@
 **Implements:** [Pathfinder](pathfinder.md)\
 **Javadoc:** [`BitSetThetaStarPathfinder`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/BitSetThetaStarPathfinder.html)
 
-Any-angle Theta* pathfinder backed by primitive arrays and BitSets for sub-millisecond replanning with minimal garbage collection. Uses Bresenham line-of-sight checks to produce short, smooth polylines instead of jagged 8-connected zigzags.
+Any-angle Theta* pathfinder. It reuses its working arrays between searches. Uses Bresenham line-of-sight checks to produce a few straight lines instead of a zigzag.
 
 ```java
 import yapl.core.nav.BitSetThetaStarPathfinder;
@@ -18,8 +18,9 @@ public BitSetThetaStarPathfinder(NavGrid grid)
 
 ## Methods
 
-* **`warmup()`** - Returns: `void`; Description: Runs dummy searches to warm up JVM JIT compilation
-* **`findPath(Translation2d start, Translation2d goal)`** - Returns: `Optional<List<Translation2d>>`; Description: Plans a path respecting both static and dynamic obstacles
-* **`findPathStaticOnly(Translation2d start, Translation2d goal)`** - Returns: `Optional<List<Translation2d>>`; Description: Plans a path using only static field obstacles
-* **`findPathWithStaticFallback(Translation2d start, Translation2d goal, double maxDetourOverheadMeters)`** - Returns: `Optional<List<Translation2d>>`; Description: Uses dynamic path unless blocked or longer than static path + overhead
-* **`polylineLength(List<Translation2d> waypoints)`** - Returns: `double`; Description: Static utility returning total Euclidean path length in meters
+* **`warmup()`** (`void`): Plans one path, so the first real plan is quicker.
+* **`findPath(Translation2d start, Translation2d goal)`** (`Optional<List<Translation2d>>`): Plans a path respecting both static and dynamic obstacles.
+* **`findPathStaticOnly(Translation2d start, Translation2d goal)`** (`Optional<List<Translation2d>>`): Plans a path using only static field obstacles.
+* **`findPathWithStaticFallback(Translation2d start, Translation2d goal)`** (`Optional<List<Translation2d>>`): Goes around other robots, unless that is blocked or too long. Then it uses the static walls only.
+* **`findPathWithStaticFallback(Translation2d start, Translation2d goal, DynamicAvoidanceConfig config)`** (`Optional<List<Translation2d>>`): The same, with the longest detour set by `config.maxDetourOverheadMeters()`.
+* **`polylineLength(List<Translation2d> waypoints)`** (`double`): Static utility returning total Euclidean path length in meters.

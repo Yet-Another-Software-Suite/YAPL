@@ -1,28 +1,32 @@
+---
+icon: circle-question
+description: What YAPL does, and when another tool is a better fit.
+---
+
 # Why YAPL?
 
-YAPL is a standalone path generation and path following library designed for **SystemCore** and WPILib 2027 **Commands v3**. It keeps your robot moving smoothly around both static field structures and live opponent robots without external pathing dependencies.
+YAPL plans paths while the robot is running. You give it a goal, and it finds a way there from wherever the robot is. That helps when a match does not go to plan: the robot got bumped, or another robot is parked in the way.
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
+<figure><img src=".gitbook/assets/yapl-motion-pipeline.svg" alt="How YAPL fits together. A goal pose goes into MotionController, which uses a NavGrid map and pathfinder to plan, a follower to drive the path, and an obstacle filter. Field-relative speeds go out through DriveInterface to your swerve drive, and the drive sends its pose back."><figcaption><p>You supply the goal, the map and the drivetrain. YAPL does the part in between.</p></figcaption></figure>
 
-## What makes YAPL different
+## What you get
 
-<figure><img src=".gitbook/assets/yapl-standalone-architecture.png" alt="Standalone YAPL architecture showing YAPL Studio, PathImporter, PathingConfig, FieldCoordinateSystem, NavGrid Theta*, DynamicPathFollower, AttcCbfSafetyFilter, Commands v3, and SystemCore AdvantageScope"><figcaption><p>Standalone YAPL pairs browser authoring and generic JSON import with live obstacle avoidance and Commands v3 execution on SystemCore.</p></figcaption></figure>
+* **Paths planned on the robot.** The [pathfinder](../api-reference/java-reference/nav/bitset-theta-star-pathfinder.md) finds a route around the walls on your map each time a path starts.
+* **Your own drivetrain.** YAPL works with YAMS, YAGSL, CTRE or custom swerve code. It needs [three methods](../api-reference/java-reference/core/drive-interface.md).
+* **Help around other robots.** Filters slow or steer the robot when an opponent gets close. See [what they can and can't do](how-to/avoid-dynamic-obstacles-cbf.md).
+* **Paths from other tools.** YAPL reads files from [PathPlanner, Choreo and BLine](how-to/import-external-paths.md).
+* **A path editor.** [YAPL Studio](how-to/use-yapl-studio.md) runs in your browser.
+* **Commands that clean up.** The robot stops when a path command ends or is canceled, in Commands v3 and v2.
 
-* **Zero external pathing dependencies:** `yapl-core` runs on plain WPILib math (`Pose2d`, `Translation2d`, `ChassisVelocities`) with zero `wpilibj` or third-party pathing JARs.
-* **Sub-millisecond replanning:** [`BitSetThetaStarPathfinder`](../api-reference/java-reference/nav/README.md) uses any-angle Theta* (a grid search that skips jagged corners with direct line-of-sight shortcuts) over a compact [`NavGrid`](../api-reference/java-reference/nav/README.md), staying well inside SystemCore's 20 ms loop budget.
-* **Live obstacle safety:** [`AttcCbfSafetyFilter`](../api-reference/java-reference/safety/README.md) and [`DynamicPathFollower`](../api-reference/java-reference/nav/README.md) steer smoothly around moving opponents instead of stopping dead or clipping walls.
-* **Built-in browser editor:** [YAPL Studio](how-to/use-yapl-studio.md) (`studio/index.html`) lets you author paths, preview live routing, auto-optimize drive time and heading, and export JSON or Commands v3 Java in a browser.
-* **Generic path import:** Already have exported JSON paths? [`PathImporter.importPath(...)`](../api-reference/java-reference/trajectory/README.md) detects the JSON layout automatically and turns it into a standalone [`AutoPath`](../api-reference/java-reference/trajectory/README.md).
-* **Safe Commands v3 bindings:** [`PathingCommands`](../api-reference/java-reference/commands/pathing-commands.md) uses WPILib coroutines (step-by-step robot loops that pause each 20 ms tick) and `.whenCanceled(...)` hooks so `drive.stop()` always runs on abort.
+## When to use something else
 
-## Module overview
+* **You want the fastest possible fixed path.** Use Choreo to make it. YAPL can follow the result.
+* **You need smooth curves.** YAPL plans straight lines and cuts the corners. It doesn't make splines.
+* **You have a tank drive.** YAPL needs a drivetrain that can move sideways.
 
-* **Browser path editor (`studio/`):** `studio/index.html`.
-* **Static & dynamic grid (`yapl-core`):** [`NavGrid`](../api-reference/java-reference/nav/README.md), [`NavGridJsonLoader`](../api-reference/java-reference/nav/README.md).
-* **Any-angle pathfinding (`yapl-core`):** [`BitSetThetaStarPathfinder`](../api-reference/java-reference/nav/README.md), [`BoundedPathCache`](../api-reference/java-reference/nav/README.md).
-* **Live obstacle following (`yapl-core`):** [`DynamicPathFollower`](../api-reference/java-reference/nav/README.md), [`AttcCbfSafetyFilter`](../api-reference/java-reference/safety/README.md).
-* **Generic JSON path import (`yapl-core`):** [`AutoPath`](../api-reference/java-reference/trajectory/README.md), [`PathImporter`](../api-reference/java-reference/trajectory/README.md).
-* **Swerve hardware config (`yapl-core`):** [`PathingConfig`](../api-reference/java-reference/config/README.md).
-* **Commands v3 execution (`yapl-commands3`):** [`PathingCommands`](../api-reference/java-reference/commands/pathing-commands.md), [`NamedCommands`](../api-reference/java-reference/commands/pathing-commands.md).
+## What is in the box
+
+* **`yapl-core`:** the planning, following and safety code. It doesn't need a command framework.
+* **`yapl-commands3`:** commands for WPILib Commands v3.
+* **`yapl-commands2`:** the same path commands for Commands v2.
+* **`studio/`:** the path editor.

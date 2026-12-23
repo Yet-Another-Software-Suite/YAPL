@@ -3,7 +3,7 @@
 **Package:** `yapl.core`\
 **Javadoc:** [`AllianceFlipper`](https://javadocs.yassrobotics.com/yapl/yapl/core/AllianceFlipper.html)
 
-Converts blue-origin field coordinates to red-alliance coordinates using 180-degree rotational symmetry, X-axis mirror symmetry, or no flip.
+Converts blue-origin field coordinates to red-alliance coordinates by rotating or mirroring the field.
 
 ```java
 import static org.wpilib.units.Units.Meters;
@@ -17,7 +17,14 @@ import yapl.core.AllianceFlipper.FlipMode;
 * **`AllianceFlipper(Distance fieldLength, Distance fieldWidth, FlipMode mode)`**: Creates a flipper from strongly typed WPILib `Distance` dimensions.
 * **`AllianceFlipper(double fieldLengthMeters, double fieldWidthMeters, FlipMode mode)`**: Creates a flipper from raw meter values (for example `16.54`, `8.07`).
 
-`FlipMode` supports `ROTATIONAL_180` (point-symmetric fields), `MIRRORED_X` (mirror-symmetric fields), and `NONE`.
+All poses are measured from the Blue corner (`BLUE_WALL`).
+
+## Flip modes (`FlipMode`)
+
+* **`ROTATIONAL_180`**: turns the field half a turn. `x` and `y` both change.
+* **`MIRROR_X`**: reflects along the length of the field. `x` changes and `y` stays the same.
+* **`MIRROR_Y`**: reflects across the width of the field. `y` changes and `x` stays the same.
+* **`NONE`**: changes nothing.
 
 ## Methods
 

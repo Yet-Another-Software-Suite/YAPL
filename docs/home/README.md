@@ -1,24 +1,23 @@
 # YAPL
 
-Standalone FRC 2027 path generation, live obstacle avoidance, and path following built for **SystemCore**, Java 25, and WPILib **Commands v3**.
-
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
+YAPL (Yet Another Pathing Library) drives an FRC swerve robot to a place on the field. It plans a path around walls, follows it, and lines up at the end. It is written in Java for WPILib 2027 and the SystemCore.
 
 ## Start here
 
-Pick the path that fits what you need right now:
+* **New to YAPL:** [install it](../documentation/tutorials/install-yapl.md), then build [your first auto path](../documentation/tutorials/first-auto-path/README.md). You only need a computer.
+* **Want to draw paths:** [use YAPL Studio](../documentation/how-to/use-yapl-studio.md) in your browser.
+* **Already have paths:** [import them](../documentation/how-to/import-external-paths.md) from PathPlanner, Choreo or BLine.
+* **Looking for a method:** open the [API reference](../api-reference/README.md).
+* **Updating YAPL:** read the [changelog](../changelog/README.md).
 
-* **New to YAPL:** Follow [Install YAPL](../documentation/tutorials/install-yapl.md) and [Your First Auto Path](../documentation/tutorials/first-auto-path/README.md) to get a robot driving in simulation.
-* **Author routes visually:** Open [Use YAPL Studio](../documentation/how-to/use-yapl-studio.md) to draw paths, place event triggers, and export Commands v3 code.
-* **Import existing JSON paths:** Read [Import Exported Paths](../documentation/how-to/import-external-paths.md) to load any exported JSON path with `PathImporter.importPath(...)`.
-* **Prepare for 2027 coordinates:** Read [WPILib 2027 Coordinate System](../documentation/understanding/coordinate-systems-2027.md).
+## How it fits together
 
-## Core architecture
+<figure><img src=".gitbook/assets/yapl-motion-pipeline.svg" alt="How YAPL fits together. A goal pose goes into MotionController, which uses a NavGrid map and pathfinder to plan, a follower to drive the path, and an obstacle filter. Field-relative speeds go out through DriveInterface to your swerve drive, and the drive sends its pose back."><figcaption><p>You supply the goal, the map and the drivetrain. YAPL does the part in between.</p></figcaption></figure>
 
-<figure><img src=".gitbook/assets/yapl-standalone-architecture.png" alt="Standalone YAPL architecture showing YAPL Studio, PathImporter, PathingConfig, FieldCoordinateSystem, NavGrid Theta*, DynamicPathFollower, AttcCbfSafetyFilter, Commands v3, and SystemCore AdvantageScope"><figcaption><p>Standalone YAPL pipeline from browser authoring and generic JSON import through live obstacle avoidance on SystemCore.</p></figcaption></figure>
+* **Any swerve drive:** YAMS, YAGSL, CTRE or your own code.
+* **Commands v3 or v2:** install the one your robot uses.
+* **Live values:** watch the path in AdvantageScope, and tune it while it drives.
 
-* **Authoring & Config:** Browser-based YAPL Studio (`studio/index.html`), source-agnostic `PathImporter`, and `PathingConfig` (with YAGSL, YAMS, and CTRE swerve hardware importers).
-* **Navigation & Safety (`yapl-core`):** `FieldCoordinateSystem`, `NavGrid`, `BitSetThetaStarPathfinder`, `DynamicPathFollower`, and `AttcCbfSafetyFilter` with zero `wpilibj` dependencies.
-* **Commands v3 & Telemetry (`yapl-commands3`):** Coroutine commands (`PathingCommands`), named event triggers (`NamedCommands`), and `PathingTelemetry` for AdvantageScope.
+{% hint style="info" %}
+YAPL measures poses from the Blue corner of the field, as in the 2026 game. That changes when the 2027 game is released. See [WPILib 2027 coordinate system](../documentation/understanding/coordinate-systems-2027.md).
+{% endhint %}

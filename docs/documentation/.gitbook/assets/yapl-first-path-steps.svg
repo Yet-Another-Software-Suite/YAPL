@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="yapl-first-path-steps-title yapl-first-path-steps-desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="yapl-first-path-steps-title">Your first auto path</title>
+  <desc id="yapl-first-path-steps-desc">Step 1, DriveInterface: tell YAPL how to drive. Step 2, NavGrid and MotionController: map the field and plan. Step 3, command and op mode: start the path. Step 4, simulate: watch it and tune it.</desc>
+  <defs>
+    <marker id="yapl-first-path-steps-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="480" fill="#0b0f17"/>
+  <text x="40" y="48" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="start">Your first auto path</text>
+  <path d="M72 148 V172" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yapl-first-path-steps-arrow)"/>
+  <path d="M72 244 V268" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yapl-first-path-steps-arrow)"/>
+  <path d="M72 340 V364" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yapl-first-path-steps-arrow)"/>
+  <rect x="40" y="76" width="720" height="72" rx="6" fill="#0b0f17"/>
+  <rect x="40" y="76" width="720" height="72" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <circle cx="72" cy="112" r="20" fill="#334155"/>
+  <text x="72" y="119" font-size="20" font-weight="700" fill="#f1f5f9" text-anchor="middle">1</text>
+  <text x="112" y="108" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="start">DriveInterface</text>
+  <text x="112" y="134" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">Tell YAPL how to drive your robot</text>
+  <rect x="40" y="172" width="720" height="72" rx="6" fill="#0b0f17"/>
+  <rect x="40" y="172" width="720" height="72" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <circle cx="72" cy="208" r="20" fill="#334155"/>
+  <text x="72" y="215" font-size="20" font-weight="700" fill="#f1f5f9" text-anchor="middle">2</text>
+  <text x="112" y="204" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="start">NavGrid and MotionController</text>
+  <text x="112" y="230" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">Map the walls and plan around them</text>
+  <rect x="40" y="268" width="720" height="72" rx="6" fill="#0b0f17"/>
+  <rect x="40" y="268" width="720" height="72" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <circle cx="72" cy="304" r="20" fill="#334155"/>
+  <text x="72" y="311" font-size="20" font-weight="700" fill="#f1f5f9" text-anchor="middle">3</text>
+  <text x="112" y="300" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="start">Command and op mode</text>
+  <text x="112" y="326" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">Start the path</text>
+  <rect x="40" y="364" width="720" height="72" rx="6" fill="#0b0f17"/>
+  <rect x="40" y="364" width="720" height="72" rx="6" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="72" cy="400" r="20" fill="#f59e0b"/>
+  <text x="72" y="407" font-size="20" font-weight="700" fill="#0b0f17" text-anchor="middle">4</text>
+  <text x="112" y="396" font-size="22" font-weight="700" fill="#f59e0b" text-anchor="start">Simulate</text>
+  <text x="112" y="422" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="start">Watch it drive, then tune it</text>
+</svg>

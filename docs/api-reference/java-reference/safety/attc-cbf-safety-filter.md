@@ -21,9 +21,7 @@ public static AttcCbfSafetyFilter softYieldDefaults(double maxSpeedMps)
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `withSoftYield(double pushThroughSlackMps, double tangentialSlideWeight)` | `AttcCbfSafetyFilter` | Returns a configured copy with soft-yield slide parameters |
-| `effectiveTubeRadiusMeters(AdversarialObstacle obs)` | `double` | Computes inflated safety tube radius for `obs` |
-| `filter(Translation2d egoPos, ChassisVelocities desired, List<AdversarialObstacle> obstacles)` | `ChassisVelocities` | Projects `desired` onto the safe velocity set |
-| `getPushThroughSlackMps()` / `getTangentialSlideWeight()` | `double` | Configured soft-yield parameters |
+* **`withSoftYield(double pushThroughSlackMps, double tangentialSlideWeight)`** (`AttcCbfSafetyFilter`): Returns a configured copy with soft-yield slide parameters.
+* **`effectiveTubeRadiusMeters(AdversarialObstacle obs)`** (`double`): Computes inflated safety tube radius for `obs`.
+* **`filter(Translation2d egoPos, ChassisVelocities desired, List<AdversarialObstacle> obstacles)`** (`ChassisVelocities`): Projects `desired` onto the safe velocity set.
+* **`getPushThroughSlackMps()` / `getTangentialSlideWeight()`** (`double`): Configured soft-yield parameters.

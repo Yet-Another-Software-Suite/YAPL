@@ -22,16 +22,18 @@ import yapl.core.events.PathEvent;
 /**
  * Generic, source-agnostic path importer for standalone YAPL.
  *
- * <p>Accepts exported JSON paths from YAPL Studio or any external path generator by inspecting the
+ * <p>Accepts exported JSON paths from external path generators or plain JSON by inspecting the
  * JSON structure automatically:
  *
  * <ul>
- *   <li>Native YAPL Studio JSON ({@code waypoints[]} with {@code x}, {@code y}, {@code headingDeg}
+ *   <li>Native YAPL JSON ({@code waypoints[]} with {@code x}, {@code y}, {@code headingDeg}
  *       plus optional {@code events[]} and {@code constraints})
  *   <li>Sampled trajectory JSON ({@code trajectory.samples[]} or top-level {@code samples[]} with
  *       timestamped poses and optional velocities)
  *   <li>Anchor-waypoint JSON ({@code waypoints[]} with nested {@code anchor: {x, y}} objects and
  *       optional start/end heading states)
+ *   <li>BLine-Lib 2027 JSON ({@code path_elements[]} with translations, waypoints, rotations, and
+ *       event triggers)
  *   <li>Generic pose or point arrays (top-level JSON array or {@code poses}/{@code points}/{@code
  *       path} array of objects or {@code [x, y]} / {@code [x, y, heading]} tuples)
  * </ul>
@@ -147,14 +149,6 @@ public final class PathImporter {
         "Could not detect waypoints or trajectory samples in path JSON");
   }
 
-  /**
-   * Builds a standalone {@link AutoPath} directly from Blue-origin waypoints in Java.
-   *
-   * @param name human-readable path name
-   * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
-   * @param cruiseSpeedMps nominal cruise speed in m/s
-   * @return immutable {@link AutoPath}
-   */
   /**
    * Imports a BLine-Lib 2027 path JSON string ({@code path_elements[]}) with default cruise speed.
    *
@@ -278,6 +272,14 @@ public final class PathImporter {
     return fallback;
   }
 
+  /**
+   * Builds a standalone {@link AutoPath} directly from Blue-origin waypoints in Java.
+   *
+   * @param name human-readable path name
+   * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
+   * @param cruiseSpeedMps nominal cruise speed in m/s
+   * @return immutable {@link AutoPath}
+   */
   public static AutoPath fromWaypoints(
       String name, List<Pose2d> blueWaypoints, double cruiseSpeedMps) {
     return new AutoPath(name, blueWaypoints, List.of(), List.of(), cruiseSpeedMps, null);

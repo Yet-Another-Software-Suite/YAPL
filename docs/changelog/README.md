@@ -2,6 +2,21 @@
 
 ## Unreleased (post-v2027.1.0-alpha1, 2026-12-05)
 
+### Fixed
+
+* The vendordep files in `vendordeps/` now use `wpilibYear` and match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.
+* `./gradlew` can now be run right after cloning on macOS and Linux.
+* Corrected the docs where they did not match the code. The most important one: [`DriveInterface`](../api-reference/java-reference/core/drive-interface.md) takes **field-relative** speeds. The tutorial said robot-relative.
+
+### Documentation
+
+* Rewrote [Your First Auto Path](../documentation/tutorials/first-auto-path/README.md). It now runs in simulation from start to finish, without a real drivetrain.
+* Added a way to [install YAPL](../documentation/tutorials/install-yapl.md) by building it yourself.
+* Changed the how-to titles to questions, and the wide API tables to lists that fit on a phone.
+* Added `scripts/check-docs-and-vendordep.sh`, which checks the docs and vendordep files in CI.
+
+### Added
+
 * Added BLine-Lib 2027 `path_elements[]` JSON import in [`PathImporter`](../api-reference/java-reference/trajectory/path-importer.md) (`fromBLineJson(...)` and auto-detection inside `importPath(...)`), including `translation`, `waypoint`, `rotation`, `event_trigger`, and `constraints.max_velocity_meters_per_sec` parsing.
 * Added [`AutoPlanConfig`](../api-reference/java-reference/trajectory/auto-plan-config.md) and Commands v3 [`PathingCommands.followAutoPath(...)`](../api-reference/java-reference/commands/pathing-commands.md) for running `AutoPath` trajectories with `EventTracker` callbacks, custom command names, and configurable end-of-path stopping.
 * Added unit-safe WPILib 2027 `Measure` constructors, factories, and builders across [`MotionConstraints`](../api-reference/java-reference/core/motion-constraints.md) (`of(...)` and `builder()`), [`MotionProfile`](../api-reference/java-reference/config/motion-profile.md) (`of(...)`), [`PathEvent`](../api-reference/java-reference/events/path-event.md) (`atRemainingDistance`, `atTime`, `atPose`), and [`AllianceFlipper`](../api-reference/java-reference/core/alliance-flipper.md) (`Distance` constructor and `fieldLength()` / `fieldWidth()`).
@@ -20,13 +35,13 @@
 * Added [`PathingConfig`](../api-reference/java-reference/config/README.md) supporting standalone hardcoded Java setup (`builder()`) plus zero-dependency swerve config importers for **YAGSL** ([`YagslConfigImporter`](../api-reference/java-reference/config/README.md), 2027 and pre-2026.8.05 legacy schemas), **YAMS Swerve** ([`YamsSwerveConfigImporter`](../api-reference/java-reference/config/README.md)), and **CTRE Phoenix 6 `TunerConstants`** ([`CtreSwerveConfigImporter`](../api-reference/java-reference/config/README.md)).
 * Added `ConfigCompletenessReport` (`builder.inspectCompleteness()`) and IDE hover Javadoc on every builder so teams immediately see what was imported, what is still missing, and per-tool readiness across standalone YAPL.
 * Added composable per-library override modifiers ([`YaplConfigOverride`](../api-reference/java-reference/config/README.md), [`YaplLibraryConfig`](../api-reference/java-reference/config/README.md), [`MotionProfile`](../api-reference/java-reference/config/README.md), [`PidGains`](../api-reference/java-reference/config/README.md)) for absolute overrides and relative velocity/acceleration scaling.
-* Added [`external polyline plannersConfigSync`](../api-reference/java-reference/config/README.md) for read-modify-write verification and auto-fix of `deploy/autos/config.json` (all 7 `kinematic_constraints` defaults) and `deploy/autos/project.json` bumper length/width, alongside upgraded [`external path generatorsConfigSync`](../api-reference/java-reference/config/README.md), [`external trajectory generatorsConfigSync`](../api-reference/java-reference/config/README.md), [`YaplConfigDriftChecker`](../api-reference/java-reference/config/README.md), and [`YaplUnifiedSetup`](../api-reference/java-reference/config/README.md).
+* Added [`BLineConfigSync`](../api-reference/java-reference/config/README.md) for read-modify-write verification and auto-fix of `deploy/autos/config.json` (all 7 `kinematic_constraints` defaults) and `deploy/autos/project.json` bumper length/width, alongside upgraded [`PathPlannerConfigSync`](../api-reference/java-reference/config/README.md), [`ChoreoConfigSync`](../api-reference/java-reference/config/README.md), [`YaplConfigDriftChecker`](../api-reference/java-reference/config/README.md), and [`YaplUnifiedSetup`](../api-reference/java-reference/config/README.md).
 * Added [`PathEvent`](../api-reference/java-reference/events/README.md), [`EventRegistry`](../api-reference/java-reference/events/README.md), [`EventTracker`](../api-reference/java-reference/events/README.md), and [`NamedCommands`](../api-reference/java-reference/commands/pathing-commands.md) for mid-path mechanism triggers.
 * Overhauled all four GitBook spaces (`home`, `documentation`, `api-reference`, `changelog`) and root GitHub documentation (`README.md`, `CONTRIBUTING.md`) to the YAMS Diataxis standard with custom diagrams and full API linking.
 
 ## v2027.0.0-alpha8 (2026-11-29)
 
-* Added single-source external path generators config sync ([`RobotPhysicalSpec`](../api-reference/java-reference/config/README.md), [`external path generatorsConfigSync`](../api-reference/java-reference/config/README.md), [`external trajectory generatorsConfigSync`](../api-reference/java-reference/config/README.md)), [`YaplConfigDriftChecker`](../api-reference/java-reference/config/README.md), and `checkYaplConfigSync` Gradle verification task.
+* Added single-source PathPlanner config sync ([`RobotPhysicalSpec`](../api-reference/java-reference/config/README.md), [`PathPlannerConfigSync`](../api-reference/java-reference/config/README.md), [`ChoreoConfigSync`](../api-reference/java-reference/config/README.md)), [`YaplConfigDriftChecker`](../api-reference/java-reference/config/README.md), and `checkYaplConfigSync` Gradle verification task.
 * Added [`DisabledRobotObstaclePromoter`](../api-reference/java-reference/nav/README.md) for live disabled-robot inflation in [`NavGrid`](../api-reference/java-reference/nav/README.md) and [`AttcCbfSafetyFilter`](../api-reference/java-reference/safety/README.md) for velocity-bounded adversarial reachability tubes.
 * Resolved Nov 29 8-repo line audit defects (A29-03, A29-04, A29-06 to A29-10) and added `yapl.core.config` GitBook API reference.
 
@@ -54,5 +69,3 @@
 
 * Initial 3-module YASS-style architecture (`yapl-core`, `yapl-commands2`, `yapl-commands3`) targeting WPILib `2027.0.0-alpha-8` and Java 25.
 * Added [`NavGridJsonLoader`](../api-reference/java-reference/nav/README.md), [`TrajectorySource`](../api-reference/java-reference/trajectory/README.md) and [`ExternalTrajectoryAdapters`](../api-reference/java-reference/trajectory/README.md), optional WPILib `DataLog` struct logging on [`PathingTelemetry`](../api-reference/java-reference/telemetry/README.md), split vendordep manifests with v2/v3 `conflictsWith`, and `.whenCanceled(...)` coroutine safety in [`PathingCommands`](../api-reference/java-reference/commands/pathing-commands.md).
-
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.

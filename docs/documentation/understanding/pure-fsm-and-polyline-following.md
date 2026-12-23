@@ -1,31 +1,49 @@
 ---
 icon: diagram-project
-description: >-
-  Visual explanation of MotionController's finite state machine, BitSet Theta* line-of-sight
-  smoothing, t-ratio waypoint handoffs, and velocity-seeded polar lock-in.
+description: What MotionController does between the start of a path and the end.
 ---
 
 # How the Pure-FSM & Polyline Follower Work
 
-Rather than mixing pathfinding, spline sampling, and obstacle avoidance into tangled command groups, YAPL runs one deterministic **FSM** (Finite State Machine) inside [`MotionController`](../../api-reference/java-reference/core/README.md).
+[`MotionController`](../../api-reference/java-reference/core/motion-controller.md) is always in one named state. This kind of design is called a **finite state machine**, or FSM. It makes problems easier to find: the `YAPL/State` value tells you which part of the job the robot is doing.
 
-## Key Terms on This Page
+## The states
 
-* **FSM (Finite State Machine):** A controller that is always in exactly one named state (`IDLE`, `FOLLOWING_POLYLINE`, `CLOSE_IN_ALIGN`, `FINISHED`, or `FAULT`), making debugging in AdvantageScope effortless.
-* **BitSet Theta\*:** An any-angle grid pathfinder. Unlike standard A* (which zig-zags in 45-degree steps), Theta* runs a line-of-sight check across the [`NavGrid`](../../api-reference/java-reference/nav/README.md) so straight open corridors become single straight legs (while still checking both orthogonal cells on diagonal steps so it never clips a corner).
-* **t-ratio handoff:** A progress fraction (`0.0` to `1.0`) along the current leg that starts steering toward the next waypoint slightly early so the robot glides smoothly around corners instead of stopping at every vertex.
-* **Polar close-in alignment ([`PolarDriveToPose`](../../api-reference/java-reference/control/README.md)):** Once remaining polyline path distance drops below the handoff radius, YAPL seeds [`PolarDriveToPose`](../../api-reference/java-reference/control/README.md) with the polyline follower's exact last commanded velocity (zero braking jerk!) and locks precisely onto the final `(x, y, heading)`.
+<figure><img src="../.gitbook/assets/yapl-motion-states.svg" alt="State diagram. From IDLE, a path goes to FOLLOWING_POLYLINE, then CLOSE_IN_ALIGN, then ARRIVED. An imported path uses FOLLOWING_TRAJECTORY, then ARRIVED. No route gives NO_PATH. No progress gives STALLED."><figcaption><p>A normal path runs down the middle. Canceling returns to IDLE from any state.</p></figcaption></figure>
 
-<figure><img src="../.gitbook/assets/yapl-fsm-state-transitions.png" alt="State machine diagram of MotionController showing IDLE, FOLLOWING_POLYLINE, CLOSE_IN_ALIGN, FINISHED, and FAULT/CANCELED transitions"><figcaption><p>Every 20 ms tick executes one clean state. Canceling or encountering a completely blocked path transitions immediately to zero velocity.</p></figcaption></figure>
+* **`IDLE`:** nothing to do.
+* **`FOLLOWING_POLYLINE`:** driving along the planned route.
+* **`CLOSE_IN_ALIGN`:** near the goal, lining up position and heading.
+* **`FOLLOWING_TRAJECTORY`:** following an imported path by time.
+* **`ARRIVED`:** done.
+* **`NO_PATH`:** there is no way to the goal on the map.
+* **`STALLED`:** no progress for a while. The default is 5 seconds.
 
-<figure><img src="../.gitbook/assets/yapl-tratio-and-thetastar.png" alt="Visual comparison of jagged A* grid path vs smooth BitSet Theta* line-of-sight polyline with t-ratio corner handoff"><figcaption><p>BitSet Theta* collapses stair-stepped grid cells into clean straight legs, and t-ratio handoffs blend corners without losing speed.</p></figcaption></figure>
+`driveToPose` skips the route and starts in `CLOSE_IN_ALIGN`. The last three states end the command, and the robot stops.
 
-## Why Remaining Path Distance Gates the Handoff
+## Planning the route
 
-YAPL triggers `CLOSE_IN_ALIGN` based on **remaining polyline path distance** (not straight-line Euclidean distance to the goal). That prevents a subtle bug where a robot on the wrong side of a thin field wall switches to straight-line close-in alignment prematurely and drives into the wall.
+The planner looks for the shortest way through the open cells of the [`NavGrid`](../../api-reference/java-reference/nav/nav-grid.md). It uses a method called **Theta\***.
 
-## Why Velocity Seeding Matters
+A simpler method, A\*, moves from cell to cell, so its paths zigzag. Theta\* also asks "can I go straight from here to there?" When it can, it drops the points in between. The result is a few straight lines, called a **polyline**.
 
-When [`MotionController`](../../api-reference/java-reference/core/README.md) switches from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN`, it reads `polylineFollower.getLastCommandedVelocities()` and passes it to `closeInAligner.seedVelocity(...)`. Without seeding, the slew-rate limiter would reset to `0.0 m/s` and cause a sharp braking jolt right before the scoring target.
+<figure><img src="../.gitbook/assets/yapl-tratio-and-thetastar.png" alt="Left: an A* path that zigzags between grid cells. Right: a Theta* path with a few straight lines, turning a little before each corner."><figcaption><p>Theta* gives fewer, straighter lines than A*.</p></figcaption></figure>
 
-> **WPILib 2027 Coordinate System Transition:** YAPL currently retains native support for the legacy 2023-2026 `BLUE_WALL` coordinate system for 2026 REBUILT testing alongside `FieldCoordinateSystem.CENTER_RED`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will be updated to use the WPILib 2027 Systemcore `CENTER_RED` coordinate system (origin at field center, `+X` facing away from the Red alliance wall toward Blue) exclusively.
+The controller plans once, when the path starts. If the map changes after that, start the path again.
+
+## Following the route
+
+The follower drives along each line and steers back when it drifts off. It starts turning toward the next line shortly before each corner, so it does not stop there. This cuts the corner slightly, which is one reason walls need [inflation](alliance-flipping-and-inflation.md#why-walls-are-inflated).
+
+## Lining up at the goal
+
+When 1 m of the route is left, the controller changes to `CLOSE_IN_ALIGN`. Two details matter here:
+
+* **It measures along the route, not in a straight line.** A goal can be close by, but behind a wall. Measured in a straight line, the robot would turn into the wall too early.
+* **It starts from the current speed.** If it started from zero, the robot would brake hard and speed up again.
+
+The robot has arrived once it stays within the position and heading tolerances for a moment. You set those in [`MotionConstraints`](../../api-reference/java-reference/core/motion-constraints.md).
+
+## Imported paths are different
+
+An imported path is a list of poses with times. In `FOLLOWING_TRAJECTORY`, the controller drives toward the pose for the current time. When the time is up, the state is `ARRIVED`, even if the robot fell behind. There is no `STALLED` check in this state.

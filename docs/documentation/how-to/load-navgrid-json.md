@@ -1,30 +1,25 @@
-# Load a Field NavGrid from JSON
+---
+icon: map
+description: Load a map of the field's walls from navgrid.json at startup.
+---
 
-A [`NavGrid`](../../api-reference/java-reference/nav/README.md) is a 2D occupancy grid of static field walls and structures, inflated outward by your robot's bumper radius so YAPL's pathfinder never plans a path through a wall. Loading it from `src/main/deploy/yapl/navgrid.json` lets you update field obstacles without recompiling Java.
+# How do I load a field NavGrid from JSON?
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL currently supports both the legacy 2023-2026 `BLUE_WALL` coordinate system (for 2026 REBUILT testing) and the WPILib 2027 SystemCore `CENTER_RED` standard via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (core library, `NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
-{% endhint %}
+A [`NavGrid`](../../api-reference/java-reference/nav/nav-grid.md) is a map of the field, cut into small squares called cells. Each cell is open or blocked. Keeping it in a file lets you change the walls without touching your Java code.
 
-## Key terms
-
-* **[`NavGrid`](../../api-reference/java-reference/nav/README.md):** 2D boolean grid (`cols x rows`) separating permanent static walls from temporary dynamic obstacles.
-* **[`NavGridJsonLoader`](../../api-reference/java-reference/nav/README.md):** Pure-Java parser that reads `navgrid.json` with zero third-party JSON dependencies.
-* **Deploy directory (`Filesystem.getDeployDirectory()`):** Folder WPILib copies onto **SystemCore** (or reads locally during desktop simulation).
+You need a `navgrid.json` file. [YAPL Studio](use-yapl-studio.md) can export one.
 
 {% stepper %}
 {% step %}
-### Export or place `navgrid.json` in `deploy/yapl/`
+### Put the file in your deploy folder
 
-Export `navgrid.json` directly from [YAPL Studio](use-yapl-studio.md) or save your obstacle map at `src/main/deploy/yapl/navgrid.json`.
+Save it as `src/main/deploy/yapl/navgrid.json`. WPILib copies the `deploy` folder to the robot along with your code.
 
-**Check it:** Confirm the JSON includes `field_size` (`x`, `y` in meters), `nodeSizeMeters`, and the `grid` 2D boolean array.
+**Check it:** the file has `field_size`, `nodeSizeMeters` and either `grid` or `obstacles`.
 {% endstep %}
 
 {% step %}
-### Load the grid at robot startup
-
-Load the file once during initialization in `first.robot` (never inside your 20 ms periodic loop):
+### Load it once at startup
 
 ```java
 package first.robot;
@@ -38,24 +33,47 @@ import yapl.core.nav.NavGridJsonLoader;
 public final class FieldNavGridLoader {
   private FieldNavGridLoader() {}
 
+  /** Call once at startup. Reading a file takes too long for the robot loop. */
   public static NavGrid loadFromDeploy() {
-    Path navgridPath =
-        Filesystem.getDeployDirectory().toPath().resolve("yapl/navgrid.json");
+    Path file = Filesystem.getDeployDirectory().toPath().resolve("yapl/navgrid.json");
     try {
-      return NavGridJsonLoader.fromPath(navgridPath);
+      return NavGridJsonLoader.fromPath(file);
     } catch (IOException e) {
-      throw new IllegalStateException("Failed to load NavGrid from " + navgridPath, e);
+      throw new IllegalStateException("Could not read " + file, e);
     }
   }
 }
 ```
 
-**Check it:** Log `navGrid.getCols()`, `navGrid.getRows()`, and `navGrid.getCellSizeMeters()` at startup and verify they match your field dimensions.
+Pass the result to your pathfinder: `new BitSetThetaStarPathfinder(FieldNavGridLoader.loadFromDeploy())`.
+
+**Check it:** print `getCols()` and `getRows()` in simulation. A 16.54 m by 8.21 m field with 0.20 m cells gives 83 columns and 42 rows.
 {% endstep %}
 {% endstepper %}
 
-## Troubleshooting
+## Write the file by hand
 
-* **`NoSuchFileException` on SystemCore:** Move `navgrid.json` into `src/main/deploy/yapl/navgrid.json` and redeploy.
-* **Robot clips corners of field structures:** Inflate static obstacles by at least `hypot(length / 2, width / 2) + 0.05 m` (see [Alliance Flipping & NavGrid Inflation](../understanding/alliance-flipping-and-inflation.md)).
-* **Pathfinding feels sluggish:** Use `0.10 m` to `0.20 m` cells in `nodeSizeMeters` for sub-500 µs (microseconds) [`BitSetThetaStarPathfinder`](../../api-reference/java-reference/nav/README.md) queries.
+List the walls as rectangles, in meters from the Blue corner:
+
+```json
+{
+  "field_size": { "x": 16.54, "y": 8.07 },
+  "nodeSizeMeters": 0.10,
+  "obstacles": [
+    { "minX": 4.0, "minY": 3.0, "maxX": 5.0, "maxY": 5.0, "inflationMeters": 0.62 }
+  ]
+}
+```
+
+`inflationMeters` makes the wall bigger by the size of your robot. See [why inflation matters](../understanding/alliance-flipping-and-inflation.md#why-walls-are-inflated).
+
+## If it does not work
+
+* **`NoSuchFileException`:** the file is not at `src/main/deploy/yapl/navgrid.json`. Move it, then deploy again.
+* **The robot drives through walls:** the file has no `grid` or `obstacles`. YAPL loads it as an empty field, with no error.
+* **The robot clips corners:** the inflation is too small. Use half your robot's diagonal, with bumpers, plus 0.05 m.
+* **The state is `NO_PATH`:** the start or goal is inside a blocked cell, or a gap is too narrow for the inflated walls.
+
+{% hint style="info" %}
+Files are always read as measured from the Blue corner. See [WPILib 2027 coordinate system](../understanding/coordinate-systems-2027.md).
+{% endhint %}

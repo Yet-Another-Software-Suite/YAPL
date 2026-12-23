@@ -1,32 +1,44 @@
 {
-  "fileName": "yapl_commands3.json",
-  "name": "Yet Another Pathing Library (Commands v3)",
-  "version": "2027.0.0-alpha1",
-  "frcYear": "2027",
-  "uuid": "7e1b9a20-4c6f-4d1e-9a81-3b7c0f2d1003",
-  "mavenUrls": [
-    "https://cdn.yassrobotics.com/"
-  ],
-  "jsonUrl": "https://cdn.yassrobotics.com/yapl_commands3.json",
-  "conflictsWith": [
-    {
-      "uuid": "7e1b9a20-4c6f-4d1e-9a81-3b7c0f2d1002",
-      "errorMessage": "Cannot install both YAPL Commands v3 and YAPL Commands v2 in the same robot project.",
-      "offlineFileName": "yapl_commands2.json"
-    }
-  ],
-  "javaDependencies": [
-    {
-      "groupId": "yapl",
-      "artifactId": "yapl-core",
-      "version": "2027.0.0-alpha1"
-    },
-    {
-      "groupId": "yapl",
-      "artifactId": "yapl-commands3",
-      "version": "2027.0.0-alpha1"
-    }
-  ],
-  "jniDependencies": [],
-  "cppDependencies": []
+    "fileName": "yapl_commands3.json",
+    "name": "Yet Another Pathing Library (Commands v3)",
+    "version": "2027.1.0-alpha1",
+    "wpilibYear": "2027_alpha7",
+    "uuid": "c8f4d521-3e0a-4b7c-8d23-9f5a8b4e2033",
+    "mavenUrls": [
+        "https://yet-another-software-suite.github.io/YAPL/releases",
+        "https://cdn.yassrobotics.com/"
+    ],
+    "jsonUrl": "https://cdn.yassrobotics.com/yapl_commands3.json",
+    "javaDependencies": [
+        {
+            "groupId": "yapl",
+            "artifactId": "yapl-core",
+            "version": "2027.1.0-alpha1"
+        },
+        {
+            "groupId": "yapl",
+            "artifactId": "yapl-commands3",
+            "version": "2027.1.0-alpha1"
+        }
+    ],
+    "jniDependencies": [
+        
+    ],
+    "cppDependencies": [
+        
+    ],
+    "requires": [
+        {
+            "uuid": "4decdc05-a056-46cf-9561-39449bbb0130",
+            "errorMessage": "Commands v3 is required! Install it from the WPILib vendor libraries.",
+            "offlineFileName": "CommandsV3.json"
+        }
+    ],
+    "conflictsWith": [
+        {
+            "uuid": "b7e3c410-2d9f-4a6b-9c12-8e4f7a3d1022",
+            "errorMessage": "Yet Another Pathing Library (Commands v3) cannot be used with Yet Another Pathing Library (Commands v2). Remove one of them.",
+            "offlineFileName": "yapl_commands2.json"
+        }
+    ]
 }

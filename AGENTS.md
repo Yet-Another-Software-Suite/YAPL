@@ -11,6 +11,7 @@ Yet Another Pathing Library (`Yet-Another-Software-Suite/YAPL`): Java 25, WPILib
 
 ```sh
 ./gradlew spotlessCheck test javadoc
+sh scripts/check-docs-and-vendordep.sh
 ```
 
 - Spotless enforces Google Java Format (`1.28.0`, 100-character max line length).
@@ -18,7 +19,7 @@ Yet Another Pathing Library (`Yet-Another-Software-Suite/YAPL`): Java 25, WPILib
 
 ## WPILib 2027 alpha-8 gotchas
 
-- GradleRIO `2027.0.0-alpha-8` requires `frcYear` / `wpilibYear: "2027_alpha7"` in vendordep JSONs.
+- GradleRIO `2027.0.0-alpha-8` requires `wpilibYear: "2027_alpha7"` in vendordep JSONs. It ignores `frcYear` and fails the build without `wpilibYear`.
 - Use `ChassisVelocities` (`.vx`, `.vy`, `.omega`), `new Rotation2d()` (no `kZero`), and Commands v3 `.whenCanceled(...)` (never rely on Java `finally` in coroutines).
 - Capture immutable return values from WPILib 2027 swerve/math methods (`@NoDiscard`).
 

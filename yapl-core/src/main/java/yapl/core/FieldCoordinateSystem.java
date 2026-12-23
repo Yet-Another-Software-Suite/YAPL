@@ -10,7 +10,7 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
- * Field coordinate system conventions supported by YAPL during the 2026-to-2027 Systemcore
+ * Field coordinate system conventions supported by YAPL during the 2026-to-2027 SystemCore
  * transition.
  *
  * <p><b>2027 Transition Notice:</b> {@link #BLUE_WALL} is supported natively for legacy 2026
@@ -20,7 +20,7 @@ import org.wpilib.math.kinematics.ChassisVelocities;
  */
 public enum FieldCoordinateSystem {
   /**
-   * WPILib 2027 Systemcore unified FRC/FTC standard: origin {@code (0, 0)} at the center of the
+   * WPILib 2027 SystemCore unified FRC/FTC standard: origin {@code (0, 0)} at the center of the
    * field, {@code +X} facing away from the Red alliance wall toward Blue, {@code +Y} to the left
    * (NWU), and counter-clockwise positive rotation.
    */

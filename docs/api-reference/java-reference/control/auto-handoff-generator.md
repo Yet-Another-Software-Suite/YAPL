@@ -12,6 +12,17 @@ import yapl.core.control.AutoHandoffGenerator.WaypointProfile;
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `generate(List<Translation2d> waypoints, double maxSpeedMps, double maxLateralAccelMps2)` | `List<WaypointProfile>` | Generates per-waypoint handoff radii (`>= 0.05 m`) and corner speeds |
+* **`generate(List<Translation2d> waypoints, double maxLinearSpeedMps, double maxLateralAccelMps2, double safetyFactor)`** (`List<WaypointProfile>`): Works out one profile per waypoint. `safetyFactor` scales the corner speeds down, such as `0.85`.
+
+## WaypointProfile
+
+```java
+public record WaypointProfile(
+    Translation2d position, double handoffRadiusMeters, double maxCornerSpeedMps)
+```
+
+* **`position`**: the waypoint.
+* **`handoffRadiusMeters`**: how close to get before turning to the next waypoint. At least `0.05`.
+* **`maxCornerSpeedMps`**: the speed limit at this corner. Sharper corners get lower speeds.
+
+[MotionController](../core/motion-controller.md) does not use these profiles. They are for your own path follower.

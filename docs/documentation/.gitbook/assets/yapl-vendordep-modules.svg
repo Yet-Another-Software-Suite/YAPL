@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="yapl-vendordep-modules-title yapl-vendordep-modules-desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="yapl-vendordep-modules-title">Install one YAPL file, not both</title>
+  <desc id="yapl-vendordep-modules-desc">Your robot project installs yapl_commands3.json or yapl_commands2.json. Each one brings in yapl-core.</desc>
+  <defs>
+    <marker id="yapl-vendordep-modules-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="480" fill="#0b0f17"/>
+  <text x="40" y="48" font-size="28" font-weight="700" fill="#f1f5f9" text-anchor="start">Install one YAPL file, not both</text>
+  <path d="M356 136 V160 Q356 168 348 168 H216 Q208 168 208 176 V196" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yapl-vendordep-modules-arrow)"/>
+  <path d="M444 136 V160 Q444 168 452 168 H584 Q592 168 592 176 V196" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yapl-vendordep-modules-arrow)"/>
+  <path d="M208 296 V324 Q208 332 216 332 H352 Q360 332 360 340 V372" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yapl-vendordep-modules-arrow)"/>
+  <path d="M592 296 V324 Q592 332 584 332 H448 Q440 332 440 340 V372" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#yapl-vendordep-modules-arrow)"/>
+  <rect x="264" y="80" width="272" height="56" rx="6" fill="#0b0f17"/>
+  <rect x="264" y="80" width="272" height="56" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <text x="400" y="116" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="middle">Your robot project</text>
+  <rect x="40" y="200" width="336" height="96" rx="6" fill="#0b0f17"/>
+  <rect x="40" y="200" width="336" height="96" rx="6" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="2"/>
+  <text x="208" y="240" font-size="22" font-weight="700" fill="#f59e0b" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">yapl_commands3.json</text>
+  <text x="208" y="276" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="middle">for Commands v3</text>
+  <rect x="424" y="200" width="336" height="96" rx="6" fill="#0b0f17"/>
+  <rect x="424" y="200" width="336" height="96" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <text x="592" y="240" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">yapl_commands2.json</text>
+  <text x="592" y="276" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="middle">for Commands v2</text>
+  <text x="400" y="256" font-size="22" font-weight="700" fill="#cbd5e1" text-anchor="middle">or</text>
+  <rect x="240" y="376" width="320" height="80" rx="6" fill="#0b0f17"/>
+  <rect x="240" y="376" width="320" height="80" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+  <text x="400" y="408" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">yapl-core</text>
+  <text x="400" y="440" font-size="20" font-weight="400" fill="#cbd5e1" text-anchor="middle">comes with either one</text>
+</svg>

@@ -1,22 +1,50 @@
+---
+icon: right-left
+description: How YAPL turns Blue poses into Red ones, and why walls are drawn bigger.
+---
+
 # Alliance Flipping & NavGrid Inflation
 
-YAPL keeps autonomous routes alliance-independent by authoring paths in a single reference frame and inflating static obstacles outward by your robot's bumper radius.
+You write each pose once, for the Blue alliance. This page explains how YAPL turns it into the Red one. It also explains why the walls on your map must be bigger than the real ones.
 
-{% hint style="info" %}
-**WPILib 2027 Coordinate System Transition:** YAPL supports legacy `BLUE_WALL` (2026 REBUILT testing) alongside WPILib 2027 SystemCore `CENTER_RED` via `FieldCoordinateSystem`. Once the 2027 FRC game is released, all of YAPL (`NavGrid`, `AllianceFlipper`, `AutoPath`, and YAPL Studio) will switch to `CENTER_RED` exclusively.
+## How flipping works
+
+When a path starts, [`MotionController`](../../api-reference/java-reference/core/motion-controller.md) checks which alliance you are on. On Red, it passes the goal through the [`AllianceFlipper`](../../api-reference/java-reference/core/alliance-flipper.md).
+
+There are two kinds of field:
+
+* **Rotated (`ROTATIONAL_180`):** turn the Blue half around the center of the field and you get the Red half. Both `x` and `y` change.
+* **Mirrored (`MIRROR_X`):** the Red half is a reflection of the Blue half. `x` changes and `y` stays the same.
+
+For example, take the pose (2.0, 3.0) on a 16.54 m by 8.07 m field:
+
+* Rotated, it becomes (14.54, 5.07).
+* Mirrored, it becomes (14.54, 3.0).
+
+The heading flips as well. The field size you give the flipper has to match the real field, or every Red pose is off by the difference.
+
+{% hint style="warning" %}
+**The map does not flip.** A [`NavGrid`](../../api-reference/java-reference/nav/nav-grid.md) covers the whole field, so it needs the walls on both halves.
 {% endhint %}
 
-## Alliance flipping
+An [`AutoPath`](../../api-reference/java-reference/trajectory/auto-path.md) carries its own flipper. Give it the same one as your controller, with `withAllianceFlipper(...)`.
 
-<figure><img src="../.gitbook/assets/yapl-alliance-flipping.png" alt="Comparison of WPILib 2027 CENTER_RED field origin at center versus legacy 2023-2026 BLUE_WALL origin at Blue corner"><figcaption><p>WPILib 2027 CENTER_RED places (0, 0) at field center; legacy BLUE_WALL is retained only for 2026 REBUILT testing until 2027 game release.</p></figcaption></figure>
+## Why walls are inflated
 
-* **Legacy `BLUE_WALL` (2023-2026):** Paths are authored from the rightmost corner of the Blue alliance wall (`[0, L] x [0, W]`, `+X` toward Red, `+Y` left). [`AllianceFlipper`](../../api-reference/java-reference/core/README.md) mirrors or rotates poses to Red using `FlipMode.ROTATIONAL_180` or `FlipMode.MIRROR_X`.
-* **WPILib 2027 `CENTER_RED`:** Origin `(0, 0)` sits at the center of the field with `+X` facing away from the Red alliance wall toward Blue. Flipping becomes dimension-independent (`(-x, -y, theta + pi)` for 180-degree rotation, `(-x, y, pi - theta)` for mirror-X). See [WPILib 2027 Coordinate System](coordinate-systems-2027.md).
+The planner treats your robot as a single point: its center. A path that keeps the center 1 cm from a wall would drive the bumpers right into it.
 
-## Why `NavGrid` inflates obstacles
+So you grow each wall on the map. If a wall is bigger by half your robot's size, the center can go right up to its edge and the bumpers still clear. A robot reaches farthest at its corners, so use half the diagonal:
 
-A point-sized pathfinder can plan a path that brushes `0.01 m` from a wall, which causes a real swerve bumper to snag. Before running [`BitSetThetaStarPathfinder`](../../api-reference/java-reference/nav/README.md), inflate every static obstacle rectangle in [`NavGrid`](../../api-reference/java-reference/nav/README.md) by at least:
+`inflation = hypot(length / 2, width / 2) + 0.05`
 
-`inflationMeters = hypot(bumperLength / 2, bumperWidth / 2) + 0.05`
+Measure length and width with the bumpers on, in meters. The extra 0.05 m covers small errors in following the path. A 0.80 m square robot needs about 0.62 m.
 
-Then call `navGrid.sealNarrowGaps(minRobotWidthMeters)` so dead-end pockets behind field structures (such as narrow pockets behind field towers) are sealed off automatically.
+Inflation costs space. With 0.62 m on both sides, the robot can't plan through a gap narrower than 1.24 m, even though it might fit. If a route you need disappears, check the gap on the map first.
+
+## Closing small gaps
+
+Sometimes a map has a gap that is open on paper but too tight in real life. `navGrid.sealNarrowGaps(minRobotWidthMeters)` blocks those. Call it once, after you add all the walls.
+
+## Where the numbers come from
+
+Poses on this page are measured from the Blue corner of the field. The 2027 game moves that point to the center. See [WPILib 2027 coordinate system](coordinate-systems-2027.md).

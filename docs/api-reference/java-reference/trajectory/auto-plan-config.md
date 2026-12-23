@@ -19,12 +19,10 @@ public record AutoPlanConfig(
     String commandName)
 ```
 
-| Field | Type | Default (`defaults()`) |
-| --- | --- | --- |
-| `constraints` | `MotionConstraints` | `defaultSwerve()` |
-| `onEvent` | `Consumer<String>` | No-op consumer |
-| `stopAtEnd` | `boolean` | `true` |
-| `commandName` | `String` | `""` |
+* **`constraints`** (`MotionConstraints`): defaults to `defaultSwerve()`.
+* **`onEvent`** (`Consumer<String>`): does nothing by default.
+* **`stopAtEnd`** (`boolean`): defaults to `true`.
+* **`commandName`** (`String`): defaults to `""`.
 
 ## Factory methods
 
@@ -35,7 +33,7 @@ public record AutoPlanConfig(
 
 * **`withConstraints(MotionConstraints constraints)`** (`Builder`): Sets velocity limits, acceleration limits, and arrival tolerances.
 * **`withOnEvent(Consumer<String> onEvent)`** (`Builder`): Registers a callback invoked whenever an attached [`PathEvent`](../events/path-event.md) triggers.
-* **`withStopAtEnd(boolean stopAtEnd)`** (`Builder`): Commands zero chassis speed on normal completion when `true`, or leaves velocity active for smooth handoffs when `false`.
+* **`withStopAtEnd(boolean stopAtEnd)`** (`Builder`): When `true`, sends one more stop at the end. The last speed is already zero, so `false` does not keep the robot moving into the next path.
 * **`withCommandName(String commandName)`** (`Builder`): Overrides the WPILib command name (blank uses `"YAPL Follow " + path.name()`).
 * **`build()`** (`AutoPlanConfig`): Validates non-null fields and returns the immutable `AutoPlanConfig`.
 
@@ -45,7 +43,8 @@ public record AutoPlanConfig(
 AutoPlanConfig plan =
     AutoPlanConfig.builder()
         .withConstraints(MotionConstraints.defaultSwerve())
-        .withOnEvent(namedCommands::trigger)
+        .withOnEvent(
+            name -> NamedCommands.create(name).ifPresent(Scheduler.getDefault()::schedule))
         .withStopAtEnd(true)
         .build();
 ```

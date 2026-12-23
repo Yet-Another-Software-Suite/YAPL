@@ -11,7 +11,7 @@ import yapl.core.trajectory.TrajectorySource;
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `sampleAt(double timestampSeconds, boolean flipForRed)` | `Optional<TrajectorySample>` | Returns interpolated pose and velocities at `timestampSeconds` |
-| `totalTimeSeconds()` | `double` | Total trajectory duration in seconds |
+* **`sampleAt(double timestampSeconds, boolean flipForRed)`** (`Optional<TrajectorySample>`): Returns interpolated pose and velocities at `timestampSeconds`.
+* **`totalTimeSeconds()`** (`double`): Total trajectory duration in seconds.
+* **`initialPose(boolean flipForRed)`** (`Optional<Pose2d>`): The pose at the start. You don't need to write this one.
+* **`finalPose(boolean flipForRed)`** (`Optional<Pose2d>`): The pose at the end. You don't need to write this one.

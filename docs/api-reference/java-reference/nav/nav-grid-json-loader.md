@@ -9,12 +9,12 @@ Loads `navgrid.json` files exported from YAPL Studio or custom field tools into 
 import yapl.core.nav.NavGridJsonLoader;
 ```
 
+The grid is always `BLUE_WALL`. A file with no `grid` and no `obstacles` loads as an empty field, with no error.
+
 ## Factory methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `fromPath(Path path)` | `NavGrid` | Reads a `navgrid.json` file from disk (throws `IOException`) |
-| `fromString(String json)` | `NavGrid` | Parses a `navgrid.json` string directly |
+* **`fromPath(Path path)`** (`NavGrid`): Reads a `navgrid.json` file from disk (throws `IOException`).
+* **`fromString(String json)`** (`NavGrid`): Parses a `navgrid.json` string directly.
 
 ## Example
 

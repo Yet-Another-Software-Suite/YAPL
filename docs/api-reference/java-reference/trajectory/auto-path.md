@@ -4,11 +4,15 @@
 **Implements:** [TrajectorySource](trajectory-source.md)\
 **Javadoc:** [`AutoPath`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/AutoPath.html)
 
-Immutable autonomous path holding waypoints, time-indexed [TrajectorySample](trajectory-sample.md)s, [PathEvent](../events/path-event.md) triggers, cruise speed, and alliance flipping. If constructed with waypoints only, YAPL synthesizes smooth constant-cruise samples automatically.
+Immutable autonomous path holding waypoints, time-indexed [TrajectorySample](trajectory-sample.md)s, [PathEvent](../events/path-event.md) triggers, cruise speed, and alliance flipping. If constructed with waypoints only, YAPL makes samples along straight lines between them, at one constant speed.
 
 ```java
 import yapl.core.trajectory.AutoPath;
 ```
+
+{% hint style="warning" %}
+A path does not go around walls. The robot drives straight from each waypoint to the next, so place enough of them to keep those lines clear.
+{% endhint %}
 
 ## Constructor
 
@@ -24,14 +28,12 @@ public AutoPath(
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `name()` | `String` | Human-readable path name |
-| `waypoints()` | `List<Pose2d>` | Immutable boundary or control waypoints |
-| `samples()` | `List<TrajectorySample>` | Immutable dense trajectory samples |
-| `events()` | `List<PathEvent>` | Immutable list of path-synchronized events |
-| `cruiseSpeedMps()` | `double` | Default cruise speed in meters per second |
-| `withAllianceFlipper(AllianceFlipper flipper)` | `AutoPath` | Returns a copy using a custom `AllianceFlipper` |
-| `withEvents(List<PathEvent> updatedEvents)` | `AutoPath` | Returns a copy with replacement `PathEvent` triggers |
-| `totalTimeSeconds()` | `double` | Total trajectory duration in seconds |
-| `sampleAt(double timestampSeconds, boolean flipForRed)` | `Optional<TrajectorySample>` | Interpolates pose and velocity at `timestampSeconds` |
+* **`name()`** (`String`): Human-readable path name.
+* **`waypoints()`** (`List<Pose2d>`): Immutable boundary or control waypoints.
+* **`samples()`** (`List<TrajectorySample>`): Immutable dense trajectory samples.
+* **`events()`** (`List<PathEvent>`): Immutable list of path-synchronized events.
+* **`cruiseSpeedMps()`** (`double`): Default cruise speed in meters per second.
+* **`withAllianceFlipper(AllianceFlipper flipper)`** (`AutoPath`): Returns a copy that flips with `flipper` on Red. A path does not use the [MotionController](../core/motion-controller.md) flipper, so pass the same one here. The default is a `16.54` by `8.21` meter field, rotated.
+* **`withEvents(List<PathEvent> updatedEvents)`** (`AutoPath`): Returns a copy with replacement `PathEvent` triggers.
+* **`totalTimeSeconds()`** (`double`): Total trajectory duration in seconds.
+* **`sampleAt(double timestampSeconds, boolean flipForRed)`** (`Optional<TrajectorySample>`): Interpolates pose and velocity at `timestampSeconds`.

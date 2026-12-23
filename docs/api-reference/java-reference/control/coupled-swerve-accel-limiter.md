@@ -24,12 +24,10 @@ public CoupledSwerveAccelLimiter(Config config, double maxAngularAccelRadPerSec2
 
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `limit(ChassisVelocities desired, double dtSeconds)` | `ChassisVelocities` | Clamps acceleration of `desired` over `dtSeconds` |
-| `reset(double vxMps, double vyMps)` | `void` | Resets tracked linear velocity |
-| `reset(double vxMps, double vyMps, double omegaRadPerSec)` | `void` | Resets tracked linear and angular velocity |
-| `setXLockDefenseActive(boolean active)` / `isXLockDefenseActive()` | `void` / `boolean` | Toggles X-lock defensive braking state |
-| `maxTiltAccelMps2()` | `double` | Computed tip-over acceleration ceiling |
-| `maxSkidAccelMps2()` | `double` | Computed carpet-friction acceleration ceiling |
-| `maxMotorForwardAccelMps2(double currentSpeedMps)` | `double` | Remaining motor acceleration at `currentSpeedMps` |
+* **`limit(ChassisVelocities desired, double dtSeconds)`** (`ChassisVelocities`): Clamps acceleration of `desired` over `dtSeconds`.
+* **`reset(double vxMps, double vyMps)`** (`void`): Resets tracked linear velocity.
+* **`reset(double vxMps, double vyMps, double omegaRadPerSec)`** (`void`): Resets tracked linear and angular velocity.
+* **`setXLockDefenseActive(boolean active)` / `isXLockDefenseActive()`** (`void` / `boolean`): While active, `limit(...)` returns zero right away. It does not turn the wheels into an X.
+* **`maxTiltAccelMps2()`** (`double`): Computed tip-over acceleration ceiling.
+* **`maxSkidAccelMps2()`** (`double`): Computed carpet-friction acceleration ceiling.
+* **`maxMotorForwardAccelMps2(double currentSpeedMps)`** (`double`): Remaining motor acceleration at `currentSpeedMps`.

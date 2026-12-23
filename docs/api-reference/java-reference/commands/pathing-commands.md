@@ -24,14 +24,20 @@ import yapl.commands3.PathingCommands;
 * **`followAutoPath(MotionController controller, DriveInterface drive, Mechanism driveMechanism, AutoPath path)`** (`Command`): Follows an [`AutoPath`](../trajectory/auto-path.md) using [`AutoPlanConfig.defaults()`](../trajectory/auto-plan-config.md).
 * **`followAutoPath(MotionController controller, DriveInterface drive, Mechanism driveMechanism, AutoPath path, AutoPlanConfig config)`** (`Command`): Follows an [`AutoPath`](../trajectory/auto-path.md), fires [`EventTracker`](../events/event-tracker.md) callbacks through `config.onEvent()`, and stops at the end when `config.stopAtEnd()` is `true`.
 
-Every command clamps loop `dt` to `[0.001, 0.1]` seconds and calls `controller.cancel()` plus `drive.stop()` if canceled.
+Every command calls `drive.stop()` when it finishes. If it is canceled, it calls `controller.cancel()` first.
+
+## Events
+
+* A command started from an event is canceled when the path command ends.
+* `atRemainingDistance` and `atPose` events compare against Blue poses, so they do not fire at the right place on Red. Use `atProgress` or `atTime` there.
 
 ## Example (Commands v3)
 
 ```java
 AutoPlanConfig plan =
     AutoPlanConfig.builder()
-        .withOnEvent(namedCommands::trigger)
+        .withOnEvent(
+            name -> NamedCommands.create(name).ifPresent(Scheduler.getDefault()::schedule))
         .withStopAtEnd(true)
         .build();
 

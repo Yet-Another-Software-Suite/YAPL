@@ -9,7 +9,16 @@ import java.util.function.Supplier;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
-/** Hardware-agnostic swerve/holonomic drivetrain contract plugging into YAMS, YAGSL, or custom swerve. */
+/**
+ * Hardware-agnostic swerve/holonomic drivetrain contract plugging into YAMS, YAGSL, or custom swerve.
+ *
+ * <p>Both velocities are <b>field-relative</b>. Convert robot-relative drivetrain methods with
+ * {@code ChassisVelocities.toFieldRelative(heading)} and {@code toRobotRelative(heading)}.
+ *
+ * @param poseSupplier current field pose of the robot
+ * @param fieldSpeedsSupplier measured field-relative velocities
+ * @param fieldSpeedsConsumer drives the robot at the given field-relative velocities
+ */
 public record DriveInterface(
     Supplier<Pose2d> poseSupplier,
     Supplier<ChassisVelocities> fieldSpeedsSupplier,

@@ -22,11 +22,13 @@ public record DriveInterface(
 * **`fieldSpeedsSupplier`**: returns the robot's current field-relative `ChassisVelocities`. Must not be `null`.
 * **`fieldSpeedsConsumer`**: applies commanded field-relative `ChassisVelocities` to the drivetrain. Must not be `null`.
 
+{% hint style="warning" %}
+Both speeds are **field-relative**. If your drivetrain only has robot-relative methods, convert with `toFieldRelative(heading)` and `toRobotRelative(heading)`. See [Move to your real drivetrain](../../../documentation/tutorials/first-auto-path/step-4-simulate-and-advantagescope.md#move-to-your-real-drivetrain).
+{% endhint %}
+
 ## Methods
 
-| Method | Returns | Description |
-| --- | --- | --- |
-| `stop()` | `void` | Sends zero `ChassisVelocities(0, 0, 0)` to `fieldSpeedsConsumer` |
+* **`stop()`** (`void`): Sends zero `ChassisVelocities(0, 0, 0)` to `fieldSpeedsConsumer`.
 
 ## Example
 

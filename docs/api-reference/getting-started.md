@@ -1,76 +1,82 @@
 # Getting started
 
-Install YAPL using one of the two mutually exclusive vendordep JSON URLs below. Both pull `yapl-core` automatically.
+1. Add YAPL to your robot project: [Install YAPL](../documentation/tutorials/install-yapl.md).
+2. Create a controller and a command, as shown below. For the same code step by step, with a simulated robot, follow [Your First Auto Path](../documentation/tutorials/first-auto-path/README.md).
 
-## Vendordep URLs
-
-* **Commands v3 (recommended for WPILib 2027 SystemCore):** `https://cdn.yassrobotics.com/yapl_commands3.json`
-* **Commands v2 (legacy `SubsystemBase` projects):** `https://cdn.yassrobotics.com/yapl_commands2.json`
-
-Do not install both JSON files in the same robot project. Each vendordep declares `conflictsWith` against the other so Gradle catches accidental mixing at build time.
-
-## Install in VS Code
-
-1. Open the WPILib Command Palette (`Ctrl+Shift+P`).
-2. Run **WPILib: Manage Vendor Libraries** -> **Install new libraries (online)**.
-3. Paste the URL matching your command framework and press Enter.
-4. Run `./gradlew compileJava` to confirm Gradle resolves `yapl-core` and your command module.
-
-## Minimal setup (Commands v3)
+## Create a controller
 
 ```java
 package first.robot;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import java.nio.file.Path;
-import org.wpilib.command3.Command;
-import org.wpilib.command3.Mechanism;
-import org.wpilib.driverstation.DriverStation;
-import yapl.commands3.PathingCommands;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
 import yapl.core.AllianceFlipper;
-import yapl.core.DriveInterface;
-import yapl.core.MotionConstraints;
 import yapl.core.MotionController;
 import yapl.core.control.PolarDriveToPose;
 import yapl.core.control.PolylineFollower;
 import yapl.core.nav.BitSetThetaStarPathfinder;
 import yapl.core.nav.NavGrid;
-import yapl.core.nav.NavGridJsonLoader;
 import yapl.core.safety.CbfObstacleFilter;
 import yapl.core.telemetry.TelemetryVerbosity;
 
-public class PathingSetup {
-  private final MotionController controller;
+public final class YaplFactory {
+  private static final double FIELD_LENGTH_METERS = 16.54;
+  private static final double FIELD_WIDTH_METERS = 8.07;
+  private static final double CELL_SIZE_METERS = 0.10;
 
-  public PathingSetup(Path navGridPath) throws Exception {
-    NavGrid grid = NavGridJsonLoader.fromPath(navGridPath);
-    controller =
+  // Placeholder: half the diagonal of a 0.80 m square robot, plus 0.05 m of margin.
+  private static final double INFLATION_METERS = Math.hypot(0.40, 0.40) + 0.05;
+
+  private YaplFactory() {}
+
+  public static NavGrid createNavGrid() {
+    var navGrid = new NavGrid(FIELD_LENGTH_METERS, FIELD_WIDTH_METERS, CELL_SIZE_METERS);
+    // Placeholder wall on the Blue half, and its rotated twin on the Red half.
+    navGrid.addStaticRect(4.0, 3.0, 5.0, 5.0, INFLATION_METERS);
+    navGrid.addStaticRect(11.54, 3.07, 12.54, 5.07, INFLATION_METERS);
+    return navGrid;
+  }
+
+  public static MotionController createController() {
+    var controller =
         new MotionController(
-                new BitSetThetaStarPathfinder(grid),
+                new BitSetThetaStarPathfinder(createNavGrid()),
                 PolylineFollower.defaultSwerve(),
                 PolarDriveToPose.defaultSwerve(),
                 CbfObstacleFilter.defaultFilter(),
-                new AllianceFlipper(16.54, 8.21, AllianceFlipper.FlipMode.ROTATIONAL_180),
-                () ->
-                    DriverStation.getAlliance()
-                        .map(a -> a == DriverStation.Alliance.Red)
-                        .orElse(false))
-            .withTelemetry("YAPL", TelemetryVerbosity.MID);
+                new AllianceFlipper(
+                    FIELD_LENGTH_METERS,
+                    FIELD_WIDTH_METERS,
+                    AllianceFlipper.FlipMode.ROTATIONAL_180),
+                YaplFactory::isRedAlliance)
+            .withTelemetry("YAPL", TelemetryVerbosity.HIGH);
     controller.warmup();
+    return controller;
   }
 
-  public Command goToGoal(DriveInterface drive, Mechanism driveMechanism) {
-    Pose2d goal = new Pose2d(6.0, 4.0, Rotation2d.fromDegrees(180));
-    return PathingCommands.pathfindToPose(
-        controller, drive, driveMechanism, goal, MotionConstraints.defaultSwerve());
+  private static boolean isRedAlliance() {
+    return MatchState.getAlliance().filter(alliance -> alliance == Alliance.RED).isPresent();
   }
 }
 ```
 
-Call `controller.updateTelemetry()` once per loop in `robotPeriodic()` so NetworkTables and DataLog stay current.
+The field, wall and robot sizes are placeholders. Change them to match yours.
 
-## Next steps
+## Create a command
 
-* Browse the [Java reference overview](java-reference/java.md) for every public class and method.
-* Open the [Javadoc](https://javadocs.yassrobotics.com/yapl/) for full parameter and exception details.
+```java
+Command toGoal =
+    PathingCommands.pathfindToPose(
+        controller, yaplDrive, driveMechanism, blueGoal, MotionConstraints.defaultSwerve());
+```
+
+* **`controller`**: the [MotionController](java-reference/core/motion-controller.md) from above.
+* **`yaplDrive`**: a [DriveInterface](java-reference/core/drive-interface.md) for your drivetrain, with field-relative speeds.
+* **`driveMechanism`**: the Commands v3 `Mechanism` (or v2 `Subsystem`) that owns the drivetrain.
+* **`blueGoal`**: a `Pose2d` written for the Blue alliance.
+
+Call `controller.updateTelemetry()` once per loop in `robotPeriodic()`.
+
+## Find a class
+
+[Java reference](java-reference/java.md) lists every class.
