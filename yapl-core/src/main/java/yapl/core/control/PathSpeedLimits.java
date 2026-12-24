@@ -29,6 +29,16 @@ public final class PathSpeedLimits {
 
   private static final double MIN_SEGMENT_METERS = 1e-6;
 
+  /** Points closer together than this, in meters, count as one point. */
+  private static final double SAME_POINT_METERS = 0.01;
+
+  /**
+   * How far to each side of a point to look, in meters, when points are close together. A corner
+   * drawn as many small bends turns little at each one, and rounded coordinates make neighbors look
+   * bent when the path is not.
+   */
+  private static final double CURVE_SPAN_METERS = 0.1;
+
   private PathSpeedLimits() {}
 
   /**
@@ -82,6 +92,71 @@ public final class PathSpeedLimits {
   }
 
   /**
+   * The highest speed at which the robot can pass {@code points.get(index)}. Unlike {@link
+   * #cornerSpeed}, it looks past repeated points, and it also limits curves drawn as many small
+   * bends, so the turn takes no more than {@code accelMps2} of sideways acceleration.
+   *
+   * @param points the polyline
+   * @param index index of the point; the first and last points are not corners
+   * @param maxSpeedMps the robot's top speed, in m/s
+   * @param accelMps2 the robot's acceleration limit, in m/s^2
+   * @return the speed limit, in m/s (between 0 and {@code maxSpeedMps})
+   */
+  public static double cornerSpeedAt(
+      List<Translation2d> points, int index, double maxSpeedMps, double accelMps2) {
+    Translation2d corner = points.get(index);
+    int before = neighbor(points, index, -1, SAME_POINT_METERS);
+    int after = neighbor(points, index, 1, SAME_POINT_METERS);
+    if (before < 0 || after < 0) {
+      return maxSpeedMps;
+    }
+    double limit =
+        cornerSpeed(points.get(before), corner, points.get(after), maxSpeedMps, accelMps2);
+
+    int farBefore = neighbor(points, index, -1, CURVE_SPAN_METERS);
+    int farAfter = neighbor(points, index, 1, CURVE_SPAN_METERS);
+    if (farBefore < 0 || farAfter < 0) {
+      return limit;
+    }
+    Translation2d a = points.get(farBefore);
+    Translation2d b = points.get(farAfter);
+    if (farBefore != before || farAfter != after) {
+      limit = Math.min(limit, cornerSpeed(a, corner, b, maxSpeedMps, accelMps2));
+    }
+    return Math.min(limit, curveSpeed(a, corner, b, accelMps2));
+  }
+
+  /** The nearest point in direction {@code step} at least {@code distance} away, or -1. */
+  private static int neighbor(List<Translation2d> points, int index, int step, double distance) {
+    Translation2d from = points.get(index);
+    for (int i = index + step; i >= 0 && i < points.size(); i += step) {
+      if (from.getDistance(points.get(i)) >= distance) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /** The speed that needs {@code accelMps2} sideways on the circle through the three points. */
+  private static double curveSpeed(
+      Translation2d a, Translation2d corner, Translation2d b, double accelMps2) {
+    double inX = corner.getX() - a.getX();
+    double inY = corner.getY() - a.getY();
+    double outX = b.getX() - corner.getX();
+    double outY = b.getY() - corner.getY();
+    double cross = Math.abs(inX * outY - inY * outX);
+    if (cross < 1e-9) {
+      return Double.POSITIVE_INFINITY;
+    }
+    double radius =
+        Math.hypot(inX, inY) * Math.hypot(outX, outY) * a.getDistance(b) / (2.0 * cross);
+    // At this radius the speed is the same as for turning straight back (cornerSpeed at 180
+    // degrees). That fits inside the tolerance, so nothing needs to be slower.
+    radius = Math.max(radius, CORNER_TOLERANCE_METERS / 2.0);
+    return Math.sqrt(Math.max(0.0, accelMps2) * radius);
+  }
+
+  /**
    * The speed limit at {@code position}, heading for {@code points.get(nextIndex)}: low enough to
    * brake for every corner still ahead and to stop at the last point.
    *
@@ -106,10 +181,7 @@ public final class PathSpeedLimits {
     double distance = position.getDistance(points.get(nextIndex));
     for (int i = nextIndex; i < points.size(); i++) {
       double endSpeed =
-          i == points.size() - 1
-              ? 0.0
-              : cornerSpeed(
-                  points.get(i - 1), points.get(i), points.get(i + 1), maxSpeedMps, accelMps2);
+          i == points.size() - 1 ? 0.0 : cornerSpeedAt(points, i, maxSpeedMps, accelMps2);
       double brakeDistance =
           i == points.size() - 1 ? distance : Math.max(0.0, distance - cornerLeadMeters);
       limit =

@@ -18,4 +18,5 @@ import yapl.core.control.PathSpeedLimits;
 
 * **`brakingSpeed(double endSpeedMps, double distanceMeters, double accelMps2)`** (`double`): the fastest speed that can still slow to `endSpeedMps` within `distanceMeters`.
 * **`cornerSpeed(Translation2d a, Translation2d corner, Translation2d b, double maxSpeedMps, double accelMps2)`** (`double`): the fastest speed for turning from `a -> corner` onto `corner -> b`. Full speed on a straight line, slower for sharper turns.
+* **`cornerSpeedAt(List<Translation2d> points, int index, double maxSpeedMps, double accelMps2)`** (`double`): the fastest speed at `points.get(index)`. It skips repeated points, and it also slows down for a curve drawn as many small bends.
 * **`speedLimit(List<Translation2d> points, int nextIndex, Translation2d position, double maxSpeedMps, double accelMps2, double cornerLeadMeters)`** (`double`): the speed limit at `position`, low enough to brake for every corner ahead and to stop at the last point.

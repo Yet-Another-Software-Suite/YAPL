@@ -230,7 +230,7 @@ public final class AutoPath implements TrajectorySource {
   /**
    * Times the waypoints like a robot would drive them: speeding up from rest at {@code accelMps2},
    * never faster than {@code cruiseSpeedMps}, slowing for each corner (see {@link
-   * PathSpeedLimits#cornerSpeed}) and stopping at the last waypoint. Heading changes are spread over
+   * PathSpeedLimits#cornerSpeedAt}) and stopping at the last waypoint. Heading changes are spread over
    * each segment, at no more than half a turn per second.
    */
   private static List<TrajectorySample> synthesizeSamples(
@@ -248,17 +248,13 @@ public final class AutoPath implements TrajectorySource {
           Math.abs(wrapAngle(b.getRotation().getRadians() - a.getRotation().getRadians()));
       cap[i] = dTheta > 1e-9 ? Math.min(cruiseSpeedMps, len[i] * Math.PI / dTheta) : cruiseSpeedMps;
     }
+    List<Translation2d> points = waypoints.stream().map(Pose2d::getTranslation).toList();
     double[] v = new double[n];
     for (int i = 1; i < n - 1; i++) {
       v[i] =
           Math.min(
               Math.min(cap[i - 1], cap[i]),
-              PathSpeedLimits.cornerSpeed(
-                  waypoints.get(i - 1).getTranslation(),
-                  waypoints.get(i).getTranslation(),
-                  waypoints.get(i + 1).getTranslation(),
-                  cruiseSpeedMps,
-                  accelMps2));
+              PathSpeedLimits.cornerSpeedAt(points, i, cruiseSpeedMps, accelMps2));
     }
     for (int i = 1; i < n; i++) {
       v[i] = Math.min(v[i], PathSpeedLimits.brakingSpeed(v[i - 1], len[i - 1], accelMps2));
