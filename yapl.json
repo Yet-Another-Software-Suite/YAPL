@@ -2,7 +2,7 @@
   "fileName": "yapl.json",
   "name": "Yet Another Pathing Library",
   "version": "${version}",
-  "wpilibYear": "2027_alpha7",
+  "wpilibVersion": "2027.1-1",
   "uuid": "${uuid}",
   "mavenUrls": [
     "https://yet-another-software-suite.github.io/YAPL/releases",
