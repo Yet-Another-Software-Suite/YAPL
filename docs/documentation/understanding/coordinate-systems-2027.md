@@ -1,11 +1,11 @@
 ---
 icon: compass
-description: Where (0, 0) is on the field in 2026, where it moves in 2027, and what YAPL uses.
+description: Where (0, 0) is on the field in 2027, where it was in 2026, and how to convert old poses.
 ---
 
 # WPILib 2027 Coordinate System
 
-Every pose is measured from a starting point on the field, called the **origin**. For the 2027 game, WPILib moves it. This page explains the change and what it means for your YAPL code.
+Every pose is measured from a starting point on the field, called the **origin**. WPILib moved it for 2027, starting with `2027.1-1.0-beta`. This page explains the change and what it means for your YAPL code.
 
 ## The two systems
 
@@ -16,18 +16,37 @@ Every pose is measured from a starting point on the field, called the **origin**
 
 These stay the same in both: `+Y` is to the left when you look along `+X`, and turning counterclockwise is positive.
 
-## What YAPL uses today
+## What YAPL uses
+
+**YAPL uses `CENTER_RED` everywhere by default:** `NavGrid`, `AllianceFlipper`, `AutoPath`, `PathImporter` and YAPL Studio. Write your poses that way, and make sure your drivetrain's pose estimator uses it too.
 
 {% hint style="warning" %}
-**Write your poses in `BLUE_WALL` for now.** When the 2027 game is released, all of YAPL moves to `CENTER_RED`: `NavGrid`, `AllianceFlipper`, `AutoPath` and YAPL Studio.
+**Don't mix the two in one robot program.** A `BLUE_WALL` pose used as a `CENTER_RED` one sends the robot to the wrong place. YAPL can't tell the difference from the numbers.
 {% endhint %}
 
-Only some classes understand `CENTER_RED` already:
+## Files from older tools
 
-* **Ready:** [`FieldCoordinateSystem`](../../api-reference/java-reference/core/field-coordinate-system.md), which converts poses, and [`NavGrid`](../../api-reference/java-reference/nav/nav-grid.md), when you pass it to the constructor.
-* **`BLUE_WALL` only:** [`AllianceFlipper`](../../api-reference/java-reference/core/alliance-flipper.md), [`NavGridJsonLoader`](../../api-reference/java-reference/nav/nav-grid-json-loader.md), [`DynamicPathFollower`](../../api-reference/java-reference/nav/dynamic-path-follower.md) and YAPL Studio.
+A path or map file can say which system it uses, in a field at the top level:
 
-Don't mix the two in one robot program.
+```json
+{ "fieldCoordinateSystem": "CENTER_RED" }
+```
+
+* **With the field:** YAPL uses what it says. YAPL Studio always writes it.
+* **Without it:** YAPL reads the file as `BLUE_WALL` and converts it for you. That fits files from 2026 tools.
+* **The tool uses the new origin but writes no field:** say so when you load it, with `FieldCoordinateSystem.CENTER_RED` as the last argument of [`importPath`](../../api-reference/java-reference/trajectory/path-importer.md).
+
+## Update code from an older YAPL
+
+Poses and walls typed in Java are not converted. For each one, on a 16.541 m by 8.069 m field:
+
+* `x` becomes `8.2705 - x`, and `y` becomes `4.0345 - y`.
+* The heading turns by 180 degrees.
+* Speeds along the field change sign. Spin stays the same.
+
+For a wall, convert both corners. The old maximum becomes the new minimum.
+
+To keep the old origin instead, pass `FieldCoordinateSystem.BLUE_WALL` as the last argument of both `new NavGrid(...)` and `new AllianceFlipper(...)`. Give the same flipper to every `AutoPath`.
 
 ## Convert a pose
 
@@ -45,4 +64,4 @@ The last two numbers are the field's length and width in meters. `centerRedToBlu
 
 ## Why the change helps
 
-With the origin in the center, flipping between alliances no longer needs the field size. On a rotated field, (x, y) becomes (-x, -y). A wrong field width can't move your Red poses anymore.
+With the origin in the center, flipping between alliances does not depend on the field size. On a rotated field, (x, y) becomes (-x, -y). A wrong field width can't move your Red poses anymore.

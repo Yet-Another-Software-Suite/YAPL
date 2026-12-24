@@ -10,17 +10,16 @@ import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 
 /**
- * Field coordinate system conventions supported by YAPL during the 2026-to-2027 SystemCore
- * transition.
+ * Field coordinate systems supported by YAPL.
  *
- * <p><b>2027 Transition Notice:</b> {@link #BLUE_WALL} is supported natively for legacy 2026
- * REBUILT testing. Once the 2027 FRC game is released, all of YAPL (core library, {@code NavGrid},
- * {@code AllianceFlipper}, {@code AutoPath}, and YAPL Studio) will be updated to use {@link
- * #CENTER_RED} exclusively.
+ * <p>{@link #CENTER_RED} is the WPILib 2027 field origin and the default for {@code NavGrid},
+ * {@code AllianceFlipper}, {@code AutoPath}, {@code PathImporter}, and YAPL Studio. {@link
+ * #BLUE_WALL} is the 2023-2026 origin. Pass it to a constructor to keep using it. All parts of one
+ * robot program must use the same system, including the pose estimator.
  */
 public enum FieldCoordinateSystem {
   /**
-   * WPILib 2027 SystemCore unified FRC/FTC standard: origin {@code (0, 0)} at the center of the
+   * WPILib 2027 SystemCore unified FRC/FTC standard and YAPL's default: origin {@code (0, 0)} at the center of the
    * field, {@code +X} facing away from the Red alliance wall toward Blue, {@code +Y} to the left
    * (NWU), and counter-clockwise positive rotation.
    */
@@ -29,9 +28,42 @@ public enum FieldCoordinateSystem {
   /**
    * Legacy FRC 2023-2026 standard: origin {@code (0, 0)} at the rightmost corner of the Blue
    * alliance wall, {@code +X} facing away from Blue toward Red, {@code +Y} to the left (NWU), and
-   * counter-clockwise positive rotation. Retained for legacy 2026 testing until 2027 kickoff.
+   * counter-clockwise positive rotation.
    */
   BLUE_WALL;
+
+  /**
+   * Root-level key that names the coordinate system of a YAPL JSON file. The value is {@code
+   * "CENTER_RED"} or {@code "BLUE_WALL"}.
+   */
+  public static final String JSON_KEY = "fieldCoordinateSystem";
+
+  /**
+   * Returns the coordinate system a JSON file was written in.
+   *
+   * @param marker value of {@link #JSON_KEY} in the file, or {@code null} if the file has none
+   * @param stated system given by the caller, or {@code null} if the caller gave none
+   * @return the marked or stated system, or {@link #BLUE_WALL} when there is neither, because files
+   *     without a marker come from tools that use the 2023-2026 origin
+   * @throws IllegalArgumentException if the marker is not a known system or contradicts {@code
+   *     stated}
+   */
+  public static FieldCoordinateSystem resolveFileSystem(
+      Object marker, FieldCoordinateSystem stated) {
+    if (marker == null) {
+      return stated != null ? stated : BLUE_WALL;
+    }
+    for (FieldCoordinateSystem system : values()) {
+      if (system.name().equals(marker)) {
+        if (stated != null && stated != system) {
+          throw new IllegalArgumentException(
+              "File is marked " + system + " but was loaded as " + stated);
+        }
+        return system;
+      }
+    }
+    throw new IllegalArgumentException("Unknown " + JSON_KEY + " in file: " + marker);
+  }
 
   /**
    * Converts a point from legacy {@link #BLUE_WALL} to WPILib 2027 {@link #CENTER_RED}.

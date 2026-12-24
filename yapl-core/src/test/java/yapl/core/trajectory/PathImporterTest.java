@@ -54,9 +54,9 @@ class PathImporterTest {
     assertEquals(1.0, path.totalTimeSeconds(), 1e-3);
 
     TrajectorySample mid = path.sampleAt(0.5, false).orElseThrow();
-    assertEquals(4.0, mid.pose().getX(), 1e-2);
-    assertEquals(4.0, mid.pose().getY(), 1e-2);
-    assertEquals(45.0, mid.pose().getRotation().getDegrees(), 1.0);
+    assertEquals(8.2705 - 4.0, mid.pose().getX(), 1e-2);
+    assertEquals(4.0345 - 4.0, mid.pose().getY(), 1e-2);
+    assertEquals(-135.0, mid.pose().getRotation().getDegrees(), 1.0);
   }
 
   @Test
@@ -79,13 +79,13 @@ class PathImporterTest {
     assertEquals(1.0, path.totalTimeSeconds(), 1e-6);
 
     TrajectorySample blueMid = path.sampleAt(0.5, false).orElseThrow();
-    assertEquals(3.0, blueMid.pose().getX(), 1e-6);
-    assertEquals(2.0, blueMid.fieldVelocities().vx, 1e-6);
+    assertEquals(8.2705 - 3.0, blueMid.pose().getX(), 1e-6);
+    assertEquals(-2.0, blueMid.fieldVelocities().vx, 1e-6);
 
     TrajectorySample redMid = path.sampleAt(0.5, true).orElseThrow();
-    assertEquals(16.541 - 3.0, redMid.pose().getX(), 1e-6);
-    assertEquals(8.069 - 2.0, redMid.pose().getY(), 1e-6);
-    assertEquals(-2.0, redMid.fieldVelocities().vx, 1e-6);
+    assertEquals(-(8.2705 - 3.0), redMid.pose().getX(), 1e-6);
+    assertEquals(-(4.0345 - 2.0), redMid.pose().getY(), 1e-6);
+    assertEquals(2.0, redMid.fieldVelocities().vx, 1e-6);
   }
 
   @Test
@@ -105,8 +105,8 @@ class PathImporterTest {
 
     AutoPath path = PathImporter.importPathJson(json, "AnchorPath");
     assertEquals("AnchorPath", path.name());
-    assertEquals(15.0, path.waypoints().get(0).getRotation().getDegrees(), 1e-6);
-    assertEquals(-45.0, path.waypoints().get(1).getRotation().getDegrees(), 1e-6);
+    assertEquals(-165.0, path.waypoints().get(0).getRotation().getDegrees(), 1e-6);
+    assertEquals(135.0, path.waypoints().get(1).getRotation().getDegrees(), 1e-6);
     assertEquals(1.0, path.totalTimeSeconds(), 1e-3);
   }
 
@@ -133,14 +133,14 @@ class PathImporterTest {
                 Optional.of(
                     new TrajectorySample(
                         t,
-                        new Pose2d(3.0, 2.5, new Rotation2d()),
-                        new ChassisVelocities(1.5, 0.5, 0.2))));
+                        new Pose2d(5.27, 1.605, Rotation2d.fromDegrees(180.0)),
+                        new ChassisVelocities(-1.5, -0.5, 0.2))));
 
     TrajectorySample red = src.sampleAt(0.5, true).orElseThrow();
-    assertEquals(16.54 - 3.0, red.pose().getX(), 1e-6);
-    assertEquals(2.5, red.pose().getY(), 1e-6);
-    assertEquals(-1.5, red.fieldVelocities().vx, 1e-6);
-    assertEquals(0.5, red.fieldVelocities().vy, 1e-6);
+    assertEquals(-5.27, red.pose().getX(), 1e-6);
+    assertEquals(1.605, red.pose().getY(), 1e-6);
+    assertEquals(1.5, red.fieldVelocities().vx, 1e-6);
+    assertEquals(-0.5, red.fieldVelocities().vy, 1e-6);
     assertEquals(-0.2, red.fieldVelocities().omega, 1e-6);
   }
 

@@ -3,23 +3,27 @@
 **Package:** `yapl.core.trajectory`\
 **Javadoc:** [`PathImporter`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/PathImporter.html)
 
-Path importer for **PathPlanner** (`.path`), **BLine** (2027 `path_elements` JSON), **Choreo** (`.traj`) and plain JSON files. It works out the format by itself. It also builds [AutoPath](auto-path.md) instances from waypoint lists or wraps external blue-origin samplers.
+Path importer for **PathPlanner** (`.path`), **BLine** (2027 `path_elements` JSON), **Choreo** (`.traj`) and plain JSON files. It works out the format by itself. It also builds [AutoPath](auto-path.md) instances from waypoint lists or wraps your own Blue-alliance samplers.
 
 ```java
 import yapl.core.trajectory.PathImporter;
 ```
 
+Imported paths are always `CENTER_RED`. A file can name its own coordinate system in a top-level `fieldCoordinateSystem` field. A file without it is read as `BLUE_WALL`, and its poses, velocities and event positions are converted for a `16.541` by `8.069` meter field.
+
 ## Methods
 
 * **`importPath(Path jsonFile)`** (`AutoPath`): Loads and auto-detects a PathPlanner, BLine, Choreo or plain JSON file (`DEFAULT_CRUISE_SPEED_MPS = 3.5`).
 * **`importPath(Path jsonFile, double defaultCruiseSpeedMps)`** (`AutoPath`): Loads and auto-detects a path JSON file using a custom fallback cruise speed.
+* **`importPath(Path jsonFile, double defaultCruiseSpeedMps, FieldCoordinateSystem fileSystem)`** (`AutoPath`): Same, for a file written in `fileSystem`. `CENTER_RED` files are not converted. Throws `IllegalArgumentException` if the file names a different system.
 * **`importPathJson(String json, String fallbackName)`** (`AutoPath`): Parses raw JSON text using the default `3.5 m/s` fallback cruise speed.
 * **`importPathJson(String json, String fallbackName, double defaultCruiseSpeedMps)`** (`AutoPath`): Parses raw JSON text with a custom fallback cruise speed.
+* **`importPathJson(String json, String fallbackName, double defaultCruiseSpeedMps, FieldCoordinateSystem fileSystem)`** (`AutoPath`): Same, for JSON written in `fileSystem`.
 * **`fromBLineJson(String json, String fallbackName)`** (`AutoPath`): Parses BLine-Lib 2027 `path_elements[]` JSON (`translation`, `waypoint`, `rotation`, `event_trigger`, and `constraints.max_velocity_meters_per_sec`) using the default cruise speed fallback.
 * **`fromBLineJson(String json, String fallbackName, double defaultCruiseSpeedMps)`** (`AutoPath`): Parses BLine-Lib 2027 `path_elements[]` JSON with a custom fallback cruise speed.
-* **`fromWaypoints(String name, List<Pose2d> waypoints, double cruiseSpeedMps)`** (`AutoPath`): Builds an `AutoPath` directly from waypoints.
+* **`fromWaypoints(String name, List<Pose2d> waypoints, double cruiseSpeedMps)`** (`AutoPath`): Builds an `AutoPath` directly from `CENTER_RED` waypoints.
 * **`fromWaypoints(String name, List<Pose2d> waypoints, double cruiseSpeedMps, List<PathEvent> events)`** (`AutoPath`): Builds an `AutoPath` with attached [`PathEvent`](../events/path-event.md) triggers.
-* **`fromBlueOriginSampler(double totalTimeSeconds, AllianceFlipper flipper, DoubleFunction<Optional<TrajectorySample>> sampler)`** (`TrajectorySource`): Wraps your own Blue-side sampler, and flips it on Red.
+* **`fromBlueOriginSampler(double totalTimeSeconds, AllianceFlipper flipper, DoubleFunction<Optional<TrajectorySample>> sampler)`** (`TrajectorySource`): Wraps your own Blue-alliance sampler, and flips it on Red. Samples are not converted: they must use the coordinate system of `flipper`, which is `CENTER_RED` by default.
 
 ## What it does not read
 

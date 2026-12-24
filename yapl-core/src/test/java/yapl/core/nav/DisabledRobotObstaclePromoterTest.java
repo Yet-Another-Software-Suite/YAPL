@@ -19,19 +19,19 @@ class DisabledRobotObstaclePromoterTest {
     DisabledRobotObstaclePromoter promoter = new DisabledRobotObstaclePromoter(0.45, 0.10);
 
     DisabledRobotObstaclePromoter.PromotedObstacle obs =
-        promoter.promote("opp-254", new Translation2d(5.0, 4.0), 0.45);
+        promoter.promote("opp-254", new Translation2d(0.0, 0.0), 0.45);
     assertEquals(1.00, obs.inflatedRadiusMeters(), 1e-9);
 
     grid.clearDynamicObstacles();
     promoter.stampIntoNavGrid(grid);
-    assertTrue(grid.isBlocked(grid.worldToCol(5.0), grid.worldToRow(4.0)));
-    assertTrue(grid.isBlocked(grid.worldToCol(5.8), grid.worldToRow(4.0)));
-    assertFalse(grid.isBlocked(grid.worldToCol(8.0), grid.worldToRow(4.0)));
+    assertTrue(grid.isBlocked(grid.worldToCol(0.0), grid.worldToRow(0.0)));
+    assertTrue(grid.isBlocked(grid.worldToCol(-0.8), grid.worldToRow(0.0)));
+    assertFalse(grid.isBlocked(grid.worldToCol(-3.0), grid.worldToRow(0.0)));
 
     assertTrue(promoter.demote("opp-254"));
     grid.clearDynamicObstacles();
     promoter.stampIntoNavGrid(grid);
-    assertFalse(grid.isBlocked(grid.worldToCol(5.0), grid.worldToRow(4.0)));
+    assertFalse(grid.isBlocked(grid.worldToCol(0.0), grid.worldToRow(0.0)));
   }
 
   @Test

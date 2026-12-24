@@ -3,7 +3,7 @@
 **Package:** `yapl.core`\
 **Javadoc:** [`AllianceFlipper`](https://javadocs.yassrobotics.com/yapl/yapl/core/AllianceFlipper.html)
 
-Converts blue-origin field coordinates to red-alliance coordinates by rotating or mirroring the field.
+Converts Blue-alliance poses to Red-alliance poses by rotating or mirroring the field.
 
 ```java
 import static org.wpilib.units.Units.Meters;
@@ -16,8 +16,10 @@ import yapl.core.AllianceFlipper.FlipMode;
 
 * **`AllianceFlipper(Distance fieldLength, Distance fieldWidth, FlipMode mode)`**: Creates a flipper from strongly typed WPILib `Distance` dimensions.
 * **`AllianceFlipper(double fieldLengthMeters, double fieldWidthMeters, FlipMode mode)`**: Creates a flipper from raw meter values (for example `16.541`, `8.069`).
+* **`AllianceFlipper(Distance fieldLength, Distance fieldWidth, FlipMode mode, FieldCoordinateSystem coordinateSystem)`**: Same, for poses in `coordinateSystem`.
+* **`AllianceFlipper(double fieldLengthMeters, double fieldWidthMeters, FlipMode mode, FieldCoordinateSystem coordinateSystem)`**: Same, for poses in `coordinateSystem`.
 
-All poses are measured from the Blue corner (`BLUE_WALL`).
+Poses are `CENTER_RED` unless you pass another [FieldCoordinateSystem](field-coordinate-system.md). In `CENTER_RED` the result does not depend on the field size.
 
 ## Flip modes (`FlipMode`)
 
@@ -36,3 +38,4 @@ All poses are measured from the Blue corner (`BLUE_WALL`).
 * **`getFieldLengthMeters()`** (`double`): Returns the configured field length in meters.
 * **`getFieldWidthMeters()`** (`double`): Returns the configured field width in meters.
 * **`getMode()`** (`FlipMode`): Returns the configured symmetry mode.
+* **`getCoordinateSystem()`** (`FieldCoordinateSystem`): Returns the coordinate system of the poses.

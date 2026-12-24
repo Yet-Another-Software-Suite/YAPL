@@ -26,12 +26,11 @@ public final class NavGrid {
   private final BitSet dynamicBlocked;
 
   /**
-   * Creates a legacy {@link FieldCoordinateSystem#BLUE_WALL} navigation grid covering {@code [0, L]
-   * x [0, W]} for 2026 REBUILT testing. YAPL will default exclusively to {@link
-   * FieldCoordinateSystem#CENTER_RED} once the 2027 game is released.
+   * Creates a {@link FieldCoordinateSystem#CENTER_RED} navigation grid covering {@code [-L/2, +L/2]
+   * x [-W/2, +W/2]}.
    */
   public NavGrid(double fieldLengthMeters, double fieldWidthMeters, double cellSizeMeters) {
-    this(fieldLengthMeters, fieldWidthMeters, cellSizeMeters, FieldCoordinateSystem.BLUE_WALL);
+    this(fieldLengthMeters, fieldWidthMeters, cellSizeMeters, FieldCoordinateSystem.CENTER_RED);
   }
 
   /**
@@ -63,6 +62,38 @@ public final class NavGrid {
     this.rows = (int) Math.ceil(fieldWidthMeters / cellSizeMeters);
     this.staticBlocked = new BitSet(cols * rows);
     this.dynamicBlocked = new BitSet(cols * rows);
+  }
+
+  /** Creates a {@code CENTER_RED} grid with the cells of a {@code BLUE_WALL} grid turned around. */
+  private NavGrid(NavGrid blueWall) {
+    this.fieldLengthMeters = blueWall.fieldLengthMeters;
+    this.fieldWidthMeters = blueWall.fieldWidthMeters;
+    this.cellSizeMeters = blueWall.cellSizeMeters;
+    this.coordinateSystem = FieldCoordinateSystem.CENTER_RED;
+    this.cols = blueWall.cols;
+    this.rows = blueWall.rows;
+    this.originXMeters = 0.5 * fieldLengthMeters - cols * cellSizeMeters;
+    this.originYMeters = 0.5 * fieldWidthMeters - rows * cellSizeMeters;
+    int cells = cols * rows;
+    this.staticBlocked = new BitSet(cells);
+    this.dynamicBlocked = new BitSet(cells);
+    for (int i = blueWall.staticBlocked.nextSetBit(0);
+        i >= 0;
+        i = blueWall.staticBlocked.nextSetBit(i + 1)) {
+      staticBlocked.set(cells - 1 - i);
+    }
+  }
+
+  /**
+   * Returns the static cells of this {@code BLUE_WALL} grid in {@code CENTER_RED}. Every cell covers
+   * exactly the same part of the field as before. When the field is not a whole number of cells, the
+   * partial cells therefore stay at the Red wall and the origin is slightly outside {@code -L/2}.
+   */
+  NavGrid blueWallToCenterRed() {
+    if (coordinateSystem != FieldCoordinateSystem.BLUE_WALL) {
+      throw new IllegalStateException("Grid is already " + coordinateSystem);
+    }
+    return new NavGrid(this);
   }
 
   public void setStaticCell(int col, int row, boolean blocked) {
@@ -311,10 +342,12 @@ public final class NavGrid {
     return coordinateSystem;
   }
 
+  /** Returns the X coordinate of the low edge of column 0. */
   public double getOriginXMeters() {
     return originXMeters;
   }
 
+  /** Returns the Y coordinate of the low edge of row 0. */
   public double getOriginYMeters() {
     return originYMeters;
   }

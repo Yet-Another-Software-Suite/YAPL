@@ -19,5 +19,5 @@ YAPL (Yet Another Pathing Library) drives an FRC swerve robot to a place on the 
 * **Live values:** watch the path in AdvantageScope, and tune it while it drives.
 
 {% hint style="info" %}
-YAPL measures poses from the Blue corner of the field, as in the 2026 game. That changes when the 2027 game is released. See [WPILib 2027 coordinate system](../documentation/understanding/coordinate-systems-2027.md).
+YAPL measures poses from the center of the field, like WPILib 2027. `+X` points toward the Blue wall. See [WPILib 2027 coordinate system](../documentation/understanding/coordinate-systems-2027.md).
 {% endhint %}

@@ -3,7 +3,7 @@
 **Package:** `yapl.core`\
 **Javadoc:** [`FieldCoordinateSystem`](https://javadocs.yassrobotics.com/yapl/yapl/core/FieldCoordinateSystem.html)
 
-Enum representing the field coordinate frame used by [NavGrid](../nav/nav-grid.md) and path transforms. Supports both legacy 2023-2026 `BLUE_WALL` and WPILib 2027 SystemCore `CENTER_RED`.
+Enum representing the field coordinate frame used by [NavGrid](../nav/nav-grid.md) and path transforms. `CENTER_RED`, the WPILib 2027 origin, is the default. `BLUE_WALL` is the 2023-2026 origin.
 
 ```java
 import yapl.core.FieldCoordinateSystem;
@@ -21,6 +21,11 @@ import yapl.core.FieldCoordinateSystem;
 * **`blueWallToCenterRed(Pose2d pose, double lengthM, double widthM)`** (`Pose2d`): Converts a `BLUE_WALL` pose to `CENTER_RED`.
 * **`centerRedToBlueWall(Pose2d pose, double lengthM, double widthM)`** (`Pose2d`): Converts a `CENTER_RED` pose to `BLUE_WALL`.
 * **`rotateFieldVelocities180(ChassisVelocities velocities)`** (`ChassisVelocities`): Negates `vx` and `vy` while keeping `omega`.
+
+## File field
+
+* **`JSON_KEY`** (`String`): `"fieldCoordinateSystem"`, the top-level field that names the system in a path or map file.
+* **`resolveFileSystem(Object marker, FieldCoordinateSystem stated)`** (`FieldCoordinateSystem`): The system a file uses, from its field value and what the caller said. Either can be `null`. With neither, it is `BLUE_WALL`. Throws `IllegalArgumentException` if they disagree or the value is unknown.
 
 ## Instance methods
 

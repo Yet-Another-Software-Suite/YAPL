@@ -121,9 +121,10 @@ A command started by an event is canceled when the path command ends. If it must
 ```json
 {
   "name": "MyRoute",
+  "fieldCoordinateSystem": "CENTER_RED",
   "waypoints": [
-    { "x": 2.0, "y": 4.0, "headingDeg": 0 },
-    { "x": 6.5, "y": 4.0, "headingDeg": 90 }
+    { "x": 6.3, "y": 0.0, "headingDeg": 180 },
+    { "x": 1.8, "y": 0.0, "headingDeg": -90 }
   ],
   "constraints": { "maxVelocityMps": 2.0 },
   "events": [
@@ -134,11 +135,25 @@ A command started by an event is canceled when the path command ends. If it must
 
 When a file has only waypoints, YAPL drives straight between them at one speed. It does not go around walls, and it does not ramp the speed up or down.
 
+## Which origin the file uses
+
+YAPL measures from the center of the field. Files from 2026 tools measure from the Blue corner, so YAPL converts any file that has no `fieldCoordinateSystem` field. It uses the 16.541 m by 8.069 m field for that.
+
+If your tool already exports with the center origin, tell YAPL not to convert:
+
+```java
+PathImporter.importPath(file, 3.5, FieldCoordinateSystem.CENTER_RED)
+```
+
+The `3.5` is the speed in meters per second for files that don't set one. More in [WPILib 2027 coordinate system](../understanding/coordinate-systems-2027.md).
+
 ## If it does not work
 
 * **`Could not detect waypoints or trajectory samples`:** the file is not in one of the formats above, or it has fewer than two points.
 * **`Missing numeric field: waypoints[0].x`:** this is a YAPL Studio path file. Copy the waypoints from its Java tab instead: [How do I use YAPL Studio?](use-yapl-studio.md#copy-the-waypoints-into-your-code)
 * **Events work on Blue but not on Red:** distance and position triggers only match Blue poses for now. Use `atProgress` or `atTime`.
 * **A PathPlanner event runs too late, or only at the end:** YAPL reads the marker position as a share of the whole path. A marker at `0.9` runs at 90% of the path, not just before the second waypoint. Positions are only roughly right on a two-waypoint path. On longer paths, set the events in Java with [`withEvents`](../../api-reference/java-reference/trajectory/auto-path.md). It replaces every event from the file, so list them all.
+* **The whole path is on the other half of the field:** the file uses the center origin but does not say so. See [Which origin the file uses](#which-origin-the-file-uses).
+* **`File is marked CENTER_RED but was loaded as BLUE_WALL`:** the file names its own origin. Leave out the last argument.
 * **The path is wrong on Red:** check the flip mode. It is `ROTATIONAL_180` for a rotated field and `MIRROR_X` for a mirrored one.
 * **The robot stops short of the last point:** the path ends when its time is up. Lower the top speed so the robot can keep up.

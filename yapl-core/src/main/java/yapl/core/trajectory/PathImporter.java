@@ -17,6 +17,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import yapl.core.AllianceFlipper;
+import yapl.core.FieldCoordinateSystem;
 import yapl.core.events.PathEvent;
 
 /**
@@ -37,6 +38,13 @@ import yapl.core.events.PathEvent;
  *   <li>Generic pose or point arrays (top-level JSON array or {@code poses}/{@code points}/{@code
  *       path} array of objects or {@code [x, y]} / {@code [x, y, heading]} tuples)
  * </ul>
+ *
+ * <p>Imported paths are always in {@link FieldCoordinateSystem#CENTER_RED}. A file can name its own
+ * coordinate system in a root-level {@code fieldCoordinateSystem} field. A file without that field
+ * is read as {@link FieldCoordinateSystem#BLUE_WALL}, the origin used by 2026 path tools, and its
+ * poses, velocities, and event poses are converted for the 2026 welded field (16.541 m by 8.069 m).
+ * Pass the file's coordinate system to {@code importPath} or {@code importPathJson} to state it
+ * instead.
  */
 public final class PathImporter {
   /** Default cruise speed in m/s when an imported file does not declare motion constraints. */
@@ -66,12 +74,36 @@ public final class PathImporter {
    */
   public static AutoPath importPath(Path jsonFile, double defaultCruiseSpeedMps)
       throws IOException {
+    return importFile(jsonFile, defaultCruiseSpeedMps, null);
+  }
+
+  /**
+   * Imports a path from an exported JSON file whose coordinate system is known.
+   *
+   * @param jsonFile path to an exported JSON file
+   * @param defaultCruiseSpeedMps fallback cruise speed in m/s when the file omits speed limits
+   * @param fileSystem coordinate system the file was written in ({@code CENTER_RED} files are not
+   *     converted)
+   * @return immutable standalone {@link AutoPath} in {@code CENTER_RED}
+   * @throws IOException if the file cannot be read
+   * @throws IllegalArgumentException if the file names a different coordinate system
+   */
+  public static AutoPath importPath(
+      Path jsonFile, double defaultCruiseSpeedMps, FieldCoordinateSystem fileSystem)
+      throws IOException {
+    Objects.requireNonNull(fileSystem, "fileSystem must not be null");
+    return importFile(jsonFile, defaultCruiseSpeedMps, fileSystem);
+  }
+
+  private static AutoPath importFile(
+      Path jsonFile, double defaultCruiseSpeedMps, FieldCoordinateSystem statedSystem)
+      throws IOException {
     Objects.requireNonNull(jsonFile, "jsonFile must not be null");
     String raw = Files.readString(jsonFile, StandardCharsets.UTF_8);
     String fileName = jsonFile.getFileName() != null ? jsonFile.getFileName().toString() : "path";
     int dot = fileName.lastIndexOf('.');
     String fallbackName = dot > 0 ? fileName.substring(0, dot) : fileName;
-    return importPathJson(raw, fallbackName, defaultCruiseSpeedMps);
+    return importJson(raw, fallbackName, defaultCruiseSpeedMps, statedSystem);
   }
 
   /**
@@ -95,11 +127,81 @@ public final class PathImporter {
    */
   public static AutoPath importPathJson(
       String json, String fallbackName, double defaultCruiseSpeedMps) {
+    return importJson(json, fallbackName, defaultCruiseSpeedMps, null);
+  }
+
+  /**
+   * Imports a path from an exported JSON string whose coordinate system is known.
+   *
+   * @param json raw JSON content
+   * @param fallbackName name used if the JSON does not include a {@code name} field
+   * @param defaultCruiseSpeedMps fallback cruise speed in m/s when the JSON omits speed limits
+   * @param fileSystem coordinate system the JSON was written in ({@code CENTER_RED} content is not
+   *     converted)
+   * @return immutable standalone {@link AutoPath} in {@code CENTER_RED}
+   * @throws IllegalArgumentException if the JSON names a different coordinate system
+   */
+  public static AutoPath importPathJson(
+      String json,
+      String fallbackName,
+      double defaultCruiseSpeedMps,
+      FieldCoordinateSystem fileSystem) {
+    Objects.requireNonNull(fileSystem, "fileSystem must not be null");
+    return importJson(json, fallbackName, defaultCruiseSpeedMps, fileSystem);
+  }
+
+  private static AutoPath importJson(
+      String json,
+      String fallbackName,
+      double defaultCruiseSpeedMps,
+      FieldCoordinateSystem statedSystem) {
     Objects.requireNonNull(json, "json must not be null");
     String safeFallback =
         fallbackName != null && !fallbackName.isBlank() ? fallbackName : "imported_path";
     Object root = PathJsonParser.parse(json);
+    Object marker =
+        root instanceof Map<?, ?> rootMap ? rootMap.get(FieldCoordinateSystem.JSON_KEY) : null;
+    FieldCoordinateSystem fileSystem =
+        FieldCoordinateSystem.resolveFileSystem(marker, statedSystem);
+    AutoPath path = parsePath(root, safeFallback, defaultCruiseSpeedMps);
+    return fileSystem == FieldCoordinateSystem.BLUE_WALL ? blueWallToCenterRed(path) : path;
+  }
 
+  /** Converts the waypoints, samples, and event poses of a {@code BLUE_WALL} path. */
+  private static AutoPath blueWallToCenterRed(AutoPath path) {
+    return new AutoPath(
+        path.name(),
+        path.waypoints().stream().map(PathImporter::blueWallToCenterRed).toList(),
+        path.samples().stream()
+            .map(
+                s ->
+                    new TrajectorySample(
+                        s.timestampSeconds(),
+                        blueWallToCenterRed(s.pose()),
+                        FieldCoordinateSystem.rotateFieldVelocities180(s.fieldVelocities())))
+            .toList(),
+        path.events().stream()
+            .map(
+                e ->
+                    e.triggerType() == PathEvent.TriggerType.POSE_RADIUS
+                        ? PathEvent.atPose(
+                            blueWallToCenterRed(e.triggerPose()),
+                            e.poseRadiusMeters(),
+                            e.eventName())
+                        : e)
+            .toList(),
+        path.cruiseSpeedMps(),
+        null);
+  }
+
+  private static Pose2d blueWallToCenterRed(Pose2d pose) {
+    return FieldCoordinateSystem.blueWallToCenterRed(
+        pose, AutoPath.DEFAULT_FIELD_LENGTH_METERS, AutoPath.DEFAULT_FIELD_WIDTH_METERS);
+  }
+
+  /** Parses a path without converting it out of the coordinate system of the file. */
+  private static AutoPath parsePath(
+      Object root, String safeFallback, double defaultCruiseSpeedMps) {
     if (root instanceof List<?> array) {
       List<Pose2d> poses = parseGenericPoseList(array);
       return new AutoPath(safeFallback, poses, List.of(), List.of(), defaultCruiseSpeedMps, null);
@@ -273,10 +375,10 @@ public final class PathImporter {
   }
 
   /**
-   * Builds a standalone {@link AutoPath} directly from Blue-origin waypoints in Java.
+   * Builds a standalone {@link AutoPath} directly from Blue-alliance waypoints in Java.
    *
    * @param name human-readable path name
-   * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
+   * @param blueWaypoints ordered Blue-alliance waypoints in {@code CENTER_RED} (at least 2)
    * @param cruiseSpeedMps nominal cruise speed in m/s
    * @return immutable {@link AutoPath}
    */
@@ -286,11 +388,11 @@ public final class PathImporter {
   }
 
   /**
-   * Builds a standalone {@link AutoPath} from Blue-origin waypoints and {@link PathEvent}
+   * Builds a standalone {@link AutoPath} from Blue-alliance waypoints and {@link PathEvent}
    * triggers.
    *
    * @param name human-readable path name
-   * @param blueWaypoints ordered Blue-origin waypoints (at least 2)
+   * @param blueWaypoints ordered Blue-alliance waypoints in {@code CENTER_RED} (at least 2)
    * @param cruiseSpeedMps nominal cruise speed in m/s
    * @param events scheduled path events
    * @return immutable {@link AutoPath}
@@ -301,12 +403,15 @@ public final class PathImporter {
   }
 
   /**
-   * Wraps any Blue-origin functional trajectory sampler into a {@link TrajectorySource} that flips
+   * Wraps any Blue-alliance functional trajectory sampler into a {@link TrajectorySource} that flips
    * poses and velocities for Red automatically.
+   *
+   * <p>Samples are not converted. They must be in the coordinate system of {@code flipper}, which is
+   * {@code CENTER_RED} unless the flipper was created with another one.
    *
    * @param totalTimeSeconds total duration in seconds (&gt;= 0)
    * @param flipper alliance flipper used when {@code flipForRed} is true
-   * @param blueSampler sampler returning a Blue-origin {@link TrajectorySample} at {@code t}
+   * @param blueSampler sampler returning a Blue-alliance {@link TrajectorySample} at {@code t}
    * @return alliance-aware {@link TrajectorySource}
    */
   public static TrajectorySource fromBlueOriginSampler(

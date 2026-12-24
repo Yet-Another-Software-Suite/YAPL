@@ -15,8 +15,8 @@ import yapl.commands3.PathingCommands;
 
 ## Shared command factories (Commands v3 and v2)
 
-* **`pathfindToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`Command`): Pathfinds around [`NavGrid`](../nav/nav-grid.md) obstacles, then aligns to `blueOriginGoal`.
-* **`driveToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`Command`): Drives directly to `blueOriginGoal` with polar close-in alignment.
+* **`pathfindToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueAllianceGoal, MotionConstraints constraints)`** (`Command`): Pathfinds around [`NavGrid`](../nav/nav-grid.md) obstacles, then aligns to `blueAllianceGoal`.
+* **`driveToPose(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, Pose2d blueAllianceGoal, MotionConstraints constraints)`** (`Command`): Drives directly to `blueAllianceGoal` with polar close-in alignment.
 * **`followTrajectory(MotionController controller, DriveInterface drive, Mechanism/Subsystem req, TrajectorySource trajectory, MotionConstraints constraints)`** (`Command`): Follows a pre-generated [`AutoPath`](../trajectory/auto-path.md) or custom [`TrajectorySource`](../trajectory/trajectory-source.md).
 
 ## Autonomous path factories (Commands v3)

@@ -16,12 +16,12 @@ There are two kinds of field:
 * **Rotated (`ROTATIONAL_180`):** turn the Blue half around the center of the field and you get the Red half. Both `x` and `y` change.
 * **Mirrored (`MIRROR_X`):** the Red half is a reflection of the Blue half. `x` changes and `y` stays the same.
 
-For example, take the pose (2.0, 3.0) on a 16.541 m by 8.069 m field:
+For example, take the pose (6.0, 1.0):
 
-* Rotated, it becomes (14.541, 5.069).
-* Mirrored, it becomes (14.541, 3.0).
+* Rotated, it becomes (-6.0, -1.0).
+* Mirrored, it becomes (-6.0, 1.0).
 
-The heading flips as well. The field size you give the flipper has to match the real field, or every Red pose is off by the difference.
+The heading flips as well. The field size does not matter here, because (0, 0) is the center of the field.
 
 {% hint style="warning" %}
 **The map does not flip.** A [`NavGrid`](../../api-reference/java-reference/nav/nav-grid.md) covers the whole field, so it needs the walls on both halves.
@@ -47,4 +47,4 @@ Sometimes a map has a gap that is open on paper but too tight in real life. `nav
 
 ## Where the numbers come from
 
-Poses on this page are measured from the Blue corner of the field. The 2027 game moves that point to the center. See [WPILib 2027 coordinate system](coordinate-systems-2027.md).
+Poses on this page are measured from the center of the field, with `+X` toward the Blue wall. If you use the older Blue corner origin, the flipper needs the exact field size. See [WPILib 2027 coordinate system](coordinate-systems-2027.md).

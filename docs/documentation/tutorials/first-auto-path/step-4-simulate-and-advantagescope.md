@@ -35,11 +35,12 @@ If it is not there:
 1. In the Sim GUI, pick the `FirstPathAuto` op mode.
 2. Press **Autonomous** in **Robot State** to enable it.
 
-**Check it:** the robot goes around the wall and stops at `x` 7, `y` 4, facing 90 degrees. It takes about 5 seconds. `YAPL/State` goes from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN`, then `ARRIVED`.
+**Check it:** the robot goes around the wall and stops at `x` 1.3, `y` 0, facing 90 degrees. It takes about 5 seconds. `YAPL/State` goes from `FOLLOWING_POLYLINE` to `CLOSE_IN_ALIGN`, then `ARRIVED`.
 
 If it does something else:
 
 * **Nothing moves, and the state stays `IDLE`:** check that `robotPeriodic()` calls `Scheduler.getDefault().run()` and that you picked the op mode.
+* **The robot is drawn in the wrong place on the field:** set the coordinate system of the field view to `Center/Red`. See [AdvantageScope coordinate systems](https://docs.advantagescope.org/more-features/coordinate-systems/).
 * **The state is `NO_PATH`:** the start or the goal is inside a wall on the map. Remember that inflation makes walls bigger.
 * **The robot never moves, and the state turns to `STALLED` after 5 seconds:** `robotPeriodic()` is not calling `drive.updateInputs()`.
 

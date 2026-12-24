@@ -62,8 +62,8 @@ public final class StudioRoute {
   // Paste the waypoints from YAPL Studio here.
   private static final List<Pose2d> WAYPOINTS =
       List.of(
-          new Pose2d(2.0, 4.0, Rotation2d.fromDegrees(0.0)),
-          new Pose2d(6.5, 4.0, Rotation2d.fromDegrees(90.0)));
+          new Pose2d(6.3, 0.0, Rotation2d.fromDegrees(180.0)),
+          new Pose2d(1.8, 0.0, Rotation2d.fromDegrees(-90.0)));
 
   // Type your events by hand.
   private static final List<PathEvent> EVENTS =
@@ -102,9 +102,10 @@ In the same window, open the **navgrid.json** tab and press **Download File**. S
 ## If it does not work
 
 * **The robot drives through a wall that the cyan route avoids:** `followAutoPath` drives straight from one waypoint to the next. Add waypoints until the straight lines are clear, or use [`pathfindToPose`](../../api-reference/java-reference/commands/pathing-commands.md), which plans around walls.
+* **An old path file looks right but its numbers changed:** Studio converts files that have no `fieldCoordinateSystem` field from the Blue corner origin. The route on the field is the same.
 * **Open deploy/ does nothing:** your browser can't open folders. Use Chrome or Edge.
 * **An event runs too early or too late:** a time trigger does not wait for a slow robot. Use distance or position instead.
 
 {% hint style="info" %}
-Studio measures from the Blue corner, on a 16.541 m by 8.069 m field. That is WPILib's size for the 2026 welded field, and `AutoPath` uses the same one by default.
+Studio measures from the center of a 16.541 m by 8.069 m field, with `+X` toward the Blue wall on the left. The pictures on this page show an older version, which measured from the Blue corner. That is WPILib's size for the 2026 welded field, and `AutoPath` uses the same one by default.
 {% endhint %}

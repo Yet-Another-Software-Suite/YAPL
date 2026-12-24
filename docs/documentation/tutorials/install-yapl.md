@@ -11,7 +11,7 @@ This page adds YAPL to a **WPILib 2027** Java project for the SystemCore. It tak
 
 You need:
 
-* WPILib `2027.0.0-alpha-8`, which comes with Java 25.
+* WPILib `2027.1-1.0-beta`, which comes with Java 25.
 * A robot project made from the **Command v3 Robot** template. The Commands v2 template works too.
 * Git, to download YAPL.
 
@@ -40,7 +40,7 @@ In your robot project's terminal, run:
 If it does not:
 
 * **`Unsupported class file major version 69`:** the project is using an older Java. Open it in the WPILib 2027 version of VS Code.
-* **The project asks for a different GradleRIO version:** set the `org.wpilib.GradleRIO` version in `build.gradle` to `2027.0.0-alpha-8`.
+* **The project asks for a different GradleRIO version:** set the `org.wpilib.GradleRIO` version in `build.gradle` to `2027.1-1.0-beta`.
 {% endstep %}
 
 {% step %}

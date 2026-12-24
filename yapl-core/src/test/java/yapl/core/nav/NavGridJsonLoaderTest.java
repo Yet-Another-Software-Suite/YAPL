@@ -40,10 +40,11 @@ final class NavGridJsonLoaderTest {
     NavGrid grid = NavGridJsonLoader.fromPath(file);
     assertEquals(8, grid.getCols());
     assertEquals(4, grid.getRows());
-    assertFalse(grid.isBlocked(0, 0));
-    assertTrue(grid.isBlocked(1, 0));
-    assertTrue(grid.isStaticBlocked(1, 0));
-    assertTrue(grid.isBlocked(grid.worldToCol(2.5), grid.worldToRow(1.5)));
+    // The file has no coordinate system field, so its cells and rectangles are turned around.
+    assertFalse(grid.isBlocked(7, 3));
+    assertTrue(grid.isBlocked(6, 3));
+    assertTrue(grid.isStaticBlocked(6, 3));
+    assertTrue(grid.isBlocked(grid.worldToCol(-0.5), grid.worldToRow(-0.5)));
   }
 
   @Test
@@ -81,7 +82,7 @@ final class NavGridJsonLoaderTest {
     NavGrid grid = NavGridJsonLoader.fromString(sb.toString());
     for (int r = 0; r < rows; r++) {
       for (int c = 0; c < cols; c++) {
-        assertEquals(expected[r][c], grid.isBlocked(c, r));
+        assertEquals(expected[r][c], grid.isBlocked(cols - 1 - c, rows - 1 - r));
       }
     }
   }

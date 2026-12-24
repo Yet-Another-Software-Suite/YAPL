@@ -28,6 +28,10 @@ import yapl.core.trajectory.TrajectorySource;
  * Polar Close-In Aligner) plus external {@link TrajectorySource} tracking, CBF obstacle filtering,
  * cross-backend rotation overrides, alliance flipping, stall timeouts, and YAMS-style {@link
  * #updateTelemetry()} publishing and live tuning.
+ *
+ * <p>Robot poses, goals, obstacles, the pathfinder's grid, and the {@link AllianceFlipper} must all
+ * use the same {@link FieldCoordinateSystem}. The default for the grid and the flipper is {@link
+ * FieldCoordinateSystem#CENTER_RED}.
  */
 public final class MotionController {
   public enum MotionState {
@@ -149,14 +153,22 @@ public final class MotionController {
     this.dynamicObstacles = obstacles != null ? List.copyOf(obstacles) : List.of();
   }
 
+  /**
+   * Plans a path and starts following it.
+   *
+   * @param currentPose robot pose on the field
+   * @param currentFieldSpeeds measured field-relative velocities
+   * @param blueAllianceGoal goal for the Blue alliance, flipped when the robot is on Red
+   * @param constraints motion limits and tolerances
+   */
   public MotionState startPathfindToPose(
       Pose2d currentPose,
       ChassisVelocities currentFieldSpeeds,
-      Pose2d blueOriginGoal,
+      Pose2d blueAllianceGoal,
       MotionConstraints constraints) {
     Objects.requireNonNull(currentPose, "currentPose must not be null");
     Objects.requireNonNull(currentFieldSpeeds, "currentFieldSpeeds must not be null");
-    Objects.requireNonNull(blueOriginGoal, "blueOriginGoal must not be null");
+    Objects.requireNonNull(blueAllianceGoal, "blueAllianceGoal must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
     if (this.telemetry != null) {
       this.telemetry.seedTuningEntries(activeConstraints);
@@ -164,7 +176,9 @@ public final class MotionController {
     this.lastCurrentPose = currentPose;
     this.activeTrajectory = null;
     this.activeGoal =
-        shouldFlipAlliance.getAsBoolean() ? allianceFlipper.flip(blueOriginGoal) : blueOriginGoal;
+        shouldFlipAlliance.getAsBoolean()
+            ? allianceFlipper.flip(blueAllianceGoal)
+            : blueAllianceGoal;
     resetTracking(currentPose);
 
     double directDist = currentPose.getTranslation().getDistance(activeGoal.getTranslation());
@@ -186,10 +200,17 @@ public final class MotionController {
     return state;
   }
 
+  /**
+   * Starts driving straight to a goal without planning around obstacles.
+   *
+   * @param currentPose robot pose on the field
+   * @param blueAllianceGoal goal for the Blue alliance, flipped when the robot is on Red
+   * @param constraints motion limits and tolerances
+   */
   public MotionState startDriveToPose(
-      Pose2d currentPose, Pose2d blueOriginGoal, MotionConstraints constraints) {
+      Pose2d currentPose, Pose2d blueAllianceGoal, MotionConstraints constraints) {
     Objects.requireNonNull(currentPose, "currentPose must not be null");
-    Objects.requireNonNull(blueOriginGoal, "blueOriginGoal must not be null");
+    Objects.requireNonNull(blueAllianceGoal, "blueAllianceGoal must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
     if (this.telemetry != null) {
       this.telemetry.seedTuningEntries(activeConstraints);
@@ -197,7 +218,9 @@ public final class MotionController {
     this.lastCurrentPose = currentPose;
     this.activeTrajectory = null;
     this.activeGoal =
-        shouldFlipAlliance.getAsBoolean() ? allianceFlipper.flip(blueOriginGoal) : blueOriginGoal;
+        shouldFlipAlliance.getAsBoolean()
+            ? allianceFlipper.flip(blueAllianceGoal)
+            : blueAllianceGoal;
     resetTracking(currentPose);
     state = MotionState.CLOSE_IN_ALIGN;
     return state;

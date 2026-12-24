@@ -57,7 +57,8 @@ final class PathingCommands3Test {
             CbfObstacleFilter.defaultFilter(),
             new AllianceFlipper(10.0, 6.0, FlipMode.ROTATIONAL_180),
             () -> false);
-    AtomicReference<Pose2d> pose = new AtomicReference<>(new Pose2d(1.0, 1.0, Rotation2d.ZERO));
+    AtomicReference<Pose2d> pose =
+        new AtomicReference<>(new Pose2d(4.0, 2.0, Rotation2d.fromDegrees(180.0)));
     AtomicReference<ChassisVelocities> cmdOut = new AtomicReference<>(new ChassisVelocities());
     DriveInterface drive = new DriveInterface(pose::get, cmdOut::get, cmdOut::set);
 
@@ -66,7 +67,7 @@ final class PathingCommands3Test {
             ctrl,
             drive,
             driveMech,
-            new Pose2d(3.0, 1.0, Rotation2d.ZERO),
+            new Pose2d(2.0, 2.0, Rotation2d.fromDegrees(180.0)),
             MotionConstraints.defaultSwerve());
 
     scheduler.schedule(cmd);

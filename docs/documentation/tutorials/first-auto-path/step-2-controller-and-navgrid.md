@@ -48,8 +48,8 @@ public final class YaplFactory {
   public static NavGrid createNavGrid() {
     var navGrid = new NavGrid(FIELD_LENGTH_METERS, FIELD_WIDTH_METERS, CELL_SIZE_METERS);
     // Placeholder wall on the Blue half, and its rotated twin on the Red half.
-    navGrid.addStaticRect(4.0, 3.0, 5.0, 5.0, INFLATION_METERS);
-    navGrid.addStaticRect(11.54, 3.07, 12.54, 5.07, INFLATION_METERS);
+    navGrid.addStaticRect(3.3, -1.0, 4.3, 1.0, INFLATION_METERS);
+    navGrid.addStaticRect(-4.3, -1.0, -3.3, 1.0, INFLATION_METERS);
     return navGrid;
   }
 
@@ -80,7 +80,7 @@ public final class YaplFactory {
 
 If it does not:
 
-* **`cannot find symbol: class MatchState`:** the project is on an older WPILib. Set GradleRIO to `2027.0.0-alpha-8`.
+* **`cannot find symbol: class MatchState`:** the project is on an older WPILib. Set GradleRIO to `2027.1-1.0-beta`.
 * **`incompatible types`:** the arguments of `new MotionController(...)` are in the wrong order. Compare them with the code above.
 {% endstep %}
 
@@ -90,7 +90,7 @@ If it does not:
 Change the placeholders in `YaplFactory` when you have real sizes:
 
 * **`INFLATION_METERS`:** use `Math.hypot(length / 2, width / 2) + 0.05`, with your bumper length and width in meters.
-* **`addStaticRect(minX, minY, maxX, maxY, inflation)`:** two opposite corners of a wall. The first wall here runs from `x` 4 to 5 and `y` 3 to 5.
+* **`addStaticRect(minX, minY, maxX, maxY, inflation)`:** two opposite corners of a wall. The first wall here runs from `x` 3.3 to 4.3 and `y` -1 to 1.
 * **`ROTATIONAL_180`:** the Red half is the Blue half turned around. Some games mirror the field instead: use `MIRROR_X` for those.
 
 **Check it:** both walls use the same inflation, and your robot's half diagonal is smaller than it. For the 0.80 m placeholder robot, that is 0.57 m against 0.62 m.

@@ -17,7 +17,7 @@ You hand those over in a [`DriveInterface`](../../../api-reference/java-referenc
 
 * **`Pose2d`:** the robot's position in meters, and the way it faces.
 * **`ChassisVelocities`:** a speed in three parts. `vx` and `vy` are in meters per second. `omega` is the spin, in radians per second, and counterclockwise is positive.
-* **Field-relative:** measured along the field. `vx` always points away from the Blue wall, whichever way the robot faces.
+* **Field-relative:** measured along the field. `vx` always points toward the Blue wall, whichever way the robot faces.
 * **Robot-relative:** measured from the robot. `vx` always points out of the front bumper.
 
 {% hint style="warning" %}
@@ -43,13 +43,13 @@ import yapl.core.DriveInterface;
 public class DriveMechanism implements Mechanism {
   private static final double LOOP_SECONDS = 0.02;
 
-  private Pose2d pose = new Pose2d(2.0, 4.0, new Rotation2d());
+  private Pose2d pose = new Pose2d(6.3, 0.0, Rotation2d.fromDegrees(180.0));
   private ChassisVelocities fieldVelocities = new ChassisVelocities();
 
   private final DriveInterface yaplDrive =
       new DriveInterface(this::getPose, this::getFieldVelocities, this::driveFieldRelative);
 
-  /** Where the robot is on the field, in meters from the Blue corner. */
+  /** Where the robot is on the field, in meters from the center. */
   public Pose2d getPose() {
     return pose;
   }

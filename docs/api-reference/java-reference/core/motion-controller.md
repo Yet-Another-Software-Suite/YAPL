@@ -26,8 +26,10 @@ public MotionController(
 * **`polylineFollower`**: geometric follower used while traversing a planned polyline.
 * **`closeInAligner`**: polar aligner used during `CLOSE_IN_ALIGN` and `startDriveToPose`.
 * **`cbfFilter`**: safety filter applied to every output velocity when dynamic obstacles are set.
-* **`allianceFlipper`**: transforms blue-origin goals and trajectories when `shouldFlipAlliance` returns `true`.
+* **`allianceFlipper`**: transforms Blue-alliance goals when `shouldFlipAlliance` returns `true`.
 * **`shouldFlipAlliance`**: supplier checked at motion start to decide whether to flip for the Red alliance.
+
+Poses, goals, obstacles, the pathfinder's grid and the flipper must all use the same [FieldCoordinateSystem](field-coordinate-system.md). The default is `CENTER_RED`.
 
 ## States (`MotionState`)
 
@@ -55,8 +57,8 @@ public MotionController(
 
 ## Motion lifecycle
 
-* **`startPathfindToPose(Pose2d currentPose, ChassisVelocities currentFieldSpeeds, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`MotionState`): Plans a path once and starts following it. It does not plan again if the map changes.
-* **`startDriveToPose(Pose2d currentPose, Pose2d blueOriginGoal, MotionConstraints constraints)`** (`MotionState`): Drives straight to the goal, without planning around walls.
+* **`startPathfindToPose(Pose2d currentPose, ChassisVelocities currentFieldSpeeds, Pose2d blueAllianceGoal, MotionConstraints constraints)`** (`MotionState`): Plans a path once and starts following it. It does not plan again if the map changes.
+* **`startDriveToPose(Pose2d currentPose, Pose2d blueAllianceGoal, MotionConstraints constraints)`** (`MotionState`): Drives straight to the goal, without planning around walls.
 * **`startFollowTrajectory(Pose2d currentPose, TrajectorySource trajectory, MotionConstraints constraints)`** (`MotionState`): Starts following a trajectory by time.
 * **`update(Pose2d currentPose, double dtSeconds)`** (`ChassisVelocities`): Advances the FSM and returns field-relative speeds.
 * **`cancel()`** (`void`): Stops motion and resets state to `IDLE`.

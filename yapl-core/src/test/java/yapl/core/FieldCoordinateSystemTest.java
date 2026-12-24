@@ -77,12 +77,12 @@ class FieldCoordinateSystemTest {
   }
 
   @Test
-  void navGridSupportsNegativeCenterRedCoordinatesAndLegacyBlueWallDefaults() {
-    NavGrid legacy = new NavGrid(FIELD_L, FIELD_W, 0.20);
+  void navGridDefaultsToCenterRedAndSupportsLegacyBlueWall() {
+    NavGrid legacy = new NavGrid(FIELD_L, FIELD_W, 0.20, FieldCoordinateSystem.BLUE_WALL);
     assertEquals(FieldCoordinateSystem.BLUE_WALL, legacy.getCoordinateSystem());
     assertEquals(0.0, legacy.getOriginXMeters(), 1e-9);
 
-    NavGrid centerGrid = new NavGrid(FIELD_L, FIELD_W, 0.20, FieldCoordinateSystem.CENTER_RED);
+    NavGrid centerGrid = new NavGrid(FIELD_L, FIELD_W, 0.20);
     assertEquals(FieldCoordinateSystem.CENTER_RED, centerGrid.getCoordinateSystem());
     assertEquals(-0.5 * FIELD_L, centerGrid.getOriginXMeters(), 1e-9);
     assertEquals(-0.5 * FIELD_W, centerGrid.getOriginYMeters(), 1e-9);

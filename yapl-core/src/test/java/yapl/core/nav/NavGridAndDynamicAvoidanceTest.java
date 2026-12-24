@@ -19,9 +19,9 @@ class NavGridAndDynamicAvoidanceTest {
   @Test
   void snapToNearestWalkableEscapesStaticObstacleInflationBand() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
-    grid.addStaticRect(4.0, 3.4, 5.2, 4.6, 0.40);
+    grid.addStaticRect(3.07, -0.495, 4.27, 0.705, 0.40);
 
-    Translation2d insideHub = new Translation2d(4.6, 4.0);
+    Translation2d insideHub = new Translation2d(3.67, 0.105);
     assertTrue(
         grid.isBlocked(grid.worldToCol(insideHub.getX()), grid.worldToRow(insideHub.getY())));
 
@@ -35,18 +35,19 @@ class NavGridAndDynamicAvoidanceTest {
   @Test
   void sealNarrowGapsClosesImpassableWallPocketWhilePreservingWideTrench() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
-    // Tower obstacle leaving a narrow 0.50 m pocket to the x=0 wall (impassable for a 0.90 m robot)
-    grid.addStaticRect(0.55, 3.2, 1.30, 5.0, 0.0);
-    // Hub obstacle leaving a wide 2.0 m Trench corridor to the y=8.21 wall
-    grid.addStaticRect(4.0, 3.4, 5.2, 6.0, 0.0);
+    // Tower obstacle leaving a narrow 0.50 m pocket to the x=8.27 wall (impassable for a 0.90 m
+    // robot)
+    grid.addStaticRect(6.97, -0.895, 7.72, 0.905, 0.0);
+    // Hub obstacle leaving a wide 2.0 m Trench corridor to the y=-4.105 wall
+    grid.addStaticRect(3.07, -1.895, 4.27, 0.705, 0.0);
 
     int sealed = grid.sealNarrowGaps(0.90);
     assertTrue(sealed > 0, "Narrow 0.50 m behind-Tower pocket must be sealed");
     assertTrue(
-        grid.isStaticBlocked(grid.worldToCol(0.25), grid.worldToRow(4.0)),
+        grid.isStaticBlocked(grid.worldToCol(8.02), grid.worldToRow(0.105)),
         "Cell inside behind-Tower pocket must be sealed");
     assertFalse(
-        grid.isStaticBlocked(grid.worldToCol(4.6), grid.worldToRow(7.2)),
+        grid.isStaticBlocked(grid.worldToCol(3.67), grid.worldToRow(-3.095)),
         "Wide 2.0 m Trench corridor must remain open");
   }
 
@@ -55,11 +56,11 @@ class NavGridAndDynamicAvoidanceTest {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
     BitSetThetaStarPathfinder pathfinder = new BitSetThetaStarPathfinder(grid);
 
-    // Stamp a defender directly on the straight line from (2, 4) to (10, 4)
-    grid.addDynamicCircle(new Translation2d(6.0, 4.0), 1.4);
+    // Stamp a defender directly on the straight line from start to goal
+    grid.addDynamicCircle(new Translation2d(2.27, 0.105), 1.4);
 
-    Translation2d start = new Translation2d(2.0, 4.0);
-    Translation2d goal = new Translation2d(10.0, 4.0);
+    Translation2d start = new Translation2d(6.27, 0.105);
+    Translation2d goal = new Translation2d(-1.73, 0.105);
 
     // Generous detour budget (5.0 m): routes smoothly around the defender
     DynamicAvoidanceConfig generous =
@@ -85,16 +86,16 @@ class NavGridAndDynamicAvoidanceTest {
   @Test
   void findPathWithStaticFallbackNeverCutsThroughHubWhenDynamicObstaclesBlockCorridor() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
-    grid.addStaticRect(4.0, 3.4, 5.2, 4.6, 0.36);
+    grid.addStaticRect(3.07, -0.495, 4.27, 0.705, 0.36);
     // Block all remaining y lanes with dynamic circles so dynamic search fails completely
-    for (double y = 0.5; y <= 7.8; y += 1.0) {
-      grid.addDynamicCircle(new Translation2d(4.6, y), 0.75);
+    for (double y = 3.605; y >= -3.695; y -= 1.0) {
+      grid.addDynamicCircle(new Translation2d(3.67, y), 0.75);
     }
 
     BitSetThetaStarPathfinder pathfinder = new BitSetThetaStarPathfinder(grid);
     Optional<List<Translation2d>> path =
         pathfinder.findPathWithStaticFallback(
-            new Translation2d(2.5, 4.0), new Translation2d(7.0, 4.0));
+            new Translation2d(5.77, 0.105), new Translation2d(1.27, 0.105));
     assertTrue(path.isPresent(), "Static fallback must still return a Hub-safe path");
     assertTrue(
         path.get().size() >= 3,

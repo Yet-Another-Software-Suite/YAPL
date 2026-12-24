@@ -527,7 +527,7 @@
             <input id="thetaStarToggle" type="checkbox" checked>
           </label>
           <label class="toggle-row">
-            <span>Enforce Auto Midline (x = 8.27 m)</span>
+            <span>Enforce Auto Midline (x = 0 m)</span>
             <input id="midlineToggle" type="checkbox" checked>
           </label>
         </div>
@@ -623,7 +623,12 @@
   // Welded field from WPILib's 2026-rebuilt-welded.json. Keep in sync with AutoPath.java.
   const FIELD_W = 16.541;
   const FIELD_H = 8.069;
-  const MIDLINE_X = FIELD_W / 2;
+  // Poses use WPILib's 2027 field origin (CENTER_RED): (0, 0) is the center of the field and +X points
+  // toward the Blue alliance wall.
+  const FRAME_KEY = 'fieldCoordinateSystem';
+  const MAX_X = FIELD_W / 2;
+  const MAX_Y = FIELD_H / 2;
+  const MIDLINE_X = 0;
   const GRID_CELL = 0.25;
   const GRID_COLS = Math.ceil(FIELD_W / GRID_CELL);
   const GRID_ROWS = Math.ceil(FIELD_H / GRID_CELL);
@@ -632,7 +637,19 @@
   const NAVGRID_COLS = Math.ceil(FIELD_W / NAVGRID_CELL);
   const NAVGRID_ROWS = Math.ceil(FIELD_H / NAVGRID_CELL);
 
-  // 2026 REBUILT chassis-blocking obstacles (Hubs + sealed Tower pockets)
+  // BLUE_WALL is the 2023-2026 origin: the right corner of the Blue wall, with +X toward Red. The field
+  // drawings and presets below are written in it, and so are path files without a fieldCoordinateSystem.
+  function fromBlueWall(p) {
+    return { x: Number((MAX_X - p.x).toFixed(4)), y: Number((MAX_Y - p.y).toFixed(4)) };
+  }
+  function rectFromBlueWall(o) {
+    return { ...o, minX: MAX_X - o.maxX, minY: MAX_Y - o.maxY, maxX: MAX_X - o.minX, maxY: MAX_Y - o.minY };
+  }
+  function poseFromBlueWall(w) {
+    return { ...w, ...fromBlueWall(w), headingDeg: wrapDeg(w.headingDeg + 180) };
+  }
+
+  // 2026 REBUILT chassis-blocking obstacles (Hubs + sealed Tower pockets), in BLUE_WALL
   const STATIC_OBSTACLES = [
     { name: 'Blue Hub', minX: 4.02, minY: 3.43, maxX: 5.22, maxY: 4.63, color: '#1d4ed8' },
     { name: 'Red Hub',  minX: 11.32, minY: 3.43, maxX: 12.52, maxY: 4.63, color: '#b91c1c' },
@@ -642,7 +659,7 @@
     { name: 'Blue N Pillar', minX: 4.25, minY: 6.45, maxX: 5.00, maxY: 6.75, color: '#475569', shortLabel: '' },
     { name: 'Red S Pillar',  minX: 11.54, minY: 1.46, maxX: 12.29, maxY: 1.76, color: '#475569', shortLabel: '' },
     { name: 'Red N Pillar',  minX: 11.54, minY: 6.45, maxX: 12.29, maxY: 6.75, color: '#475569', shortLabel: '' }
-  ];
+  ].map(rectFromBlueWall);
 
   // Command manifest metadata (mirrors future src/main/deploy/yapl/commands_manifest.json)
   const COMMAND_MANIFEST = {
@@ -653,7 +670,7 @@
     shuttleFuel:   { intakeDeployed: false, label: 'Shuttle FUEL (stows intake)' }
   };
 
-  // Visual-only non-blocking structures (Bumps & Trenches)
+  // Visual-only non-blocking structures (Bumps & Trenches), in BLUE_WALL
   const VISUAL_ZONES = [
     { label: 'Blue Bump N', minX: 4.25, minY: 4.75, maxX: 5.00, maxY: 6.45, color: 'rgba(59,130,246,0.22)' },
     { label: 'Blue Bump S', minX: 4.25, minY: 1.76, maxX: 5.00, maxY: 3.31, color: 'rgba(59,130,246,0.22)' },
@@ -663,8 +680,9 @@
     { label: 'S Trench',    minX: 4.25, minY: 0.11, maxX: 5.00, maxY: 1.46, color: 'rgba(34,197,94,0.14)' },
     { label: 'N Trench',    minX: 11.54, minY: 6.75, maxX: 12.29, maxY: FIELD_H, color: 'rgba(34,197,94,0.14)' },
     { label: 'S Trench',    minX: 11.54, minY: 0.11, maxX: 12.29, maxY: 1.46, color: 'rgba(34,197,94,0.14)' }
-  ];
+  ].map(rectFromBlueWall);
 
+  // In BLUE_WALL. loadPreset converts them.
   const PRESETS = {
     auto2pass: {
       name: 'darwin_auto_2pass',
@@ -791,37 +809,49 @@
     return r;
   }
 
-  // Coordinate transforms (field NWU meters -> canvas pixels, Blue on left X=0, Y=0 at bottom)
+  // Coordinate transforms (field meters -> canvas pixels). The Blue wall is on the left, so on the
+  // canvas +X points left and +Y points down.
   function fieldToCanvas(fx, fy) {
     const pad = 16;
     const w = canvas.width - pad * 2;
     const h = canvas.height - pad * 2;
     return {
-      cx: pad + (fx / FIELD_W) * w,
-      cy: pad + (1 - fy / FIELD_H) * h
+      cx: pad + (0.5 - fx / FIELD_W) * w,
+      cy: pad + (0.5 + fy / FIELD_H) * h
     };
   }
+  // Canvas angle (clockwise, radians) of a field heading (counterclockwise, degrees)
+  function headingToCanvas(headingDeg) {
+    return Math.PI - (headingDeg * Math.PI) / 180;
+  }
+  function clampX(x, margin) { return clamp(x, margin - MAX_X, MAX_X - margin); }
+  function clampY(y, margin) { return clamp(y, margin - MAX_Y, MAX_Y - margin); }
   function canvasToField(cx, cy) {
     const pad = 16;
     const w = canvas.width - pad * 2;
     const h = canvas.height - pad * 2;
     return {
-      x: clamp(((cx - pad) / w) * FIELD_W, 0.25, FIELD_W - 0.25),
-      y: clamp((1 - (cy - pad) / h) * FIELD_H, 0.25, FIELD_H - 0.25)
+      x: clampX((0.5 - (cx - pad) / w) * FIELD_W, 0.25),
+      y: clampY(((cy - pad) / h - 0.5) * FIELD_H, 0.25)
     };
   }
 
   // =========================================================================
   // Client-Side Any-Angle Theta* Pathfinder (mirrors YAPL BitSetThetaStar)
   // =========================================================================
+  function colToX(c) { return (c + 0.5) * GRID_CELL - MAX_X; }
+  function rowToY(r) { return (r + 0.5) * GRID_CELL - MAX_Y; }
+  function xToCol(x) { return Math.floor((x + MAX_X) / GRID_CELL); }
+  function yToRow(y) { return Math.floor((y + MAX_Y) / GRID_CELL); }
+
   function buildNavGrid() {
     const inf = state.robot.inflation + (state.showIntake ? state.robot.intakeExt * 0.75 : 0);
     const grid = state.blockedGrid;
     grid.fill(0);
     for (let r = 0; r < GRID_ROWS; r++) {
-      const y = (r + 0.5) * GRID_CELL;
+      const y = rowToY(r);
       for (let c = 0; c < GRID_COLS; c++) {
-        const x = (c + 0.5) * GRID_CELL;
+        const x = colToX(c);
         let blocked = false;
         for (const o of STATIC_OBSTACLES) {
           if (x >= o.minX - inf && x <= o.maxX + inf && y >= o.minY - inf && y <= o.maxY + inf) {
@@ -880,10 +910,10 @@
   }
 
   function runThetaStar(startPt, goalPt) {
-    const sc0 = Math.floor(startPt.x / GRID_CELL);
-    const sr0 = Math.floor(startPt.y / GRID_CELL);
-    const gc0 = Math.floor(goalPt.x / GRID_CELL);
-    const gr0 = Math.floor(goalPt.y / GRID_CELL);
+    const sc0 = xToCol(startPt.x);
+    const sr0 = yToRow(startPt.y);
+    const gc0 = xToCol(goalPt.x);
+    const gr0 = yToRow(goalPt.y);
     const s = snapWalkable(sc0, sr0);
     const g = snapWalkable(gc0, gr0);
 
@@ -983,7 +1013,7 @@
     while (cur !== sIdx && cur >= 0) {
       const cc = cur % GRID_COLS;
       const cr = (cur / GRID_COLS) | 0;
-      pts.push({ x: (cc + 0.5) * GRID_CELL, y: (cr + 0.5) * GRID_CELL });
+      pts.push({ x: colToX(cc), y: rowToY(cr) });
       cur = parent[cur];
     }
     pts.reverse();
@@ -1183,7 +1213,7 @@
     for (const [lx, ly] of testPts) {
       const wx = sample.x + lx * cos - ly * sin;
       const wy = sample.y + lx * sin + ly * cos;
-      if (wx < 0.0 || wx > FIELD_W || wy < 0.0 || wy > FIELD_H) {
+      if (Math.abs(wx) > MAX_X || Math.abs(wy) > MAX_Y) {
         return 'Field Wall';
       }
       for (const o of STATIC_OBSTACLES) {
@@ -1210,8 +1240,8 @@
     const rPad = state.robot.len * 0.5;
     let crossesMid = false;
     for (const pt of state.routedPoints) {
-      if (state.alliance === 'BLUE' && pt.x > MIDLINE_X - rPad) { crossesMid = true; break; }
-      if (state.alliance === 'RED' && pt.x < MIDLINE_X + rPad) { crossesMid = true; break; }
+      if (state.alliance === 'BLUE' && pt.x < MIDLINE_X + rPad) { crossesMid = true; break; }
+      if (state.alliance === 'RED' && pt.x > MIDLINE_X - rPad) { crossesMid = true; break; }
     }
     if (!state.enforceMidline) {
       kpiMidline.textContent = 'Teleop (Free Field)';
@@ -1247,8 +1277,8 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Field floor
-    const tl = fieldToCanvas(0, FIELD_H);
-    const br = fieldToCanvas(FIELD_W, 0);
+    const tl = fieldToCanvas(MAX_X, -MAX_Y);
+    const br = fieldToCanvas(-MAX_X, MAX_Y);
     const fw = br.cx - tl.cx;
     const fh = br.cy - tl.cy;
     ctx.fillStyle = '#252b34';
@@ -1260,8 +1290,8 @@
       for (let r = 0; r < GRID_ROWS; r++) {
         for (let c = 0; c < GRID_COLS; c++) {
           if (state.blockedGrid[r * GRID_COLS + c]) {
-            const p1 = fieldToCanvas(c * GRID_CELL, (r + 1) * GRID_CELL);
-            const p2 = fieldToCanvas((c + 1) * GRID_CELL, r * GRID_CELL);
+            const p1 = fieldToCanvas(colToX(c + 0.5), rowToY(r - 0.5));
+            const p2 = fieldToCanvas(colToX(c - 0.5), rowToY(r + 0.5));
             ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
           }
         }
@@ -1272,19 +1302,19 @@
     if (state.showGrid) {
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
       ctx.lineWidth = 1;
-      for (let x = 1; x < FIELD_W; x += 1) {
-        const a = fieldToCanvas(x, 0), b = fieldToCanvas(x, FIELD_H);
+      for (let x = Math.ceil(-MAX_X); x < MAX_X; x += 1) {
+        const a = fieldToCanvas(x, -MAX_Y), b = fieldToCanvas(x, MAX_Y);
         ctx.beginPath(); ctx.moveTo(a.cx, a.cy); ctx.lineTo(b.cx, b.cy); ctx.stroke();
       }
-      for (let y = 1; y < FIELD_H; y += 1) {
-        const a = fieldToCanvas(0, y), b = fieldToCanvas(FIELD_W, y);
+      for (let y = Math.ceil(-MAX_Y); y < MAX_Y; y += 1) {
+        const a = fieldToCanvas(-MAX_X, y), b = fieldToCanvas(MAX_X, y);
         ctx.beginPath(); ctx.moveTo(a.cx, a.cy); ctx.lineTo(b.cx, b.cy); ctx.stroke();
       }
     }
 
     // Midline
-    const mTop = fieldToCanvas(MIDLINE_X, FIELD_H);
-    const mBot = fieldToCanvas(MIDLINE_X, 0);
+    const mTop = fieldToCanvas(MIDLINE_X, -MAX_Y);
+    const mBot = fieldToCanvas(MIDLINE_X, MAX_Y);
     ctx.save();
     ctx.strokeStyle = state.enforceMidline ? 'rgba(234, 179, 8, 0.65)' : 'rgba(148, 163, 184, 0.35)';
     ctx.setLineDash([7, 6]);
@@ -1294,16 +1324,16 @@
 
     // Visual zones (Bumps & Trenches)
     for (const z of VISUAL_ZONES) {
-      const p1 = fieldToCanvas(z.minX, z.maxY);
-      const p2 = fieldToCanvas(z.maxX, z.minY);
+      const p1 = fieldToCanvas(z.maxX, z.minY);
+      const p2 = fieldToCanvas(z.minX, z.maxY);
       ctx.fillStyle = z.color;
       ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
     }
 
     // Static obstacles (Hubs & Towers)
     for (const o of STATIC_OBSTACLES) {
-      const p1 = fieldToCanvas(o.minX, o.maxY);
-      const p2 = fieldToCanvas(o.maxX, o.minY);
+      const p1 = fieldToCanvas(o.maxX, o.minY);
+      const p2 = fieldToCanvas(o.minX, o.maxY);
       ctx.fillStyle = o.color;
       ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
       ctx.strokeStyle = 'rgba(255,255,255,0.45)';
@@ -1314,6 +1344,18 @@
       ctx.textAlign = 'center';
       const lbl = o.shortLabel !== undefined ? o.shortLabel : o.name.replace(' Pocket', '');
       if (lbl) ctx.fillText(lbl, (p1.cx + p2.cx) / 2, (p1.cy + p2.cy) / 2 + 3);
+    }
+
+    // Origin axes, so the direction of the numbers is visible
+    const origin = fieldToCanvas(0, 0);
+    ctx.lineWidth = 2;
+    ctx.font = '700 10px monospace';
+    ctx.textAlign = 'center';
+    for (const [label, dx, dy, color] of [['+X', -1, 0, '#f87171'], ['+Y', 0, 1, '#4ade80']]) {
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.moveTo(origin.cx, origin.cy); ctx.lineTo(origin.cx + dx * 26, origin.cy + dy * 26); ctx.stroke();
+      ctx.fillText(label, origin.cx + dx * 36, origin.cy + dy * 36 + 3);
     }
 
     // Field border
@@ -1408,9 +1450,9 @@
     // Waypoints + Heading Handles
     state.waypoints.forEach((w, idx) => {
       const p = fieldToCanvas(w.x, w.y);
-      const rad = (w.headingDeg * Math.PI) / 180;
+      const rad = headingToCanvas(w.headingDeg);
       const hx = p.cx + Math.cos(rad) * 26;
-      const hy = p.cy - Math.sin(rad) * 26;
+      const hy = p.cy + Math.sin(rad) * 26;
 
       // Heading handle stem + knob
       ctx.strokeStyle = '#93c5fd';
@@ -1439,14 +1481,13 @@
     const cur = sampleAtTime(state.playTime);
     if (cur) {
       const p = fieldToCanvas(cur.x, cur.y);
-      const rad = (cur.headingDeg * Math.PI) / 180;
       const rLen = state.robot.len * pxPerM;
       const rWid = state.robot.wid * pxPerM;
       const ext = state.robot.intakeExt * pxPerM;
 
       ctx.save();
       ctx.translate(p.cx, p.cy);
-      ctx.rotate(-rad);
+      ctx.rotate(headingToCanvas(cur.headingDeg));
 
       // Extended front intake (+X) — follows deployIntake/stowIntake/fireFuel events & flags obstacle clips
       const curFrac = state.totalTime > 0 ? clamp(state.playTime / state.totalTime, 0, 1) : 0;
@@ -1530,8 +1571,8 @@
         pushHistory();
         const val = Number(inp.value);
         if (!Number.isFinite(val)) return;
-        if (field === 'x') wp.x = clamp(val, 0.25, FIELD_W - 0.25);
-        if (field === 'y') wp.y = clamp(val, 0.25, FIELD_H - 0.25);
+        if (field === 'x') wp.x = clampX(val, 0.25);
+        if (field === 'y') wp.y = clampY(val, 0.25);
         if (field === 'headingDeg') wp.headingDeg = wrapDeg(val);
         recomputePath(); renderInspector(); draw();
       });
@@ -1608,7 +1649,7 @@
         } else if (ev.triggerType === 'ELAPSED_TIME') {
           ev.threshold = Number((prevRes.triggered ? prevRes.tSec : 1.0).toFixed(2));
         } else if (ev.triggerType === 'POSE_RADIUS') {
-          const pt = prevRes.sample || sampleAtFraction(0.5) || { x: 5.0, y: 4.0 };
+          const pt = prevRes.sample || sampleAtFraction(0.5) || fromBlueWall({ x: 5.0, y: 4.0 });
           ev.x = Number(pt.x.toFixed(2));
           ev.y = Number(pt.y.toFixed(2));
           ev.radius = ev.radius || 0.75;
@@ -1632,8 +1673,8 @@
         const field = inp.getAttribute('data-ev-pos');
         const v = Number(inp.value);
         if (!ev || !Number.isFinite(v)) return;
-        if (field === 'x') ev.x = clamp(v, 0.2, FIELD_W - 0.2);
-        if (field === 'y') ev.y = clamp(v, 0.2, FIELD_H - 0.2);
+        if (field === 'x') ev.x = clampX(v, 0.2);
+        if (field === 'y') ev.y = clampY(v, 0.2);
         if (field === 'radius') ev.radius = clamp(v, 0.15, 3.0);
         sortEventsChronologically(); updateKPIs(); renderInspector(); draw();
       });
@@ -1726,9 +1767,9 @@
     // Select / Drag mode: hit-test heading handles, waypoints, dynamic opponents
     for (const w of state.waypoints) {
       const p = fieldToCanvas(w.x, w.y);
-      const rad = (w.headingDeg * Math.PI) / 180;
+      const rad = headingToCanvas(w.headingDeg);
       const hx = p.cx + Math.cos(rad) * 26;
-      const hy = p.cy - Math.sin(rad) * 26;
+      const hy = p.cy + Math.sin(rad) * 26;
       if (Math.hypot(cx - hx, cy - hy) <= 10) {
         pushHistory();
         state.selectedWpId = w.id;
@@ -1812,6 +1853,7 @@
       version: '2027.0.0-alpha8',
       format: 'yapl-path',
       name: state.pathName,
+      [FRAME_KEY]: 'CENTER_RED',
       alliance: state.alliance,
       thetaStarEnabled: state.useThetaStar,
       enforceAutoMidline: state.enforceMidline,
@@ -1836,10 +1878,10 @@
     const inf = state.robot.inflation;
     const grid = [];
     for (let r = 0; r < NAVGRID_ROWS; r++) {
-      const y = (r + 0.5) * NAVGRID_CELL;
+      const y = (r + 0.5) * NAVGRID_CELL - MAX_Y;
       const row = [];
       for (let c = 0; c < NAVGRID_COLS; c++) {
-        const x = (c + 0.5) * NAVGRID_CELL;
+        const x = (c + 0.5) * NAVGRID_CELL - MAX_X;
         let blocked = false;
         for (const o of STATIC_OBSTACLES) {
           if (x >= o.minX - inf && x <= o.maxX + inf && y >= o.minY - inf && y <= o.maxY + inf) {
@@ -1851,7 +1893,7 @@
       }
       grid.push(row);
     }
-    return JSON.stringify({ field_size: { x: FIELD_W, y: FIELD_H }, nodeSizeMeters: NAVGRID_CELL, grid }, null, 2);
+    return JSON.stringify({ [FRAME_KEY]: 'CENTER_RED', field_size: { x: FIELD_W, y: FIELD_H }, nodeSizeMeters: NAVGRID_CELL, grid }, null, 2);
   }
 
   function buildJavaSnippet() {
@@ -1867,6 +1909,7 @@
         }).join('\n')
       : '    // No mid-path events configured';
     return `// Generated by YAPL Studio (WPILib 2027 Commands v3)
+// Poses are CENTER_RED: (0, 0) is the center of the field and +X points toward the Blue wall.
 package first.robot.autos;
 
 import java.util.List;
@@ -1925,10 +1968,10 @@ ${evLines}
       box.value = buildJavaSnippet();
       meta.textContent = 'WPILib 2027 · Java 25';
     } else {
-      hint.textContent = 'Paste any exported path JSON (YAPL Studio JSON, anchor-waypoint JSON, sampled trajectory JSON, or pose array) and click Load.';
+      hint.textContent = 'Paste any exported path JSON (YAPL Studio JSON, anchor-waypoint JSON, sampled trajectory JSON, or pose array) and click Load. Files without a fieldCoordinateSystem are read as BLUE_WALL and converted.';
       box.readOnly = false;
       box.value = '';
-      box.placeholder = '{ "waypoints": [ { "xMeters": 2.2, "yMeters": 4.0, "headingDeg": 0 } ] }';
+      box.placeholder = '{ "fieldCoordinateSystem": "CENTER_RED", "waypoints": [ { "xMeters": 6.07, "yMeters": 0, "headingDeg": 180 } ] }';
       meta.textContent = 'Import mode';
     }
   }
@@ -1976,8 +2019,8 @@ ${evLines}
     const rPad = state.robot.len * 0.5;
     if (state.enforceMidline) {
       for (const pt of state.routedPoints) {
-        if (state.alliance === 'BLUE' && pt.x > MIDLINE_X - rPad) return { valid: false, cost: 1e9 };
-        if (state.alliance === 'RED' && pt.x < MIDLINE_X + rPad) return { valid: false, cost: 1e9 };
+        if (state.alliance === 'BLUE' && pt.x < MIDLINE_X + rPad) return { valid: false, cost: 1e9 };
+        if (state.alliance === 'RED' && pt.x > MIDLINE_X - rPad) return { valid: false, cost: 1e9 };
       }
     }
     const nSamp = state.samples.length;
@@ -2038,8 +2081,8 @@ ${evLines}
           const origX = wp.x, origY = wp.y;
           let bestX = origX, bestY = origY;
           for (const [dx, dy] of dirs8) {
-            const nx = clamp(origX + dx * step, 0.55, FIELD_W - 0.55);
-            const ny = clamp(origY + dy * step, 0.55, FIELD_H - 0.55);
+            const nx = clampX(origX + dx * step, 0.55);
+            const ny = clampY(origY + dy * step, 0.55);
             wp.x = Number(nx.toFixed(2));
             wp.y = Number(ny.toFixed(2));
             const ev = evaluateCurrentPathClean();
@@ -2057,7 +2100,7 @@ ${evLines}
 
     // Stage 2: Align anchor headings to smooth travel tangent (intake-first) and aim Goal at Hub if scoring
     recomputePath();
-    const hub = state.alliance === 'BLUE' ? { x: 4.62, y: 4.03 } : { x: 11.92, y: 4.03 };
+    const hub = fromBlueWall({ x: state.alliance === 'BLUE' ? 4.62 : 11.92, y: 4.03 });
     const hasFireAtEnd = state.events.some(e => /^fireFuel$/i.test(e.name) && resolveEventTrigger(e).frac > 0.75);
     for (let i = 0; i < state.waypoints.length; i++) {
       const wp = state.waypoints[i];
@@ -2099,9 +2142,9 @@ ${evLines}
     stopPlayback();
     state.pathName = p.name;
     document.getElementById('pathNameInput').value = p.name;
-    state.waypoints = p.waypoints.map(w => ({ ...w, id: ++nextId }));
-    state.events = p.events.map(e => ({ ...e, id: ++nextId }));
-    state.obstacles = p.obstacles.map(o => ({ ...o, id: ++nextId }));
+    state.waypoints = p.waypoints.map(w => ({ ...poseFromBlueWall(w), id: ++nextId }));
+    state.events = p.events.map(e => ({ ...e, ...fromBlueWall(e), id: ++nextId }));
+    state.obstacles = p.obstacles.map(o => ({ ...o, ...fromBlueWall(o), id: ++nextId }));
     if (state.alliance === 'RED') flipGeometryX();
     state.selectedWpId = state.waypoints[0] ? state.waypoints[0].id : null;
     state.playTime = 0;
@@ -2110,14 +2153,14 @@ ${evLines}
 
   function flipGeometryX() {
     state.waypoints.forEach(w => {
-      w.x = Number((FIELD_W - w.x).toFixed(3));
+      w.x = -w.x;
       w.headingDeg = wrapDeg(180 - w.headingDeg);
     });
     state.obstacles.forEach(o => {
-      o.x = Number((FIELD_W - o.x).toFixed(3));
+      o.x = -o.x;
     });
     state.events.forEach(e => {
-      if (e.triggerType === 'POSE_RADIUS') e.x = Number((FIELD_W - e.x).toFixed(3));
+      if (e.triggerType === 'POSE_RADIUS') e.x = -e.x;
     });
   }
 
@@ -2199,8 +2242,8 @@ ${evLines}
   });
   document.getElementById('addWpBtn').addEventListener('click', () => {
     pushHistory();
-    const last = state.waypoints[state.waypoints.length - 1] || { x: 2.2, y: 4.0, headingDeg: 0 };
-    const nx = clamp(last.x + (state.alliance === 'BLUE' ? 1.5 : -1.5), 0.5, FIELD_W - 0.5);
+    const last = state.waypoints[state.waypoints.length - 1] || poseFromBlueWall({ x: 2.2, y: 4.0, headingDeg: 0 });
+    const nx = clampX(last.x + (state.alliance === 'BLUE' ? -1.5 : 1.5), 0.5);
     const wp = { id: ++nextId, x: Number(nx.toFixed(2)), y: last.y, headingDeg: last.headingDeg, maxVel: state.robot.maxVel };
     state.waypoints.push(wp); state.selectedWpId = wp.id;
     recomputePath(); renderInspector(); draw();
@@ -2216,7 +2259,7 @@ ${evLines}
 
   document.getElementById('addEventBtn').addEventListener('click', () => {
     pushHistory();
-    const mid = sampleAtFraction(0.5) || { x: 5.0, y: 4.0 };
+    const mid = sampleAtFraction(0.5) || fromBlueWall({ x: 5.0, y: 4.0 });
     const ev = { id: ++nextId, name: 'spinUpShooter', triggerType: 'PROGRESS_RATIO', threshold: 0.50, x: Number(mid.x.toFixed(2)), y: Number(mid.y.toFixed(2)), radius: 0.75 };
     state.events.push(ev); state.selectedEventId = ev.id;
     updateKPIs(); renderInspector(); draw();
@@ -2225,7 +2268,7 @@ ${evLines}
     pushHistory(); state.obstacles = []; recomputePath(); renderInspector(); draw();
   });
   document.getElementById('addOppCenterBtn').addEventListener('click', () => {
-    const mid = sampleAtFraction(0.5) || { x: 6.0, y: 4.0 };
+    const mid = sampleAtFraction(0.5) || fromBlueWall({ x: 6.0, y: 4.0 });
     pushHistory();
     state.obstacles.push({ id: ++nextId, x: Number(mid.x.toFixed(2)), y: Number(mid.y.toFixed(2)), r: 0.58 });
     recomputePath(); renderInspector(); draw();
@@ -2305,13 +2348,22 @@ ${evLines}
   document.getElementById('applyImportBtn').addEventListener('click', () => {
     try {
       const raw = JSON.parse(document.getElementById('exportCodeBox').value);
+      const frame = raw[FRAME_KEY] === undefined ? 'BLUE_WALL' : raw[FRAME_KEY];
+      if (frame !== 'BLUE_WALL' && frame !== 'CENTER_RED') {
+        showToast(`Unknown ${FRAME_KEY}: ${frame}`);
+        return;
+      }
+      const toCenter = w => {
+        const p = frame === 'BLUE_WALL' ? poseFromBlueWall(w) : w;
+        return { ...p, x: clampX(p.x, 0.25), y: clampY(p.y, 0.25) };
+      };
       const importedWps = [];
       if (Array.isArray(raw.waypoints)) {
         for (const w of raw.waypoints) {
           if (w.anchor && typeof w.anchor.x === 'number') {
-            importedWps.push({ id: ++nextId, x: clamp(w.anchor.x, 0.25, FIELD_W - 0.25), y: clamp(w.anchor.y, 0.25, FIELD_H - 0.25), headingDeg: 0, maxVel: state.robot.maxVel });
+            importedWps.push(toCenter({ id: ++nextId, x: w.anchor.x, y: w.anchor.y, headingDeg: 0, maxVel: state.robot.maxVel }));
           } else if (typeof w.xMeters === 'number' && typeof w.yMeters === 'number') {
-            importedWps.push({ id: ++nextId, x: clamp(w.xMeters, 0.25, FIELD_W - 0.25), y: clamp(w.yMeters, 0.25, FIELD_H - 0.25), headingDeg: Number(w.headingDeg || 0), maxVel: Number(w.maxVelocityMps || state.robot.maxVel) });
+            importedWps.push(toCenter({ id: ++nextId, x: w.xMeters, y: w.yMeters, headingDeg: Number(w.headingDeg || 0), maxVel: Number(w.maxVelocityMps || state.robot.maxVel) }));
           }
         }
       }
@@ -2319,13 +2371,19 @@ ${evLines}
       pushHistory();
       state.waypoints = importedWps;
       if (Array.isArray(raw.events)) {
+        const eventPoint = e => {
+          if (!e.pose || !Number.isFinite(e.pose.xMeters) || !Number.isFinite(e.pose.yMeters)) {
+            return fromBlueWall({ x: 5.0, y: 4.0 });
+          }
+          const p = { x: e.pose.xMeters, y: e.pose.yMeters };
+          return frame === 'BLUE_WALL' ? fromBlueWall(p) : p;
+        };
         state.events = raw.events.map(e => ({
           id: ++nextId,
           name: String(e.name || 'event'),
           triggerType: e.triggerType || 'PROGRESS_RATIO',
           threshold: Number(e.threshold !== undefined ? e.threshold : (e.tRatio || 0.5)),
-          x: e.pose ? Number(e.pose.xMeters || 5.0) : 5.0,
-          y: e.pose ? Number(e.pose.yMeters || 4.0) : 4.0,
+          ...eventPoint(e),
           radius: Number(e.radiusMeters || 0.75)
         }));
       }

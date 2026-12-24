@@ -37,7 +37,7 @@ import yapl.core.MotionController;
 
 public final class RobotPaths {
   // Placeholder goal, written for the Blue alliance. YAPL flips it on Red.
-  private static final Pose2d BLUE_GOAL = new Pose2d(7.0, 4.0, Rotation2d.fromDegrees(90.0));
+  private static final Pose2d BLUE_GOAL = new Pose2d(1.3, 0.0, Rotation2d.fromDegrees(90.0));
 
   // Slow limits for a first run.
   private static final MotionConstraints FIRST_RUN =
@@ -73,7 +73,7 @@ import yapl.core.MotionController;
 
 public final class RobotPaths {
   // Placeholder goal, written for the Blue alliance. YAPL flips it on Red.
-  private static final Pose2d BLUE_GOAL = new Pose2d(7.0, 4.0, Rotation2d.fromDegrees(90.0));
+  private static final Pose2d BLUE_GOAL = new Pose2d(1.3, 0.0, Rotation2d.fromDegrees(90.0));
 
   // Slow limits for a first run.
   private static final MotionConstraints FIRST_RUN =

@@ -15,8 +15,11 @@ import yapl.core.AllianceFlipper;
 import yapl.core.events.PathEvent;
 
 /**
- * Immutable standalone YAPL path containing Blue-origin waypoints, time-parameterized trajectory
+ * Immutable standalone YAPL path containing Blue-alliance waypoints, time-parameterized trajectory
  * samples, and scheduled {@link PathEvent} triggers.
+ *
+ * <p>Waypoints, samples, and event poses are in the coordinate system of the path's {@link
+ * AllianceFlipper}, which is {@link yapl.core.FieldCoordinateSystem#CENTER_RED} by default.
  *
  * <p>{@code AutoPath} implements {@link TrajectorySource} directly so teams can pass any native
  * YAPL Studio path or generically imported path straight into {@code MotionController} or
@@ -24,8 +27,8 @@ import yapl.core.events.PathEvent;
  */
 public final class AutoPath implements TrajectorySource {
   // Welded field from WPILib's 2026-rebuilt-welded.json. Keep in sync with studio/index.html.
-  private static final double DEFAULT_FIELD_LENGTH_METERS = 16.541;
-  private static final double DEFAULT_FIELD_WIDTH_METERS = 8.069;
+  static final double DEFAULT_FIELD_LENGTH_METERS = 16.541;
+  static final double DEFAULT_FIELD_WIDTH_METERS = 8.069;
   private static final double MIN_SEGMENT_METERS = 1e-6;
   private static final double MIN_DT_SECONDS = 1e-6;
 
@@ -40,12 +43,13 @@ public final class AutoPath implements TrajectorySource {
    * Creates a standalone {@link AutoPath}.
    *
    * @param name human-readable path name
-   * @param waypoints ordered Blue-origin waypoints (at least 2)
-   * @param samples ordered time-stamped Blue-origin samples (if empty, synthesized from waypoints)
+   * @param waypoints ordered Blue-alliance waypoints (at least 2)
+   * @param samples ordered time-stamped Blue-alliance samples (if empty, synthesized from waypoints)
    * @param events scheduled path events attached to this path
    * @param cruiseSpeedMps nominal cruise speed in m/s used when synthesizing samples
    * @param allianceFlipper flipper used when {@code flipForRed} is true, or {@code null} for the
-   *     2026 welded field (16.541 m by 8.069 m) with {@code ROTATIONAL_180} symmetry
+   *     2026 welded field (16.541 m by 8.069 m) with {@code ROTATIONAL_180} symmetry and {@code
+   *     CENTER_RED} poses
    */
   public AutoPath(
       String name,
@@ -91,12 +95,12 @@ public final class AutoPath implements TrajectorySource {
     return name;
   }
 
-  /** Returns the immutable Blue-origin waypoints. */
+  /** Returns the immutable Blue-alliance waypoints. */
   public List<Pose2d> waypoints() {
     return waypoints;
   }
 
-  /** Returns the immutable Blue-origin trajectory samples. */
+  /** Returns the immutable Blue-alliance trajectory samples. */
   public List<TrajectorySample> samples() {
     return samples;
   }
@@ -111,7 +115,10 @@ public final class AutoPath implements TrajectorySource {
     return cruiseSpeedMps;
   }
 
-  /** Returns a copy of this path configured with a custom {@link AllianceFlipper}. */
+  /**
+   * Returns a copy of this path configured with a custom {@link AllianceFlipper}. The poses are not
+   * converted, so the flipper must use the coordinate system they are already in.
+   */
   public AutoPath withAllianceFlipper(AllianceFlipper flipper) {
     Objects.requireNonNull(flipper, "flipper must not be null");
     return new AutoPath(name, waypoints, samples, events, cruiseSpeedMps, flipper);
