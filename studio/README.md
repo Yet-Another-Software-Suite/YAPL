@@ -18,4 +18,4 @@ YAPL Studio is a path editor for YAPL. It is one HTML file with nothing to insta
 * **Commands v3 Java:** use the `WAYPOINTS` list. Leave out `registerEvents`, which does not compile yet.
 * **YAPL Path JSON:** can be opened in Studio again. YAPL's `PathImporter` can't read it yet.
 
-Studio measures from the Blue corner, on a 16.541 m by 8.069 m field. It moves to the 2027 center-of-field origin when the 2027 game is released.
+Studio measures from the center of a 16.541 m by 8.069 m field, with `+X` toward the Blue wall. The files it exports say so in `fieldCoordinateSystem`. When you open a path file without that field, Studio reads it as measured from the Blue corner and converts it.

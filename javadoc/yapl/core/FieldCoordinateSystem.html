@@ -55,6 +55,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#" tabindex="0">Description</a></li>
 <li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#enum-constant-summary" tabindex="0">Enum Constant Summary</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#enum-constant-detail" tabindex="0">Enum Constant Details</a>
 <ol class="toc-list">
@@ -62,10 +63,16 @@ loadScripts(document, 'script');</script>
 <li><a href="#BLUE_WALL" tabindex="0">BLUE_WALL</a></li>
 </ol>
 </li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#JSON_KEY" tabindex="0">JSON_KEY</a></li>
+</ol>
+</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#values()" tabindex="0">values()</a></li>
 <li><a href="#valueOf(java.lang.String)" tabindex="0">valueOf(String)</a></li>
+<li><a href="#resolveFileSystem(java.lang.Object,yapl.core.FieldCoordinateSystem)" tabindex="0">resolveFileSystem(Object, FieldCoordinateSystem)</a></li>
 <li><a href="#blueWallToCenterRed(org.wpilib.math.geometry.Translation2d,double,double)" tabindex="0">blueWallToCenterRed(Translation2d, double, double)</a></li>
 <li><a href="#centerRedToBlueWall(org.wpilib.math.geometry.Translation2d,double,double)" tabindex="0">centerRedToBlueWall(Translation2d, double, double)</a></li>
 <li><a href="#blueWallToCenterRed(org.wpilib.math.geometry.Pose2d,double,double)" tabindex="0">blueWallToCenterRed(Pose2d, double, double)</a></li>
@@ -99,12 +106,11 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public enum </span><span class="element-name type-name-label">FieldCoordinateSystem</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&gt;</span></div>
-<div class="block">Field coordinate system conventions supported by YAPL during the 2026-to-2027 SystemCore
-transition.
+<div class="block">Field coordinate systems supported by YAPL.
 
-<p><b>2027 Transition Notice:</b> <a href="#BLUE_WALL"><code>BLUE_WALL</code></a> is supported natively for legacy 2026
-REBUILT testing. Once the 2027 FRC game is released, all of YAPL (core library, <code>NavGrid</code>,
-<code>AllianceFlipper</code>, <code>AutoPath</code>, and YAPL Studio) will be updated to use <a href="#CENTER_RED"><code>CENTER_RED</code></a> exclusively.</div>
+<p><a href="#CENTER_RED"><code>CENTER_RED</code></a> is the WPILib 2027 field origin and the default for <code>NavGrid</code>,
+<code>AllianceFlipper</code>, <code>AutoPath</code>, <code>PathImporter</code>, and YAPL Studio. <a href="#BLUE_WALL"><code>BLUE_WALL</code></a> is the 2023-2026 origin. Pass it to a constructor to keep using it. All parts of one
+robot program must use the same system, including the pose estimator.</div>
 </div>
 </section>
 <section class="summary">
@@ -134,9 +140,26 @@ counter-clockwise positive rotation.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#CENTER_RED" class="member-name-link">CENTER_RED</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">WPILib 2027 SystemCore unified FRC/FTC standard: origin <code>(0, 0)</code> at the center of the
+<div class="block">WPILib 2027 SystemCore unified FRC/FTC standard and YAPL's default: origin <code>(0, 0)</code> at the center of the
 field, <code>+X</code> facing away from the Red alliance wall toward Blue, <code>+Y</code> to the left
 (NWU), and counter-clockwise positive rotation.</div>
+</div>
+</div>
+</section>
+</li>
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#JSON_KEY" class="member-name-link">JSON_KEY</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Root-level key that names the coordinate system of a YAPL JSON file.</div>
 </div>
 </div>
 </section>
@@ -212,19 +235,25 @@ field, <code>+X</code> facing away from the Red alliance wall toward Blue, <code
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the minimum Y bound (in meters) for a field of width <code>fieldWidthMeters</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.wpilib.math.kinematics.ChassisVelocities</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotateFieldVelocities180(org.wpilib.math.kinematics.ChassisVelocities)" class="member-name-link">rotateFieldVelocities180</a><wbr>(org.wpilib.math.kinematics.ChassisVelocities&nbsp;velocities)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resolveFileSystem(java.lang.Object,yapl.core.FieldCoordinateSystem)" class="member-name-link">resolveFileSystem</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;marker,
+ <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;stated)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Returns the coordinate system a JSON file was written in.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.wpilib.math.kinematics.ChassisVelocities</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotateFieldVelocities180(org.wpilib.math.kinematics.ChassisVelocities)" class="member-name-link">rotateFieldVelocities180</a><wbr>(org.wpilib.math.kinematics.ChassisVelocities&nbsp;velocities)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Converts field-relative velocities between <a href="#BLUE_WALL"><code>BLUE_WALL</code></a> and <a href="#CENTER_RED"><code>CENTER_RED</code></a>.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>[]</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </div>
@@ -253,7 +282,7 @@ the order they are declared.</div>
 <h3>CENTER_RED</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></span>&nbsp;<span class="element-name">CENTER_RED</span></div>
-<div class="block">WPILib 2027 SystemCore unified FRC/FTC standard: origin <code>(0, 0)</code> at the center of the
+<div class="block">WPILib 2027 SystemCore unified FRC/FTC standard and YAPL's default: origin <code>(0, 0)</code> at the center of the
 field, <code>+X</code> facing away from the Red alliance wall toward Blue, <code>+Y</code> to the left
 (NWU), and counter-clockwise positive rotation.</div>
 </div>
@@ -266,7 +295,33 @@ field, <code>+X</code> facing away from the Red alliance wall toward Blue, <code
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></span>&nbsp;<span class="element-name">BLUE_WALL</span></div>
 <div class="block">Legacy FRC 2023-2026 standard: origin <code>(0, 0)</code> at the rightmost corner of the Blue
 alliance wall, <code>+X</code> facing away from Blue toward Red, <code>+Y</code> to the left (NWU), and
-counter-clockwise positive rotation. Retained for legacy 2026 testing until 2027 kickoff.</div>
+counter-clockwise positive rotation.</div>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="JSON_KEY">
+<h3>JSON_KEY</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">JSON_KEY</span></div>
+<div class="block">Root-level key that names the coordinate system of a YAPL JSON file. The value is <code>
+"CENTER_RED"</code> or <code>"BLUE_WALL"</code>.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../constant-values.html#yapl.core.FieldCoordinateSystem.JSON_KEY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -309,6 +364,27 @@ not permitted.)</div>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if this enum class has no constant with the specified name</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - if the argument is null</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="resolveFileSystem(java.lang.Object,yapl.core.FieldCoordinateSystem)">
+<h3>resolveFileSystem</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></span>&nbsp;<span class="element-name">resolveFileSystem</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;marker,
+ <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;stated)</span></div>
+<div class="block">Returns the coordinate system a JSON file was written in.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>marker</code> - value of <a href="#JSON_KEY"><code>JSON_KEY</code></a> in the file, or <code>null</code> if the file has none</dd>
+<dd><code>stated</code> - system given by the caller, or <code>null</code> if the caller gave none</dd>
+<dt>Returns:</dt>
+<dd>the marked or stated system, or <a href="#BLUE_WALL"><code>BLUE_WALL</code></a> when there is neither, because files
+    without a marker come from tools that use the 2023-2026 origin</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the marker is not a known system or contradicts <code>
+    stated</code></dd>
 </dl>
 </div>
 </section>

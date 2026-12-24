@@ -122,8 +122,8 @@ walkable-cell snapping, and fast dynamic circle stamping.</div>
  double&nbsp;fieldWidthMeters,
  double&nbsp;cellSizeMeters)</code></div>
 <div class="col-last even-row-color">
-<div class="block">Creates a legacy <a href="../FieldCoordinateSystem.html#BLUE_WALL"><code>FieldCoordinateSystem.BLUE_WALL</code></a> navigation grid covering <code>[0, L]
-x [0, W]</code> for 2026 REBUILT testing.</div>
+<div class="block">Creates a <a href="../FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> navigation grid covering <code>[-L/2, +L/2]
+x [-W/2, +W/2]</code>.</div>
 </div>
 <div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(double,double,double,yapl.core.FieldCoordinateSystem)" class="member-name-link">NavGrid</a><wbr>(double&nbsp;fieldLengthMeters,
  double&nbsp;fieldWidthMeters,
@@ -187,10 +187,14 @@ covers <code>[-L/2, +L/2] x [-W/2, +W/2]</code>; <code>BLUE_WALL</code> covers <
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getOriginXMeters()" class="member-name-link">getOriginXMeters</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the X coordinate of the low edge of column 0.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getOriginYMeters()" class="member-name-link">getOriginYMeters</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the Y coordinate of the low edge of row 0.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRows()" class="member-name-link">getRows</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -264,8 +268,8 @@ obstacles).</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">NavGrid</span><wbr><span class="parameters">(double&nbsp;fieldLengthMeters,
  double&nbsp;fieldWidthMeters,
  double&nbsp;cellSizeMeters)</span></div>
-<div class="block">Creates a legacy <a href="../FieldCoordinateSystem.html#BLUE_WALL"><code>FieldCoordinateSystem.BLUE_WALL</code></a> navigation grid covering <code>[0, L]
-x [0, W]</code> for 2026 REBUILT testing. YAPL will default exclusively to <a href="../FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> once the 2027 game is released.</div>
+<div class="block">Creates a <a href="../FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> navigation grid covering <code>[-L/2, +L/2]
+x [-W/2, +W/2]</code>.</div>
 </div>
 </section>
 </li>
@@ -456,6 +460,7 @@ Returns <code>point</code> unchanged if its cell is already walkable.</div>
 <h3>getOriginXMeters</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">getOriginXMeters</span>()</div>
+<div class="block">Returns the X coordinate of the low edge of column 0.</div>
 </div>
 </section>
 </li>
@@ -464,6 +469,7 @@ Returns <code>point</code> unchanged if its cell is already walkable.</div>
 <h3>getOriginYMeters</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">getOriginYMeters</span>()</div>
+<div class="block">Returns the Y coordinate of the low edge of row 0.</div>
 </div>
 </section>
 </li>

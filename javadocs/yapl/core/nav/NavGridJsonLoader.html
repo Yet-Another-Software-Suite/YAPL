@@ -57,7 +57,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#fromPath(java.nio.file.Path)" tabindex="0">fromPath(Path)</a></li>
+<li><a href="#fromPath(java.nio.file.Path,yapl.core.FieldCoordinateSystem)" tabindex="0">fromPath(Path, FieldCoordinateSystem)</a></li>
 <li><a href="#fromString(java.lang.String)" tabindex="0">fromString(String)</a></li>
+<li><a href="#fromString(java.lang.String,yapl.core.FieldCoordinateSystem)" tabindex="0">fromString(String, FieldCoordinateSystem)</a></li>
 </ol>
 </li>
 </ol>
@@ -76,7 +78,11 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">NavGridJsonLoader</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Zero-dependency JSON loader for <a href="NavGrid.html" title="class in yapl.core.nav"><code>NavGrid</code></a> supporting <code>navgrid.json</code>
-boolean matrices and YACS <code>onshape-field-exporter</code> rectangular obstacle lists.</div>
+boolean matrices and YACS <code>onshape-field-exporter</code> rectangular obstacle lists.
+
+<p>The returned grid is always <a href="../FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a>. A file can name its own
+coordinate system in a root-level <code>fieldCoordinateSystem</code> field. A file without that field
+is read as <a href="../FieldCoordinateSystem.html#BLUE_WALL"><code>FieldCoordinateSystem.BLUE_WALL</code></a> and converted.</div>
 </div>
 </section>
 <section class="summary">
@@ -96,8 +102,20 @@ boolean matrices and YACS <code>onshape-field-exporter</code> rectangular obstac
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromPath(java.nio.file.Path)" class="member-name-link">fromPath</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;path)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NavGrid.html" title="class in yapl.core.nav">NavGrid</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromString(java.lang.String)" class="member-name-link">fromString</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromPath(java.nio.file.Path,yapl.core.FieldCoordinateSystem)" class="member-name-link">fromPath</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;path,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Loads a grid from a file written in <code>fileSystem</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NavGrid.html" title="class in yapl.core.nav">NavGrid</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromString(java.lang.String)" class="member-name-link">fromString</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="NavGrid.html" title="class in yapl.core.nav">NavGrid</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromString(java.lang.String,yapl.core.FieldCoordinateSystem)" class="member-name-link">fromString</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Parses a grid from JSON written in <code>fileSystem</code>.</div>
+</div>
 </div>
 </div>
 </div>
@@ -129,10 +147,40 @@ boolean matrices and YACS <code>onshape-field-exporter</code> rectangular obstac
 </section>
 </li>
 <li>
+<section class="detail" id="fromPath(java.nio.file.Path,yapl.core.FieldCoordinateSystem)">
+<h3>fromPath</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="NavGrid.html" title="class in yapl.core.nav">NavGrid</a></span>&nbsp;<span class="element-name">fromPath</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;path,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</span>
+                        throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Loads a grid from a file written in <code>fileSystem</code>.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the file names a different coordinate system</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="fromString(java.lang.String)">
 <h3>fromString</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="NavGrid.html" title="class in yapl.core.nav">NavGrid</a></span>&nbsp;<span class="element-name">fromString</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="fromString(java.lang.String,yapl.core.FieldCoordinateSystem)">
+<h3>fromString</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="NavGrid.html" title="class in yapl.core.nav">NavGrid</a></span>&nbsp;<span class="element-name">fromString</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</span></div>
+<div class="block">Parses a grid from JSON written in <code>fileSystem</code>.</div>
+<dl class="notes">
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the JSON names a different coordinate system</dd>
+</dl>
 </div>
 </section>
 </li>

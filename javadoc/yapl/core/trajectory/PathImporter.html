@@ -64,8 +64,10 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#importPath(java.nio.file.Path)" tabindex="0">importPath(Path)</a></li>
 <li><a href="#importPath(java.nio.file.Path,double)" tabindex="0">importPath(Path, double)</a></li>
+<li><a href="#importPath(java.nio.file.Path,double,yapl.core.FieldCoordinateSystem)" tabindex="0">importPath(Path, double, FieldCoordinateSystem)</a></li>
 <li><a href="#importPathJson(java.lang.String,java.lang.String)" tabindex="0">importPathJson(String, String)</a></li>
 <li><a href="#importPathJson(java.lang.String,java.lang.String,double)" tabindex="0">importPathJson(String, String, double)</a></li>
+<li><a href="#importPathJson(java.lang.String,java.lang.String,double,yapl.core.FieldCoordinateSystem)" tabindex="0">importPathJson(String, String, double, FieldCoordinateSystem)</a></li>
 <li><a href="#fromBLineJson(java.lang.String,java.lang.String)" tabindex="0">fromBLineJson(String, String)</a></li>
 <li><a href="#fromBLineJson(java.lang.String,java.lang.String,double)" tabindex="0">fromBLineJson(String, String, double)</a></li>
 <li><a href="#fromWaypoints(java.lang.String,java.util.List,double)" tabindex="0">fromWaypoints(String, List, double)</a></li>
@@ -104,7 +106,14 @@ JSON structure automatically:
       event triggers)
   <li>Generic pose or point arrays (top-level JSON array or <code>poses</code>/<code>points</code>/<code>
       path</code> array of objects or <code>[x, y]</code> / <code>[x, y, heading]</code> tuples)
-</ul></div>
+</ul>
+
+<p>Imported paths are always in <a href="../FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a>. A file can name its own
+coordinate system in a root-level <code>fieldCoordinateSystem</code> field. A file without that field
+is read as <a href="../FieldCoordinateSystem.html#BLUE_WALL"><code>FieldCoordinateSystem.BLUE_WALL</code></a>, the origin used by 2026 path tools, and its
+poses, velocities, and event poses are converted for the 2026 welded field (16.541 m by 8.069 m).
+Pass the file's coordinate system to <code>importPath</code> or <code>importPathJson</code> to state it
+instead.</div>
 </div>
 </section>
 <section class="summary">
@@ -155,7 +164,7 @@ JSON structure automatically:
  <a href="../AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a>&nbsp;flipper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/DoubleFunction.html" title="class or interface in java.util.function" class="external-link">DoubleFunction</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a>&gt;&gt;&nbsp;blueSampler)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Wraps any Blue-origin functional trajectory sampler into a <a href="TrajectorySource.html" title="interface in yapl.core.trajectory"><code>TrajectorySource</code></a> that flips
+<div class="block">Wraps any Blue-alliance functional trajectory sampler into a <a href="TrajectorySource.html" title="interface in yapl.core.trajectory"><code>TrajectorySource</code></a> that flips
 poses and velocities for Red automatically.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
@@ -163,7 +172,7 @@ poses and velocities for Red automatically.</div>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.wpilib.math.geometry.Pose2d&gt;&nbsp;blueWaypoints,
  double&nbsp;cruiseSpeedMps)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> directly from Blue-origin waypoints in Java.</div>
+<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> directly from Blue-alliance waypoints in Java.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromWaypoints(java.lang.String,java.util.List,double,java.util.List)" class="member-name-link">fromWaypoints</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
@@ -171,7 +180,7 @@ poses and velocities for Red automatically.</div>
  double&nbsp;cruiseSpeedMps,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../events/PathEvent.html" title="class in yapl.core.events">PathEvent</a>&gt;&nbsp;events)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> from Blue-origin waypoints and <a href="../events/PathEvent.html" title="class in yapl.core.events"><code>PathEvent</code></a>
+<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> from Blue-alliance waypoints and <a href="../events/PathEvent.html" title="class in yapl.core.events"><code>PathEvent</code></a>
 triggers.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
@@ -187,17 +196,32 @@ triggers.</div>
 speed.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#importPathJson(java.lang.String,java.lang.String)" class="member-name-link">importPathJson</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fallbackName)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#importPath(java.nio.file.Path,double,yapl.core.FieldCoordinateSystem)" class="member-name-link">importPath</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;jsonFile,
+ double&nbsp;defaultCruiseSpeedMps,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">Imports a path from any supported exported JSON string.</div>
+<div class="block">Imports a path from an exported JSON file whose coordinate system is known.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#importPathJson(java.lang.String,java.lang.String,double)" class="member-name-link">importPathJson</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#importPathJson(java.lang.String,java.lang.String)" class="member-name-link">importPathJson</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fallbackName)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Imports a path from any supported exported JSON string.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#importPathJson(java.lang.String,java.lang.String,double)" class="member-name-link">importPathJson</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fallbackName,
  double&nbsp;defaultCruiseSpeedMps)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Imports a path from any supported exported JSON string with a custom fallback cruise speed.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#importPathJson(java.lang.String,java.lang.String,double,yapl.core.FieldCoordinateSystem)" class="member-name-link">importPathJson</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fallbackName,
+ double&nbsp;defaultCruiseSpeedMps,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Imports a path from an exported JSON string whose coordinate system is known.</div>
 </div>
 </div>
 </div>
@@ -281,6 +305,30 @@ speed.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="importPath(java.nio.file.Path,double,yapl.core.FieldCoordinateSystem)">
+<h3>importPath</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></span>&nbsp;<span class="element-name">importPath</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;jsonFile,
+ double&nbsp;defaultCruiseSpeedMps,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</span>
+                           throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Imports a path from an exported JSON file whose coordinate system is known.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>jsonFile</code> - path to an exported JSON file</dd>
+<dd><code>defaultCruiseSpeedMps</code> - fallback cruise speed in m/s when the file omits speed limits</dd>
+<dd><code>fileSystem</code> - coordinate system the file was written in (<code>CENTER_RED</code> files are not
+    converted)</dd>
+<dt>Returns:</dt>
+<dd>immutable standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> in <code>CENTER_RED</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - if the file cannot be read</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the file names a different coordinate system</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="importPathJson(java.lang.String,java.lang.String)">
 <h3>importPathJson</h3>
 <div class="horizontal-scroll">
@@ -312,6 +360,30 @@ speed.</div>
 <dd><code>defaultCruiseSpeedMps</code> - fallback cruise speed in m/s when the JSON omits speed limits</dd>
 <dt>Returns:</dt>
 <dd>immutable standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="importPathJson(java.lang.String,java.lang.String,double,yapl.core.FieldCoordinateSystem)">
+<h3>importPathJson</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></span>&nbsp;<span class="element-name">importPathJson</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;json,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;fallbackName,
+ double&nbsp;defaultCruiseSpeedMps,
+ <a href="../FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;fileSystem)</span></div>
+<div class="block">Imports a path from an exported JSON string whose coordinate system is known.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>json</code> - raw JSON content</dd>
+<dd><code>fallbackName</code> - name used if the JSON does not include a <code>name</code> field</dd>
+<dd><code>defaultCruiseSpeedMps</code> - fallback cruise speed in m/s when the JSON omits speed limits</dd>
+<dd><code>fileSystem</code> - coordinate system the JSON was written in (<code>CENTER_RED</code> content is not
+    converted)</dd>
+<dt>Returns:</dt>
+<dd>immutable standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> in <code>CENTER_RED</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - if the JSON names a different coordinate system</dd>
 </dl>
 </div>
 </section>
@@ -359,11 +431,11 @@ speed.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></span>&nbsp;<span class="element-name">fromWaypoints</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.wpilib.math.geometry.Pose2d&gt;&nbsp;blueWaypoints,
  double&nbsp;cruiseSpeedMps)</span></div>
-<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> directly from Blue-origin waypoints in Java.</div>
+<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> directly from Blue-alliance waypoints in Java.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>name</code> - human-readable path name</dd>
-<dd><code>blueWaypoints</code> - ordered Blue-origin waypoints (at least 2)</dd>
+<dd><code>blueWaypoints</code> - ordered Blue-alliance waypoints in <code>CENTER_RED</code> (at least 2)</dd>
 <dd><code>cruiseSpeedMps</code> - nominal cruise speed in m/s</dd>
 <dt>Returns:</dt>
 <dd>immutable <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a></dd>
@@ -379,12 +451,12 @@ speed.</div>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.wpilib.math.geometry.Pose2d&gt;&nbsp;blueWaypoints,
  double&nbsp;cruiseSpeedMps,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../events/PathEvent.html" title="class in yapl.core.events">PathEvent</a>&gt;&nbsp;events)</span></div>
-<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> from Blue-origin waypoints and <a href="../events/PathEvent.html" title="class in yapl.core.events"><code>PathEvent</code></a>
+<div class="block">Builds a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> from Blue-alliance waypoints and <a href="../events/PathEvent.html" title="class in yapl.core.events"><code>PathEvent</code></a>
 triggers.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>name</code> - human-readable path name</dd>
-<dd><code>blueWaypoints</code> - ordered Blue-origin waypoints (at least 2)</dd>
+<dd><code>blueWaypoints</code> - ordered Blue-alliance waypoints in <code>CENTER_RED</code> (at least 2)</dd>
 <dd><code>cruiseSpeedMps</code> - nominal cruise speed in m/s</dd>
 <dd><code>events</code> - scheduled path events</dd>
 <dt>Returns:</dt>
@@ -400,13 +472,16 @@ triggers.</div>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="TrajectorySource.html" title="interface in yapl.core.trajectory">TrajectorySource</a></span>&nbsp;<span class="element-name">fromBlueOriginSampler</span><wbr><span class="parameters">(double&nbsp;totalTimeSeconds,
  <a href="../AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a>&nbsp;flipper,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/DoubleFunction.html" title="class or interface in java.util.function" class="external-link">DoubleFunction</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a>&gt;&gt;&nbsp;blueSampler)</span></div>
-<div class="block">Wraps any Blue-origin functional trajectory sampler into a <a href="TrajectorySource.html" title="interface in yapl.core.trajectory"><code>TrajectorySource</code></a> that flips
-poses and velocities for Red automatically.</div>
+<div class="block">Wraps any Blue-alliance functional trajectory sampler into a <a href="TrajectorySource.html" title="interface in yapl.core.trajectory"><code>TrajectorySource</code></a> that flips
+poses and velocities for Red automatically.
+
+<p>Samples are not converted. They must be in the coordinate system of <code>flipper</code>, which is
+<code>CENTER_RED</code> unless the flipper was created with another one.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>totalTimeSeconds</code> - total duration in seconds (&gt;= 0)</dd>
 <dd><code>flipper</code> - alliance flipper used when <code>flipForRed</code> is true</dd>
-<dd><code>blueSampler</code> - sampler returning a Blue-origin <a href="TrajectorySample.html" title="class in yapl.core.trajectory"><code>TrajectorySample</code></a> at <code>t</code></dd>
+<dd><code>blueSampler</code> - sampler returning a Blue-alliance <a href="TrajectorySample.html" title="class in yapl.core.trajectory"><code>TrajectorySample</code></a> at <code>t</code></dd>
 <dt>Returns:</dt>
 <dd>alliance-aware <a href="TrajectorySource.html" title="interface in yapl.core.trajectory"><code>TrajectorySource</code></a></dd>
 </dl>

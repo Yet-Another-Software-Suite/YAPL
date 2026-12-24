@@ -59,7 +59,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(double,double,yapl.core.AllianceFlipper.FlipMode)" tabindex="0">AllianceFlipper(double, double, AllianceFlipper.FlipMode)</a></li>
+<li><a href="#%3Cinit%3E(double,double,yapl.core.AllianceFlipper.FlipMode,yapl.core.FieldCoordinateSystem)" tabindex="0">AllianceFlipper(double, double, AllianceFlipper.FlipMode, FieldCoordinateSystem)</a></li>
 <li><a href="#%3Cinit%3E(org.wpilib.units.measure.Distance,org.wpilib.units.measure.Distance,yapl.core.AllianceFlipper.FlipMode)" tabindex="0">AllianceFlipper(Distance, Distance, AllianceFlipper.FlipMode)</a></li>
+<li><a href="#%3Cinit%3E(org.wpilib.units.measure.Distance,org.wpilib.units.measure.Distance,yapl.core.AllianceFlipper.FlipMode,yapl.core.FieldCoordinateSystem)" tabindex="0">AllianceFlipper(Distance, Distance, AllianceFlipper.FlipMode, FieldCoordinateSystem)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -72,6 +74,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#getFieldLengthMeters()" tabindex="0">getFieldLengthMeters()</a></li>
 <li><a href="#getFieldWidthMeters()" tabindex="0">getFieldWidthMeters()</a></li>
 <li><a href="#getMode()" tabindex="0">getMode()</a></li>
+<li><a href="#getCoordinateSystem()" tabindex="0">getCoordinateSystem()</a></li>
 </ol>
 </li>
 </ol>
@@ -90,7 +93,10 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">AllianceFlipper</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Symmetric field-coordinate alliance flipper supporting 180-degree rotational, X-mirror, and
-Y-mirror symmetry.</div>
+Y-mirror symmetry.
+
+<p>Poses are in <a href="FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> unless another system is passed to the
+constructor. In that system the result does not depend on the field dimensions.</div>
 </div>
 </section>
 <section class="summary">
@@ -121,12 +127,30 @@ Y-mirror symmetry.</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(double,double,yapl.core.AllianceFlipper.FlipMode)" class="member-name-link">AllianceFlipper</a><wbr>(double&nbsp;fieldLengthMeters,
  double&nbsp;fieldWidthMeters,
  <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(org.wpilib.units.measure.Distance,org.wpilib.units.measure.Distance,yapl.core.AllianceFlipper.FlipMode)" class="member-name-link">AllianceFlipper</a><wbr>(org.wpilib.units.measure.Distance&nbsp;fieldLength,
+<div class="col-last even-row-color">
+<div class="block">Creates a flipper for <a href="FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> poses.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(double,double,yapl.core.AllianceFlipper.FlipMode,yapl.core.FieldCoordinateSystem)" class="member-name-link">AllianceFlipper</a><wbr>(double&nbsp;fieldLengthMeters,
+ double&nbsp;fieldWidthMeters,
+ <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode,
+ <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;coordinateSystem)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">Creates a flipper for poses in the given <a href="FieldCoordinateSystem.html" title="enum class in yapl.core"><code>FieldCoordinateSystem</code></a>.</div>
+</div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.wpilib.units.measure.Distance,org.wpilib.units.measure.Distance,yapl.core.AllianceFlipper.FlipMode)" class="member-name-link">AllianceFlipper</a><wbr>(org.wpilib.units.measure.Distance&nbsp;fieldLength,
  org.wpilib.units.measure.Distance&nbsp;fieldWidth,
  <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates a flipper for <a href="FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> poses using strongly typed
+WPILib <code>Distance</code> dimensions.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(org.wpilib.units.measure.Distance,org.wpilib.units.measure.Distance,yapl.core.AllianceFlipper.FlipMode,yapl.core.FieldCoordinateSystem)" class="member-name-link">AllianceFlipper</a><wbr>(org.wpilib.units.measure.Distance&nbsp;fieldLength,
+ org.wpilib.units.measure.Distance&nbsp;fieldWidth,
+ <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode,
+ <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;coordinateSystem)</code></div>
 <div class="col-last odd-row-color">
-<div class="block">Creates an alliance flipper using strongly typed WPILib <code>Distance</code> dimensions.</div>
+<div class="block">Creates a flipper for poses in the given <a href="FieldCoordinateSystem.html" title="enum class in yapl.core"><code>FieldCoordinateSystem</code></a> using strongly typed
+WPILib <code>Distance</code> dimensions.</div>
 </div>
 </div>
 </section>
@@ -161,15 +185,20 @@ Y-mirror symmetry.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.wpilib.math.geometry.Translation2d</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#flip(org.wpilib.math.geometry.Translation2d)" class="member-name-link">flip</a><wbr>(org.wpilib.math.geometry.Translation2d&nbsp;point)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFieldLengthMeters()" class="member-name-link">getFieldLengthMeters</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCoordinateSystem()" class="member-name-link">getCoordinateSystem</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the coordinate system of the poses this flipper accepts and returns.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFieldWidthMeters()" class="member-name-link">getFieldWidthMeters</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFieldLengthMeters()" class="member-name-link">getFieldLengthMeters</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMode()" class="member-name-link">getMode</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFieldWidthMeters()" class="member-name-link">getFieldWidthMeters</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMode()" class="member-name-link">getMode</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -194,6 +223,19 @@ Y-mirror symmetry.</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">AllianceFlipper</span><wbr><span class="parameters">(double&nbsp;fieldLengthMeters,
  double&nbsp;fieldWidthMeters,
  <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode)</span></div>
+<div class="block">Creates a flipper for <a href="FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> poses.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(double,double,yapl.core.AllianceFlipper.FlipMode,yapl.core.FieldCoordinateSystem)">
+<h3>AllianceFlipper</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">AllianceFlipper</span><wbr><span class="parameters">(double&nbsp;fieldLengthMeters,
+ double&nbsp;fieldWidthMeters,
+ <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode,
+ <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;coordinateSystem)</span></div>
+<div class="block">Creates a flipper for poses in the given <a href="FieldCoordinateSystem.html" title="enum class in yapl.core"><code>FieldCoordinateSystem</code></a>.</div>
 </div>
 </section>
 </li>
@@ -204,7 +246,21 @@ Y-mirror symmetry.</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">AllianceFlipper</span><wbr><span class="parameters">(org.wpilib.units.measure.Distance&nbsp;fieldLength,
  org.wpilib.units.measure.Distance&nbsp;fieldWidth,
  <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode)</span></div>
-<div class="block">Creates an alliance flipper using strongly typed WPILib <code>Distance</code> dimensions.</div>
+<div class="block">Creates a flipper for <a href="FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> poses using strongly typed
+WPILib <code>Distance</code> dimensions.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(org.wpilib.units.measure.Distance,org.wpilib.units.measure.Distance,yapl.core.AllianceFlipper.FlipMode,yapl.core.FieldCoordinateSystem)">
+<h3>AllianceFlipper</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">AllianceFlipper</span><wbr><span class="parameters">(org.wpilib.units.measure.Distance&nbsp;fieldLength,
+ org.wpilib.units.measure.Distance&nbsp;fieldWidth,
+ <a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a>&nbsp;mode,
+ <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;coordinateSystem)</span></div>
+<div class="block">Creates a flipper for poses in the given <a href="FieldCoordinateSystem.html" title="enum class in yapl.core"><code>FieldCoordinateSystem</code></a> using strongly typed
+WPILib <code>Distance</code> dimensions.</div>
 </div>
 </section>
 </li>
@@ -279,6 +335,15 @@ Y-mirror symmetry.</div>
 <h3>getMode</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="AllianceFlipper.FlipMode.html" title="enum class in yapl.core">AllianceFlipper.FlipMode</a></span>&nbsp;<span class="element-name">getMode</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getCoordinateSystem()">
+<h3>getCoordinateSystem</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></span>&nbsp;<span class="element-name">getCoordinateSystem</span>()</div>
+<div class="block">Returns the coordinate system of the poses this flipper accepts and returns.</div>
 </div>
 </section>
 </li>

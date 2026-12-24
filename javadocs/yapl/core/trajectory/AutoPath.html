@@ -93,8 +93,10 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">AutoPath</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="TrajectorySource.html" title="interface in yapl.core.trajectory">TrajectorySource</a></span></div>
-<div class="block">Immutable standalone YAPL path containing Blue-origin waypoints, time-parameterized trajectory
+<div class="block">Immutable standalone YAPL path containing Blue-alliance waypoints, time-parameterized trajectory
 samples, and scheduled <a href="../events/PathEvent.html" title="class in yapl.core.events"><code>PathEvent</code></a> triggers.
+
+<p>Waypoints, samples, and event poses are in the coordinate system of the path's <a href="../AllianceFlipper.html" title="class in yapl.core"><code>AllianceFlipper</code></a>, which is <a href="../FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a> by default.
 
 <p><code>AutoPath</code> implements <a href="TrajectorySource.html" title="interface in yapl.core.trajectory"><code>TrajectorySource</code></a> directly so teams can pass any native
 YAPL Studio path or generically imported path straight into <code>MotionController</code> or
@@ -156,7 +158,7 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#samples()" class="member-name-link">samples</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the immutable Blue-origin trajectory samples.</div>
+<div class="block">Returns the immutable Blue-alliance trajectory samples.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#totalTimeSeconds()" class="member-name-link">totalTimeSeconds</a>()</code></div>
@@ -164,7 +166,7 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;org.wpilib.math.geometry.Pose2d&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#waypoints()" class="member-name-link">waypoints</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the immutable Blue-origin waypoints.</div>
+<div class="block">Returns the immutable Blue-alliance waypoints.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withAllianceFlipper(yapl.core.AllianceFlipper)" class="member-name-link">withAllianceFlipper</a><wbr>(<a href="../AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a>&nbsp;flipper)</code></div>
@@ -210,12 +212,13 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>name</code> - human-readable path name</dd>
-<dd><code>waypoints</code> - ordered Blue-origin waypoints (at least 2)</dd>
-<dd><code>samples</code> - ordered time-stamped Blue-origin samples (if empty, synthesized from waypoints)</dd>
+<dd><code>waypoints</code> - ordered Blue-alliance waypoints (at least 2)</dd>
+<dd><code>samples</code> - ordered time-stamped Blue-alliance samples (if empty, synthesized from waypoints)</dd>
 <dd><code>events</code> - scheduled path events attached to this path</dd>
 <dd><code>cruiseSpeedMps</code> - nominal cruise speed in m/s used when synthesizing samples</dd>
 <dd><code>allianceFlipper</code> - flipper used when <code>flipForRed</code> is true, or <code>null</code> for the
-    2026 welded field (16.541 m by 8.069 m) with <code>ROTATIONAL_180</code> symmetry</dd>
+    2026 welded field (16.541 m by 8.069 m) with <code>ROTATIONAL_180</code> symmetry and <code>
+    CENTER_RED</code> poses</dd>
 </dl>
 </div>
 </section>
@@ -242,7 +245,7 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <h3>waypoints</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.wpilib.math.geometry.Pose2d&gt;</span>&nbsp;<span class="element-name">waypoints</span>()</div>
-<div class="block">Returns the immutable Blue-origin waypoints.</div>
+<div class="block">Returns the immutable Blue-alliance waypoints.</div>
 </div>
 </section>
 </li>
@@ -251,7 +254,7 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <h3>samples</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a>&gt;</span>&nbsp;<span class="element-name">samples</span>()</div>
-<div class="block">Returns the immutable Blue-origin trajectory samples.</div>
+<div class="block">Returns the immutable Blue-alliance trajectory samples.</div>
 </div>
 </section>
 </li>
@@ -278,7 +281,8 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <h3>withAllianceFlipper</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></span>&nbsp;<span class="element-name">withAllianceFlipper</span><wbr><span class="parameters">(<a href="../AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a>&nbsp;flipper)</span></div>
-<div class="block">Returns a copy of this path configured with a custom <a href="../AllianceFlipper.html" title="class in yapl.core"><code>AllianceFlipper</code></a>.</div>
+<div class="block">Returns a copy of this path configured with a custom <a href="../AllianceFlipper.html" title="class in yapl.core"><code>AllianceFlipper</code></a>. The poses are not
+converted, so the flipper must use the coordinate system they are already in.</div>
 </div>
 </section>
 </li>

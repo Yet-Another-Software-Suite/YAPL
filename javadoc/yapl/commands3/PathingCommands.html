@@ -78,7 +78,10 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">PathingCommands</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">Thin WPILib Commands v3 wrapper around <a href="../core/MotionController.html" title="class in yapl.core"><code>MotionController</code></a>.</div>
+<div class="block">Thin WPILib Commands v3 wrapper around <a href="../core/MotionController.html" title="class in yapl.core"><code>MotionController</code></a>.
+
+<p>Goals and paths are written for the Blue alliance, in the same <a href="../core/FieldCoordinateSystem.html" title="enum class in yapl.core"><code>FieldCoordinateSystem</code></a> as the controller's grid and flipper. The default is <code>
+CENTER_RED</code>.</div>
 </div>
 </section>
 <section class="summary">
@@ -98,7 +101,7 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#driveToPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command3.Mechanism,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">driveToPose</a><wbr>(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
  <a href="../core/DriveInterface.html" title="class in yapl.core">DriveInterface</a>&nbsp;drive,
  org.wpilib.command3.Mechanism&nbsp;driveMechanism,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.wpilib.command3.Command</code></div>
@@ -129,7 +132,7 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#pathfindToPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command3.Mechanism,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">pathfindToPose</a><wbr>(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
  <a href="../core/DriveInterface.html" title="class in yapl.core">DriveInterface</a>&nbsp;drive,
  org.wpilib.command3.Mechanism&nbsp;driveMechanism,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
@@ -156,7 +159,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">org.wpilib.command3.Command</span>&nbsp;<span class="element-name">pathfindToPose</span><wbr><span class="parameters">(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
  <a href="../core/DriveInterface.html" title="class in yapl.core">DriveInterface</a>&nbsp;drive,
  org.wpilib.command3.Mechanism&nbsp;driveMechanism,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</span></div>
 </div>
 </section>
@@ -168,7 +171,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">org.wpilib.command3.Command</span>&nbsp;<span class="element-name">driveToPose</span><wbr><span class="parameters">(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
  <a href="../core/DriveInterface.html" title="class in yapl.core">DriveInterface</a>&nbsp;drive,
  org.wpilib.command3.Mechanism&nbsp;driveMechanism,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</span></div>
 </div>
 </section>

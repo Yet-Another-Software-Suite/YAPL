@@ -100,7 +100,10 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">Pure state-machine 3-layer motion controller (Global Pathfinder -&gt; Geometric Polyline Follower -&gt;
 Polar Close-In Aligner) plus external <a href="trajectory/TrajectorySource.html" title="interface in yapl.core.trajectory"><code>TrajectorySource</code></a> tracking, CBF obstacle filtering,
-cross-backend rotation overrides, alliance flipping, stall timeouts, and YAMS-style <a href="#updateTelemetry()"><code>updateTelemetry()</code></a> publishing and live tuning.</div>
+cross-backend rotation overrides, alliance flipping, stall timeouts, and YAMS-style <a href="#updateTelemetry()"><code>updateTelemetry()</code></a> publishing and live tuning.
+
+<p>Robot poses, goals, obstacles, the pathfinder's grid, and the <a href="AllianceFlipper.html" title="class in yapl.core"><code>AllianceFlipper</code></a> must all
+use the same <a href="FieldCoordinateSystem.html" title="enum class in yapl.core"><code>FieldCoordinateSystem</code></a>. The default for the grid and the flipper is <a href="FieldCoordinateSystem.html#CENTER_RED"><code>FieldCoordinateSystem.CENTER_RED</code></a>.</div>
 </div>
 </section>
 <section class="summary">
@@ -181,9 +184,11 @@ cross-backend rotation overrides, alliance flipping, stall timeouts, and YAMS-st
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startDriveToPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">startDriveToPose</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Starts driving straight to a goal without planning around obstacles.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startFollowTrajectory(org.wpilib.math.geometry.Pose2d,yapl.core.trajectory.TrajectorySource,yapl.core.MotionConstraints)" class="member-name-link">startFollowTrajectory</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
  <a href="trajectory/TrajectorySource.html" title="interface in yapl.core.trajectory">TrajectorySource</a>&nbsp;trajectory,
@@ -192,9 +197,11 @@ cross-backend rotation overrides, alliance flipping, stall timeouts, and YAMS-st
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startPathfindToPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">startPathfindToPose</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
  org.wpilib.math.kinematics.ChassisVelocities&nbsp;currentFieldSpeeds,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Plans a path and starts following it.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.wpilib.math.kinematics.ChassisVelocities</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(org.wpilib.math.geometry.Pose2d,double)" class="member-name-link">update</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
  double&nbsp;dtSeconds)</code></div>
@@ -339,8 +346,16 @@ when verbosity is <a href="telemetry/TelemetryVerbosity.html#HIGH"><code>Telemet
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></span>&nbsp;<span class="element-name">startPathfindToPose</span><wbr><span class="parameters">(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
  org.wpilib.math.kinematics.ChassisVelocities&nbsp;currentFieldSpeeds,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</span></div>
+<div class="block">Plans a path and starts following it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>currentPose</code> - robot pose on the field</dd>
+<dd><code>currentFieldSpeeds</code> - measured field-relative velocities</dd>
+<dd><code>blueAllianceGoal</code> - goal for the Blue alliance, flipped when the robot is on Red</dd>
+<dd><code>constraints</code> - motion limits and tolerances</dd>
+</dl>
 </div>
 </section>
 </li>
@@ -349,8 +364,15 @@ when verbosity is <a href="telemetry/TelemetryVerbosity.html#HIGH"><code>Telemet
 <h3>startDriveToPose</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></span>&nbsp;<span class="element-name">startDriveToPose</span><wbr><span class="parameters">(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
- org.wpilib.math.geometry.Pose2d&nbsp;blueOriginGoal,
+ org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</span></div>
+<div class="block">Starts driving straight to a goal without planning around obstacles.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>currentPose</code> - robot pose on the field</dd>
+<dd><code>blueAllianceGoal</code> - goal for the Blue alliance, flipped when the robot is on Red</dd>
+<dd><code>constraints</code> - motion limits and tolerances</dd>
+</dl>
 </div>
 </section>
 </li>
