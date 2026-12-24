@@ -32,8 +32,8 @@ public final class YaplFactory {
   public static NavGrid createNavGrid() {
     var navGrid = new NavGrid(FIELD_LENGTH_METERS, FIELD_WIDTH_METERS, CELL_SIZE_METERS);
     // Placeholder wall on the Blue half, and its rotated twin on the Red half.
-    navGrid.addStaticRect(4.0, 3.0, 5.0, 5.0, INFLATION_METERS);
-    navGrid.addStaticRect(11.54, 3.07, 12.54, 5.07, INFLATION_METERS);
+    navGrid.addStaticRect(3.3, -1.0, 4.3, 1.0, INFLATION_METERS);
+    navGrid.addStaticRect(-4.3, -1.0, -3.3, 1.0, INFLATION_METERS);
     return navGrid;
   }
 

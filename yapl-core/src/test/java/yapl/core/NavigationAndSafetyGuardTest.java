@@ -30,7 +30,7 @@ class NavigationAndSafetyGuardTest {
     grid.setStaticCell(1, 0, true);
     grid.setStaticCell(0, 1, true);
     BitSetThetaStarPathfinder pf = new BitSetThetaStarPathfinder(grid);
-    var path = pf.findPath(new Translation2d(0.5, 0.5), new Translation2d(1.5, 1.5));
+    var path = pf.findPath(new Translation2d(-1.5, -1.5), new Translation2d(-0.5, -0.5));
     assertTrue(path.isEmpty(), "Path must not cut diagonally through touching obstacle corners");
   }
 
@@ -85,8 +85,8 @@ class NavigationAndSafetyGuardTest {
             () -> false);
     MotionConstraints c =
         new MotionConstraints(3.0, 4.0, 4.0, 8.0, 0.05, Math.toRadians(2.0), 0.5, 0.20);
-    Pose2d stuckAtGoalPosWrongHeading = new Pose2d(2.0, 2.0, new Rotation2d());
-    Pose2d goal = new Pose2d(2.0, 2.0, Rotation2d.fromDegrees(90.0));
+    Pose2d stuckAtGoalPosWrongHeading = new Pose2d(3.0, 2.0, Rotation2d.fromDegrees(180.0));
+    Pose2d goal = new Pose2d(3.0, 2.0, Rotation2d.fromDegrees(-90.0));
     ctrl.startDriveToPose(stuckAtGoalPosWrongHeading, goal, c);
     for (int i = 0; i < 20 && !ctrl.isFinished(); i++) {
       ctrl.update(stuckAtGoalPosWrongHeading, 0.02);

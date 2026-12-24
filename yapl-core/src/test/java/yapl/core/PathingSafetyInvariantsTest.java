@@ -31,13 +31,13 @@ final class PathingSafetyInvariantsTest {
       for (int i = 0; i < 1000; i++) {
         Pose2d a =
             new Pose2d(
-                rng.nextDouble(0.0, 16.54),
-                rng.nextDouble(0.0, 8.21),
+                rng.nextDouble(-8.27, 8.27),
+                rng.nextDouble(-4.105, 4.105),
                 Rotation2d.fromRadians(rng.nextDouble(-Math.PI, Math.PI)));
         Pose2d b =
             new Pose2d(
-                rng.nextDouble(0.0, 16.54),
-                rng.nextDouble(0.0, 8.21),
+                rng.nextDouble(-8.27, 8.27),
+                rng.nextDouble(-4.105, 4.105),
                 Rotation2d.fromRadians(rng.nextDouble(-Math.PI, Math.PI)));
 
         Pose2d twiceA = flipper.flip(flipper.flip(a));
@@ -56,12 +56,12 @@ final class PathingSafetyInvariantsTest {
   @Test
   void thetaStarPathMaintainsSweptClearanceAroundStaticAndDynamicObstacles() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.20);
-    grid.addStaticRect(4.5, 2.5, 5.5, 5.5, 0.45);
-    grid.addDynamicCircle(new Translation2d(7.5, 4.0), 0.60);
+    grid.addStaticRect(2.77, -1.395, 3.77, 1.605, 0.45);
+    grid.addDynamicCircle(new Translation2d(0.77, 0.105), 0.60);
 
     BitSetThetaStarPathfinder pathfinder = new BitSetThetaStarPathfinder(grid);
-    Translation2d start = new Translation2d(1.5, 4.0);
-    Translation2d goal = new Translation2d(10.5, 4.0);
+    Translation2d start = new Translation2d(6.77, 0.105);
+    Translation2d goal = new Translation2d(-2.23, 0.105);
     List<Translation2d> path = pathfinder.findPath(start, goal).orElseThrow();
     assertFalse(path.isEmpty());
 
@@ -75,9 +75,9 @@ final class PathingSafetyInvariantsTest {
         double t = (double) s / steps;
         double x = p0.getX() + t * (p1.getX() - p0.getX());
         double y = p0.getY() + t * (p1.getY() - p0.getY());
-        boolean insideStaticCore = x > 4.5 && x < 5.5 && y > 2.5 && y < 5.5;
+        boolean insideStaticCore = x > 2.77 && x < 3.77 && y > -1.395 && y < 1.605;
         assertFalse(insideStaticCore, "Path entered static obstacle core");
-        double distDyn = Math.hypot(x - 7.5, y - 4.0);
+        double distDyn = Math.hypot(x - 0.77, y - 0.105);
         assertTrue(distDyn >= 0.40, "Path clipped dynamic obstacle core");
       }
     }

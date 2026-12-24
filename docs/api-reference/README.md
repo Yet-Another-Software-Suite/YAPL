@@ -20,4 +20,4 @@ New to YAPL? Start with [Install YAPL](../documentation/tutorials/install-yapl.m
 * **`yapl-commands3`** (`yapl.commands3`): commands for WPILib Commands v3.
 * **`yapl-commands2`** (`yapl.commands2`): commands for WPILib Commands v2.
 
-YAPL targets WPILib 2027 (`2027_alpha7` vendordeps) and Java 25 on the SystemCore.
+YAPL targets WPILib 2027 (`2027.1-1.0-beta`) and Java 25 on the SystemCore.

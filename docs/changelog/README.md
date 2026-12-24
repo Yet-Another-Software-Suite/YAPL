@@ -2,6 +2,16 @@
 
 ## Unreleased (post-v2027.1.0-alpha1, 2026-12-05)
 
+### Changed: field origin
+
+* YAPL now needs WPILib `2027.1-1.0-beta`. The vendordep files use `wpilibVersion` instead of `wpilibYear`.
+* **Breaking:** poses are measured from the center of the field, with `+X` toward the Blue wall (`CENTER_RED`), as in WPILib `2027.1-1.0-beta`. They were measured from the Blue corner. This is the new default for [`NavGrid`](../api-reference/java-reference/nav/nav-grid.md), [`AllianceFlipper`](../api-reference/java-reference/core/alliance-flipper.md), [`AutoPath`](../api-reference/java-reference/trajectory/auto-path.md), `PathImporter.fromWaypoints(...)`, `PathImporter.fromBlueOriginSampler(...)` and YAPL Studio. Your code still compiles, but **poses and walls typed in Java must be converted**: [how to update](../documentation/understanding/coordinate-systems-2027.md#update-code-from-an-older-yapl).
+* [`PathImporter`](../api-reference/java-reference/trajectory/path-importer.md) and [`NavGridJsonLoader`](../api-reference/java-reference/nav/nav-grid-json-loader.md) convert files that have no `fieldCoordinateSystem` field from the Blue corner origin. You don't need to export old files again.
+* New overloads of `importPath`, `importPathJson`, `NavGridJsonLoader.fromPath` and `fromString` take the file's coordinate system. A file that says something else is refused.
+* YAPL Studio shows and exports center-of-field poses, and writes `fieldCoordinateSystem` in its path and `navgrid.json` files.
+* `AllianceFlipper` has new constructors that take a `FieldCoordinateSystem`. Pass `BLUE_WALL` there and to `NavGrid` to keep the old origin.
+* `DynamicPathFollower` and `BitSetThetaStarPathfinder.warmup()` now follow the coordinate system of their `NavGrid`. Before, they assumed the Blue corner.
+
 ### Fixed
 
 * The default field is now the official 2026 welded field, `16.541 m` by `8.069 m`, in [`AutoPath`](../api-reference/java-reference/trajectory/auto-path.md) and YAPL Studio. It was `16.54 m` by `8.21 m`, so rotated Red paths were `0.141 m` off in Y. Poses converted to the center of the field with the old size were `0.0705 m` off in Y. If you corrected for this in your own code, remove the correction.

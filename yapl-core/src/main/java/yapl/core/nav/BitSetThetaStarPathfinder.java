@@ -43,11 +43,13 @@ public final class BitSetThetaStarPathfinder implements Pathfinder {
 
   @Override
   public void warmup() {
+    double minX = grid.getOriginXMeters();
+    double minY = grid.getOriginYMeters();
+    double cell = grid.getCellSizeMeters();
     findPath(
-        new Translation2d(grid.getCellSizeMeters(), grid.getCellSizeMeters()),
+        new Translation2d(minX + cell, minY + cell),
         new Translation2d(
-            grid.getFieldLengthMeters() - grid.getCellSizeMeters(),
-            grid.getFieldWidthMeters() - grid.getCellSizeMeters()));
+            minX + grid.getFieldLengthMeters() - cell, minY + grid.getFieldWidthMeters() - cell));
   }
 
   @Override

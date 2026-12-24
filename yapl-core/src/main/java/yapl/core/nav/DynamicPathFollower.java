@@ -22,6 +22,8 @@ import yapl.core.telemetry.TelemetryVerbosity;
  * BitSetThetaStarPathfinder}, {@link DynamicAvoidanceConfig}, and soft-yield {@link
  * AttcCbfSafetyFilter} into a single per-tick velocity command with smooth final-goal deceleration,
  * corridor-bypass hysteresis, and anti-stall escape recovery.
+ *
+ * <p>Positions are in the coordinate system of the {@link NavGrid}.
  */
 public final class DynamicPathFollower {
   private final NavGrid navGrid;
@@ -91,16 +93,21 @@ public final class DynamicPathFollower {
           && egoPos.getDistance(goalPos) > 0.70) {
         committedBypassSide = committedBypassSide >= 0 ? -1 : 1;
         bypassLockUntilSec = nowSec + followerConfig.bypassCommitSec();
+        // Positions here are measured from the field's low-X and low-Y walls.
+        double minX = fieldMinX();
+        double minY = fieldMinY();
+        double egoX = egoPos.getX() - minX;
+        double egoY = egoPos.getY() - minY;
         double midX = navGrid.getFieldLengthMeters() * 0.5;
         double midY = navGrid.getFieldWidthMeters() * 0.5;
         double escX =
-            egoPos.getX() < midX * 0.55
-                ? Math.min(midX - 0.8, egoPos.getX() + 2.2)
-                : (egoPos.getX() > midX * 1.45
-                    ? Math.max(midX + 0.8, egoPos.getX() - 2.2)
-                    : (egoPos.getX() < midX ? 2.65 : navGrid.getFieldLengthMeters() - 2.65));
-        double escY = egoPos.getY() >= midY ? midY * 0.60 : midY * 1.40;
-        Translation2d rawEsc = new Translation2d(escX, escY);
+            egoX < midX * 0.55
+                ? Math.min(midX - 0.8, egoX + 2.2)
+                : (egoX > midX * 1.45
+                    ? Math.max(midX + 0.8, egoX - 2.2)
+                    : (egoX < midX ? 2.65 : navGrid.getFieldLengthMeters() - 2.65));
+        double escY = egoY >= midY ? midY * 0.60 : midY * 1.40;
+        Translation2d rawEsc = new Translation2d(minX + escX, minY + escY);
         escapeTarget = navGrid.snapToNearestWalkable(rawEsc).orElse(rawEsc);
         escapeUntilSec = nowSec + avoidanceConfig.escapeDurationSec();
         lastReplanSec = -10.0;
@@ -136,8 +143,9 @@ public final class DynamicPathFollower {
       }
 
       if (pathBlocked && !bypassLocked) {
-        double northClearance = (navGrid.getFieldWidthMeters() - 0.80) - blockingOpp.getY();
-        double southClearance = blockingOpp.getY() - 0.80;
+        double oppY = blockingOpp.getY() - fieldMinY();
+        double northClearance = (navGrid.getFieldWidthMeters() - 0.80) - oppY;
+        double southClearance = oppY - 0.80;
         if (committedBypassSide == 0) {
           committedBypassSide = northClearance >= southClearance ? 1 : -1;
         } else if ((committedBypassSide > 0 && northClearance < 1.1)
@@ -215,6 +223,14 @@ public final class DynamicPathFollower {
     lastCommandedVelocities =
         cbfFilter.filter(egoPos, new ChassisVelocities(vxCmd, vyCmd, 0.0), cbfObstacles);
     return lastCommandedVelocities;
+  }
+
+  private double fieldMinX() {
+    return navGrid.getCoordinateSystem().minX(navGrid.getFieldLengthMeters());
+  }
+
+  private double fieldMinY() {
+    return navGrid.getCoordinateSystem().minY(navGrid.getFieldWidthMeters());
   }
 
   private Translation2d findBlockingObstacle(

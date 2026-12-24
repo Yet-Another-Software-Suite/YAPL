@@ -59,11 +59,11 @@ final class BLineJsonImportAndAutoPlanConfigTest {
     AutoPath path = PathImporter.fromBLineJson(SAMPLE_BLINE_JSON, "score-left");
     assertEquals("score-left", path.name());
     assertEquals(3, path.waypoints().size());
-    assertEquals(4.0, path.waypoints().get(0).getX(), 1e-6);
-    assertEquals(2.0, path.waypoints().get(0).getY(), 1e-6);
-    assertEquals(6.0, path.waypoints().get(1).getX(), 1e-6);
-    assertEquals(1.5708, path.waypoints().get(1).getRotation().getRadians(), 1e-4);
-    assertEquals(7.5, path.waypoints().get(2).getX(), 1e-6);
+    assertEquals(8.2705 - 4.0, path.waypoints().get(0).getX(), 1e-6);
+    assertEquals(4.0345 - 2.0, path.waypoints().get(0).getY(), 1e-6);
+    assertEquals(8.2705 - 6.0, path.waypoints().get(1).getX(), 1e-6);
+    assertEquals(1.5708 - Math.PI, path.waypoints().get(1).getRotation().getRadians(), 1e-4);
+    assertEquals(8.2705 - 7.5, path.waypoints().get(2).getX(), 1e-6);
     assertEquals(1, path.events().size());
     assertEquals("deployIntake", path.events().get(0).eventName());
     assertEquals(0.2, path.events().get(0).threshold(), 1e-6);

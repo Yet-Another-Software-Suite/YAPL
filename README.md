@@ -25,7 +25,7 @@ YAPL drives an FRC swerve robot to a place on the field. It plans a path around 
 * [Changelog](docs/changelog/README.md)
 
 > [!NOTE]
-> YAPL measures poses from the Blue corner of the field, as in the 2026 game. When the 2027 game is released, all of YAPL moves to the new center-of-field origin. See [WPILib 2027 coordinate system](docs/documentation/understanding/coordinate-systems-2027.md).
+> YAPL measures poses from the center of the field, like WPILib 2027. `+X` points toward the Blue wall. Path files from 2026 tools are converted when you load them. See [WPILib 2027 coordinate system](docs/documentation/understanding/coordinate-systems-2027.md).
 
 ## Work on YAPL
 

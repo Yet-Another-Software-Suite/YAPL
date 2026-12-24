@@ -53,14 +53,15 @@ Pass the result to your pathfinder: `new BitSetThetaStarPathfinder(FieldNavGridL
 
 ## Write the file by hand
 
-List the walls as rectangles, in meters from the Blue corner:
+List the walls as rectangles, in meters from the center of the field. `+X` points toward the Blue wall:
 
 ```json
 {
+  "fieldCoordinateSystem": "CENTER_RED",
   "field_size": { "x": 16.541, "y": 8.069 },
   "nodeSizeMeters": 0.10,
   "obstacles": [
-    { "minX": 4.0, "minY": 3.0, "maxX": 5.0, "maxY": 5.0, "inflationMeters": 0.62 }
+    { "minX": 3.3, "minY": -1.0, "maxX": 4.3, "maxY": 1.0, "inflationMeters": 0.62 }
   ]
 }
 ```
@@ -75,5 +76,5 @@ List the walls as rectangles, in meters from the Blue corner:
 * **The state is `NO_PATH`:** the start or goal is inside a blocked cell, or a gap is too narrow for the inflated walls.
 
 {% hint style="info" %}
-Files are always read as measured from the Blue corner. See [WPILib 2027 coordinate system](../understanding/coordinate-systems-2027.md).
+A file without `fieldCoordinateSystem` is read as measured from the Blue corner, and converted. The map you get always uses the center origin. See [WPILib 2027 coordinate system](../understanding/coordinate-systems-2027.md).
 {% endhint %}

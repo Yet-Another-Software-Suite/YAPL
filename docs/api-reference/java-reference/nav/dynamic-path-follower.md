@@ -13,7 +13,7 @@ Three things to know:
 
 * It never turns the robot. `omega` is always 0, so add your own heading control.
 * It clears the dynamic layer of its `NavGrid` each time it plans. Anything you stamped there yourself is lost.
-* It expects poses measured from the Blue corner.
+* It expects positions in the same coordinate system as its `NavGrid`.
 
 ## Constructors
 

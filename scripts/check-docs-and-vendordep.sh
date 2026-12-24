@@ -78,10 +78,10 @@ search 'frc\.robot' "$work/wording-files" >"$work/found"
 report "Old robot package (write first.robot):" <"$work/found"
 
 # c) Vendordep files agree with yapl.json, build.gradle and vendordepJson.gradle.
-expected_year=$(json_value yapl.json wpilibYear)
+expected_wpilib=$(json_value yapl.json wpilibVersion)
 expected_version=$(sed -n 's/^ext\.pubVersion.*"\([^"]*\)"[[:space:]]*$/\1/p' build.gradle)
-if [ -z "$expected_year" ] || [ -z "$expected_version" ]; then
-  echo "Could not read wpilibYear from yapl.json or pubVersion from build.gradle." >&2
+if [ -z "$expected_wpilib" ] || [ -z "$expected_version" ]; then
+  echo "Could not read wpilibVersion from yapl.json or pubVersion from build.gradle." >&2
   exit 1
 fi
 for name in yapl_core yapl_commands2 yapl_commands3; do
@@ -90,11 +90,11 @@ for name in yapl_core yapl_commands2 yapl_commands3; do
     echo "$file is missing"
     continue
   fi
-  if grep -q '"frcYear"' "$file"; then
-    echo "$file: the WPILib 2027 key is wpilibYear, not frcYear"
+  if grep -qE '"(frcYear|wpilibYear)"' "$file"; then
+    echo "$file: the WPILib 2027 key is wpilibVersion, not frcYear or wpilibYear"
   fi
-  year=$(json_value "$file" wpilibYear)
-  [ "$year" = "$expected_year" ] || echo "$file: wpilibYear is '$year', not '$expected_year'"
+  wpilib=$(json_value "$file" wpilibVersion)
+  [ "$wpilib" = "$expected_wpilib" ] || echo "$file: wpilibVersion is '$wpilib', not '$expected_wpilib'"
   sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$file" | sort -u |
     while IFS= read -r version; do
       [ "$version" = "$expected_version" ] ||

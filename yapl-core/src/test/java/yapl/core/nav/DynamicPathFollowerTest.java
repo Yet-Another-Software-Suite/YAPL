@@ -21,28 +21,28 @@ class DynamicPathFollowerTest {
     // At 0.40 m from final goal with holdAtGoal=true, speed ramps smoothly below cruise floor
     ChassisVelocities nearVel =
         follower.computeVelocity(
-            new Translation2d(2.00, 4.00), new Translation2d(2.40, 4.00), List.of(), 0.02, true);
+            new Translation2d(6.27, 0.105), new Translation2d(5.87, 0.105), List.of(), 0.02, true);
     double nearSpeed = Math.hypot(nearVel.vx, nearVel.vy);
     assertTrue(nearSpeed > 0.5 && nearSpeed < 1.5, "Expected smooth ramp speed, got " + nearSpeed);
 
     // Inside 0.16 m goal tolerance, velocity stops cleanly at 0.0 m/s
     ChassisVelocities stopVel =
         follower.computeVelocity(
-            new Translation2d(2.30, 4.00), new Translation2d(2.40, 4.00), List.of(), 0.04, true);
+            new Translation2d(5.97, 0.105), new Translation2d(5.87, 0.105), List.of(), 0.04, true);
     assertEquals(0.0, Math.hypot(stopVel.vx, stopVel.vy), 1e-6);
   }
 
   @Test
   void replansAroundStaticObstacleAndAppliesSoftYieldCbfAroundDynamicOpponent() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
-    grid.addStaticRect(4.0, 3.3, 5.2, 4.8, 0.36);
+    grid.addStaticRect(3.07, -0.695, 4.27, 0.805, 0.36);
     DynamicPathFollower follower = new DynamicPathFollower(grid);
 
     ChassisVelocities v =
         follower.computeVelocity(
-            new Translation2d(2.2, 4.0),
-            new Translation2d(8.0, 4.0),
-            List.of(new Translation2d(3.2, 4.2)),
+            new Translation2d(6.07, 0.105),
+            new Translation2d(0.27, 0.105),
+            List.of(new Translation2d(5.07, -0.095)),
             0.02,
             false);
 
@@ -56,8 +56,8 @@ class DynamicPathFollowerTest {
   void triggersUnstuckEscapeTargetWhenProgressStallsAndResetsCleanly() {
     NavGrid grid = new NavGrid(16.54, 8.21, 0.25);
     DynamicPathFollower follower = new DynamicPathFollower(grid);
-    Translation2d stuckPos = new Translation2d(2.5, 5.5);
-    Translation2d farGoal = new Translation2d(9.0, 5.5);
+    Translation2d stuckPos = new Translation2d(5.77, -1.395);
+    Translation2d farGoal = new Translation2d(-0.73, -1.395);
 
     follower.computeVelocity(stuckPos, farGoal, List.of(), 0.0, false);
     follower.computeVelocity(stuckPos, farGoal, List.of(), 1.0, false);

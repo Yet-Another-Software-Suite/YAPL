@@ -14,7 +14,13 @@ import yapl.core.MotionConstraints;
 import yapl.core.MotionController;
 import yapl.core.trajectory.TrajectorySource;
 
-/** Thin WPILib Commands v2 wrapper around {@link MotionController}. */
+/**
+ * Thin WPILib Commands v2 wrapper around {@link MotionController}.
+ *
+ * <p>Goals and paths are written for the Blue alliance, in the same {@link
+ * yapl.core.FieldCoordinateSystem} as the controller's grid and flipper. The default is {@code
+ * CENTER_RED}.
+ */
 public final class PathingCommands {
   private PathingCommands() {}
 
@@ -22,7 +28,7 @@ public final class PathingCommands {
       MotionController controller,
       DriveInterface drive,
       Subsystem driveSubsystem,
-      Pose2d blueOriginGoal,
+      Pose2d blueAllianceGoal,
       MotionConstraints constraints) {
     Objects.requireNonNull(controller, "controller must not be null");
     Objects.requireNonNull(drive, "drive must not be null");
@@ -35,7 +41,7 @@ public final class PathingCommands {
           controller.startPathfindToPose(
               drive.poseSupplier().get(),
               drive.fieldSpeedsSupplier().get(),
-              blueOriginGoal,
+              blueAllianceGoal,
               constraints);
         },
         () -> {
@@ -58,7 +64,7 @@ public final class PathingCommands {
       MotionController controller,
       DriveInterface drive,
       Subsystem driveSubsystem,
-      Pose2d blueOriginGoal,
+      Pose2d blueAllianceGoal,
       MotionConstraints constraints) {
     Objects.requireNonNull(controller, "controller must not be null");
     Objects.requireNonNull(drive, "drive must not be null");
@@ -68,7 +74,7 @@ public final class PathingCommands {
     return new FunctionalCommand(
         () -> {
           lastTime[0] = Timer.getTimestamp();
-          controller.startDriveToPose(drive.poseSupplier().get(), blueOriginGoal, constraints);
+          controller.startDriveToPose(drive.poseSupplier().get(), blueAllianceGoal, constraints);
         },
         () -> {
           double now = Timer.getTimestamp();

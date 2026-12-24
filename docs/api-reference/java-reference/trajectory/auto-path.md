@@ -33,7 +33,7 @@ public AutoPath(
 * **`samples()`** (`List<TrajectorySample>`): Immutable dense trajectory samples.
 * **`events()`** (`List<PathEvent>`): Immutable list of path-synchronized events.
 * **`cruiseSpeedMps()`** (`double`): Default cruise speed in meters per second.
-* **`withAllianceFlipper(AllianceFlipper flipper)`** (`AutoPath`): Returns a copy that flips with `flipper` on Red. A path does not use the [MotionController](../core/motion-controller.md) flipper, so pass the same one here. The default is a `16.541` by `8.069` meter field, rotated.
+* **`withAllianceFlipper(AllianceFlipper flipper)`** (`AutoPath`): Returns a copy that flips with `flipper` on Red. A path does not use the [MotionController](../core/motion-controller.md) flipper, so pass the same one here. The default is a `16.541` by `8.069` meter field, rotated, with `CENTER_RED` poses. The poses are not converted, so the flipper must use the coordinate system they are already in.
 * **`withEvents(List<PathEvent> updatedEvents)`** (`AutoPath`): Returns a copy with replacement `PathEvent` triggers.
 * **`totalTimeSeconds()`** (`double`): Total trajectory duration in seconds.
 * **`sampleAt(double timestampSeconds, boolean flipForRed)`** (`Optional<TrajectorySample>`): Interpolates pose and velocity at `timestampSeconds`.

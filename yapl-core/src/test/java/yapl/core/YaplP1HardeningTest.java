@@ -26,10 +26,10 @@ class YaplP1HardeningTest {
   @Test
   void mirrorYFlipsYCoordinateAndHeading() {
     AllianceFlipper flipper = new AllianceFlipper(16.5, 8.2, FlipMode.MIRROR_Y);
-    Pose2d flipped = flipper.flip(new Pose2d(3.0, 2.0, Rotation2d.fromDegrees(30.0)));
-    assertEquals(3.0, flipped.getX(), 1e-9);
-    assertEquals(6.2, flipped.getY(), 1e-9);
-    assertEquals(-30.0, flipped.getRotation().getDegrees(), 1e-6);
+    Pose2d flipped = flipper.flip(new Pose2d(5.25, 2.1, Rotation2d.fromDegrees(-150.0)));
+    assertEquals(5.25, flipped.getX(), 1e-9);
+    assertEquals(-2.1, flipped.getY(), 1e-9);
+    assertEquals(150.0, flipped.getRotation().getDegrees(), 1e-6);
   }
 
   @Test

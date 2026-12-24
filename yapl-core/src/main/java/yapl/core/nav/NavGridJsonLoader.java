@@ -12,10 +12,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import yapl.core.FieldCoordinateSystem;
 
 /**
  * Zero-dependency JSON loader for {@link NavGrid} supporting {@code navgrid.json}
  * boolean matrices and YACS {@code onshape-field-exporter} rectangular obstacle lists.
+ *
+ * <p>The returned grid is always {@link FieldCoordinateSystem#CENTER_RED}. A file can name its own
+ * coordinate system in a root-level {@code fieldCoordinateSystem} field. A file without that field
+ * is read as {@link FieldCoordinateSystem#BLUE_WALL} and converted.
  */
 public final class NavGridJsonLoader {
   private static final String KEY_FIELD_SIZE = "field_size";
@@ -26,13 +31,40 @@ public final class NavGridJsonLoader {
   private NavGridJsonLoader() {}
 
   public static NavGrid fromPath(Path path) throws IOException {
+    return parse(readFile(path), null);
+  }
+
+  /**
+   * Loads a grid from a file written in {@code fileSystem}.
+   *
+   * @throws IllegalArgumentException if the file names a different coordinate system
+   */
+  public static NavGrid fromPath(Path path, FieldCoordinateSystem fileSystem) throws IOException {
+    Objects.requireNonNull(fileSystem, "fileSystem must not be null");
+    return parse(readFile(path), fileSystem);
+  }
+
+  public static NavGrid fromString(String json) {
+    return parse(json, null);
+  }
+
+  /**
+   * Parses a grid from JSON written in {@code fileSystem}.
+   *
+   * @throws IllegalArgumentException if the JSON names a different coordinate system
+   */
+  public static NavGrid fromString(String json, FieldCoordinateSystem fileSystem) {
+    Objects.requireNonNull(fileSystem, "fileSystem must not be null");
+    return parse(json, fileSystem);
+  }
+
+  private static String readFile(Path path) throws IOException {
     Objects.requireNonNull(path, "path must not be null");
-    String content = Files.readString(path, StandardCharsets.UTF_8);
-    return fromString(content);
+    return Files.readString(path, StandardCharsets.UTF_8);
   }
 
   @SuppressWarnings("unchecked")
-  public static NavGrid fromString(String json) {
+  private static NavGrid parse(String json, FieldCoordinateSystem statedSystem) {
     Objects.requireNonNull(json, "json must not be null");
     Object parsed = new MiniJsonParser(json).parseValue();
     if (!(parsed instanceof Map<?, ?> rawRoot)) {
@@ -49,7 +81,10 @@ public final class NavGridJsonLoader {
     double widthM = requireNumber(fieldSize, "y");
     double nodeSizeM = requireNumber(root, KEY_NODE_SIZE);
 
-    NavGrid navGrid = new NavGrid(lengthM, widthM, nodeSizeM);
+    FieldCoordinateSystem fileSystem =
+        FieldCoordinateSystem.resolveFileSystem(
+            root.get(FieldCoordinateSystem.JSON_KEY), statedSystem);
+    NavGrid navGrid = new NavGrid(lengthM, widthM, nodeSizeM, fileSystem);
 
     Object gridObj = root.get(KEY_GRID);
     if (gridObj instanceof List<?> rowList) {
@@ -87,7 +122,7 @@ public final class NavGridJsonLoader {
       }
     }
 
-    return navGrid;
+    return fileSystem == FieldCoordinateSystem.BLUE_WALL ? navGrid.blueWallToCenterRed() : navGrid;
   }
 
   private static double requireNumber(Map<String, Object> obj, String key) {

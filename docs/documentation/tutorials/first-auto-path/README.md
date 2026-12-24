@@ -34,5 +34,5 @@ You don't need a robot, or a finished swerve drive. Step 1 gives you a small pre
 4. [Simulate it](step-4-simulate-and-advantagescope.md): watch it drive, tune it, then plan the move to a real robot.
 
 {% hint style="info" %}
-Poses here are measured from the Blue corner of the field, as in the 2026 game. The 2027 game moves that point. See [WPILib 2027 coordinate system](../../understanding/coordinate-systems-2027.md).
+Poses here are measured from the center of the field. `+X` points toward the Blue wall, so the Blue half has positive `x`. See [WPILib 2027 coordinate system](../../understanding/coordinate-systems-2027.md).
 {% endhint %}
