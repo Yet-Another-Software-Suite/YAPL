@@ -35,10 +35,10 @@ Poses, goals, obstacles, the pathfinder's grid and the flipper must all use the 
 
 * **`IDLE`**: no active motion. `update(...)` returns zero velocities.
 * **`FOLLOWING_POLYLINE`**: tracking a pathfinder polyline until entering `terminalHandoffRadiusMeters`.
-* **`FOLLOWING_TRAJECTORY`**: following a time-indexed [TrajectorySource](../trajectory/trajectory-source.md). When the time is up, a trajectory that ends at rest hands off to `CLOSE_IN_ALIGN` and lines up on its final pose, so a robot that fell behind still finishes in the right place. One that ends at speed finishes right away.
+* **`FOLLOWING_TRAJECTORY`**: following a time-indexed [TrajectorySource](../trajectory/trajectory-source.md). When the time is up, a trajectory that ends at rest hands off to `CLOSE_IN_ALIGN` and lines up on its final pose, so a robot that fell behind still finishes in the right place. One that ends at speed finishes right away. If the robot falls more than half of `terminalHandoffRadiusMeters` behind, the trajectory slows down, and it waits for the robot at the full radius (at least `0.5 m`).
 * **`CLOSE_IN_ALIGN`**: final polar alignment to the goal pose.
 * **`ARRIVED`**: robot reached goal within position and heading tolerances.
-* **`STALLED`**: robot made less than `0.02 m` progress for longer than `stallTimeoutSeconds`.
+* **`STALLED`**: robot made less than `0.02 m` progress for longer than `stallTimeoutSeconds`. On a trajectory, this only counts while the trajectory waits for the robot.
 * **`NO_PATH`**: pathfinder could not find a valid route.
 
 ## Telemetry and setup

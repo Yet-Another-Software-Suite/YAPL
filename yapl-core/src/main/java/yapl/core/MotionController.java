@@ -49,6 +49,12 @@ public final class MotionController {
   private static final double TRAJECTORY_HEADING_KP = 5.0;
   private static final double TRAJECTORY_END_AT_REST_MPS = 0.05;
 
+  /** A trajectory never lets its target get further ahead than this, unless the radius is larger. */
+  private static final double TRAJECTORY_MIN_LEAD_METERS = 0.5;
+
+  /** Below this share of normal speed, a trajectory clock counts as waiting for the robot. */
+  private static final double TRAJECTORY_WAITING_RATE = 0.1;
+
   private final Pathfinder pathfinder;
   private final PolylineFollower polylineFollower;
   private final PolarDriveToPose closeInAligner;
@@ -67,6 +73,7 @@ public final class MotionController {
 
   private TrajectorySource activeTrajectory;
   private double trajectoryElapsedSeconds;
+  private double trajectoryClockRate = 1.0;
   private double bestDistanceMeters = Double.POSITIVE_INFINITY;
   private double bestHeadingErrorRad = Double.POSITIVE_INFINITY;
   private double stallTimerSeconds;
@@ -238,6 +245,7 @@ public final class MotionController {
     this.lastCurrentPose = currentPose;
     this.activeTrajectory = trajectory;
     this.trajectoryElapsedSeconds = 0.0;
+    this.trajectoryClockRate = 1.0;
     boolean flip = shouldFlipAlliance.getAsBoolean();
     this.activeGoal = trajectory.finalPose(flip).orElse(currentPose);
     resetTracking(currentPose);
@@ -328,7 +336,7 @@ public final class MotionController {
       state = MotionState.IDLE;
       return new ChassisVelocities(0.0, 0.0, 0.0);
     }
-    trajectoryElapsedSeconds += dtSeconds;
+    trajectoryElapsedSeconds += dtSeconds * trajectoryClockRate;
     boolean flip = shouldFlipAlliance.getAsBoolean();
     double totalTime = activeTrajectory.totalTimeSeconds();
     double sampleTime = Math.min(trajectoryElapsedSeconds, totalTime);
@@ -339,8 +347,19 @@ public final class MotionController {
     }
 
     TrajectorySample s = sampleOpt.get();
-    double vx = s.fieldVelocities().vx + TRAJECTORY_POS_KP * (s.pose().getX() - currentPose.getX());
-    double vy = s.fieldVelocities().vy + TRAJECTORY_POS_KP * (s.pose().getY() - currentPose.getY());
+    double behindMeters = s.pose().getTranslation().getDistance(currentPose.getTranslation());
+    // Slow the clock when the robot falls behind, and stop it at maxLead. Otherwise the target runs
+    // ahead, and the robot cuts straight across whatever the trajectory goes around.
+    double maxLead =
+        Math.max(activeConstraints.terminalHandoffRadiusMeters(), TRAJECTORY_MIN_LEAD_METERS);
+    trajectoryClockRate = Math.clamp(2.0 * (1.0 - behindMeters / maxLead), 0.0, 1.0);
+
+    double vx =
+        s.fieldVelocities().vx * trajectoryClockRate
+            + TRAJECTORY_POS_KP * (s.pose().getX() - currentPose.getX());
+    double vy =
+        s.fieldVelocities().vy * trajectoryClockRate
+            + TRAJECTORY_POS_KP * (s.pose().getY() - currentPose.getY());
     double speed = Math.hypot(vx, vy);
     if (speed > activeConstraints.maxLinearMps() && speed > 1e-6) {
       double scale = activeConstraints.maxLinearMps() / speed;
@@ -360,24 +379,44 @@ public final class MotionController {
       double headingErr = s.pose().getRotation().minus(currentPose.getRotation()).getRadians();
       omega =
           Math.clamp(
-              s.fieldVelocities().omega + TRAJECTORY_HEADING_KP * headingErr,
+              s.fieldVelocities().omega * trajectoryClockRate + TRAJECTORY_HEADING_KP * headingErr,
               -activeConstraints.maxAngularRadPerSec(),
               activeConstraints.maxAngularRadPerSec());
     }
 
-    if (trajectoryElapsedSeconds >= totalTime) {
+    boolean timeUp = trajectoryElapsedSeconds >= totalTime;
+    if (timeUp) {
       ChassisVelocities endVelocity = s.fieldVelocities();
       if (Math.hypot(endVelocity.vx, endVelocity.vy) > TRAJECTORY_END_AT_REST_MPS) {
         // A trajectory that ends at speed hands off to whatever runs next.
         state = MotionState.ARRIVED;
         return new ChassisVelocities(0.0, 0.0, 0.0);
       }
-      // The trajectory ends at rest, but the robot may still be behind it. Line up on the final
-      // pose (activeGoal) the same way pathfindToPose ends, instead of stopping where it is.
-      closeInAligner.reset();
-      closeInAligner.seedVelocity(lastCommandedVelocities);
-      state = MotionState.CLOSE_IN_ALIGN;
-      return stepCloseIn(currentPose, dtSeconds);
+      // The trajectory ends at rest, but the robot may still be behind it. Once it is close, line
+      // up on the final pose (activeGoal) the same way pathfindToPose ends.
+      double handoffRadius =
+          Math.max(
+              activeConstraints.terminalHandoffRadiusMeters(),
+              activeConstraints.positionToleranceMeters());
+      if (behindMeters <= handoffRadius) {
+        resetTracking(currentPose);
+        closeInAligner.seedVelocity(lastCommandedVelocities);
+        state = MotionState.CLOSE_IN_ALIGN;
+        return stepCloseIn(currentPose, dtSeconds);
+      }
+    }
+
+    if (timeUp || trajectoryClockRate < TRAJECTORY_WAITING_RATE) {
+      // Waiting for the robot: it has to keep getting closer to the target.
+      double headingErrRad =
+          Math.abs(s.pose().getRotation().minus(currentPose.getRotation()).getRadians());
+      if (checkStall(behindMeters, headingErrRad, dtSeconds)) {
+        state = MotionState.STALLED;
+        return new ChassisVelocities(0.0, 0.0, 0.0);
+      }
+    } else {
+      bestDistanceMeters = Double.POSITIVE_INFINITY;
+      stallTimerSeconds = 0.0;
     }
 
     ChassisVelocities raw = new ChassisVelocities(vx, vy, omega);

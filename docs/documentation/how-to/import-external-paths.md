@@ -157,4 +157,5 @@ The `3.5` is the speed in meters per second for files that don't set one. More i
 * **The whole path is on the other half of the field:** the file uses the center origin but does not say so. See [Which origin the file uses](#which-origin-the-file-uses).
 * **`File is marked CENTER_RED but was loaded as BLUE_WALL`:** the file names its own origin. Leave out the last argument.
 * **The path is wrong on Red:** check the flip mode. It is `ROTATIONAL_180` for a rotated field and `MIRROR_X` for a mirrored one.
-* **The robot stops short of the last point:** the path ends when its time is up. Lower the top speed so the robot can keep up.
+* **The robot stops short of the last point and the state is `STALLED`:** something held it up for longer than `stallTimeoutSeconds`.
+* **The path takes longer than planned:** it waits for a robot that falls behind. Lower the top speed so the robot can keep up.
