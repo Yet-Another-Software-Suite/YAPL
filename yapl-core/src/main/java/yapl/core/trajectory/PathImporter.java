@@ -235,7 +235,15 @@ public final class PathImporter {
     Object waypointsObj = obj.get("waypoints");
     if (waypointsObj instanceof List<?> wpList && !wpList.isEmpty()) {
       List<Pose2d> waypoints = parseWaypoints(wpList, obj);
-      return new AutoPath(name, waypoints, List.of(), events, cruiseSpeed, extractAccel(obj), null);
+      return new AutoPath(
+          name,
+          waypoints,
+          List.of(),
+          events,
+          cruiseSpeed,
+          extractAccel(obj),
+          extractWaypointSpeeds(wpList),
+          null);
     }
 
     // 3. Generic pose/point array fields: poses[], points[], path[]
@@ -570,21 +578,27 @@ public final class PathImporter {
       String triggerType = readString(ev, "triggerType").orElse("").toUpperCase();
       switch (triggerType) {
         case "PROGRESS_RATIO" -> {
-          double ratio = clamp01(readDouble(ev, "value", "progress").orElse(0.5));
+          double ratio = clamp01(readDouble(ev, "value", "threshold", "progress").orElse(0.5));
           out.add(PathEvent.atProgress(ratio, evName));
         }
         case "REMAINING_DISTANCE_METERS" -> {
-          double meters = Math.max(0.0, readDouble(ev, "value", "metersFromGoal").orElse(0.5));
+          double meters =
+              Math.max(0.0, readDouble(ev, "value", "threshold", "metersFromGoal").orElse(0.5));
           out.add(PathEvent.atRemainingDistance(meters, evName));
         }
         case "ELAPSED_TIME" -> {
-          double sec = Math.max(0.0, readDouble(ev, "value", "time", "timestamp").orElse(0.0));
+          double sec =
+              Math.max(0.0, readDouble(ev, "value", "threshold", "time", "timestamp").orElse(0.0));
           out.add(PathEvent.atTime(sec, evName));
         }
         case "POSE_RADIUS" -> {
-          double x = readDouble(ev, "x").orElse(0.0);
-          double y = readDouble(ev, "y").orElse(0.0);
-          double radius = Math.max(0.05, readDouble(ev, "radius", "value").orElse(0.5));
+          // YAPL Studio puts the center in a nested "pose".
+          Map<String, Object> center =
+              ev.get("pose") instanceof Map<?, ?> p ? asObject(p, "events[" + i + "].pose") : ev;
+          double x = requireDouble(center, "events[" + i + "].x", "x", "xMeters");
+          double y = requireDouble(center, "events[" + i + "].y", "y", "yMeters");
+          double radius =
+              Math.max(0.05, readDouble(ev, "radius", "radiusMeters", "value").orElse(0.5));
           out.add(PathEvent.atPose(new Pose2d(x, y, new Rotation2d()), radius, evName));
         }
         default -> {
@@ -600,6 +614,21 @@ public final class PathImporter {
       }
     }
     return out;
+  }
+
+  /** YAPL Studio's maxVelocityMps of each waypoint; infinity where there is none above 0. */
+  private static double[] extractWaypointSpeeds(List<?> rawWaypoints) {
+    double[] speeds = new double[rawWaypoints.size()];
+    for (int i = 0; i < speeds.length; i++) {
+      speeds[i] = Double.POSITIVE_INFINITY;
+      if (rawWaypoints.get(i) instanceof Map<?, ?> m) {
+        double v = readDouble(asObject(m, "waypoints[" + i + "]"), "maxVelocityMps").orElse(0.0);
+        if (v > 0.0) {
+          speeds[i] = v;
+        }
+      }
+    }
+    return speeds;
   }
 
   /** YAPL Studio's robotConfig.maxAccel, or {@link AutoPath#DEFAULT_ACCEL_MPS2}. */

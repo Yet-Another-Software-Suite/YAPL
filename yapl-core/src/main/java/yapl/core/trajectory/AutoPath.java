@@ -90,6 +90,23 @@ public final class AutoPath implements TrajectorySource {
       double cruiseSpeedMps,
       double accelMps2,
       AllianceFlipper allianceFlipper) {
+    this(name, waypoints, samples, events, cruiseSpeedMps, accelMps2, null, allianceFlipper);
+  }
+
+  /**
+   * Same, with a top speed for each waypoint. A segment uses the lower speed of its two ends.
+   *
+   * @param waypointMaxMps top speed at each waypoint in m/s, or {@code null} for no extra limits
+   */
+  AutoPath(
+      String name,
+      List<Pose2d> waypoints,
+      List<TrajectorySample> samples,
+      List<PathEvent> events,
+      double cruiseSpeedMps,
+      double accelMps2,
+      double[] waypointMaxMps,
+      AllianceFlipper allianceFlipper) {
     if (!Double.isFinite(accelMps2) || accelMps2 <= 0.0) {
       throw new IllegalArgumentException("accelMps2 must be positive and finite, got " + accelMps2);
     }
@@ -121,7 +138,7 @@ public final class AutoPath implements TrajectorySource {
             "AutoPath requires at least 2 waypoints when samples are empty");
       }
       this.waypoints = List.copyOf(waypoints);
-      this.samples = synthesizeSamples(this.waypoints, cruiseSpeedMps, accelMps2);
+      this.samples = synthesizeSamples(this.waypoints, cruiseSpeedMps, accelMps2, waypointMaxMps);
     }
   }
 
@@ -234,7 +251,7 @@ public final class AutoPath implements TrajectorySource {
    * each segment, at no more than half a turn per second.
    */
   private static List<TrajectorySample> synthesizeSamples(
-      List<Pose2d> waypoints, double cruiseSpeedMps, double accelMps2) {
+      List<Pose2d> waypoints, double cruiseSpeedMps, double accelMps2, double[] waypointMaxMps) {
     int n = waypoints.size();
     // Speed allowed at each waypoint: 0 at both ends, the corner limit in between, then lowered so
     // the robot can reach (and leave) every waypoint at that speed.
@@ -247,6 +264,9 @@ public final class AutoPath implements TrajectorySource {
       double dTheta =
           Math.abs(wrapAngle(b.getRotation().getRadians() - a.getRotation().getRadians()));
       cap[i] = dTheta > 1e-9 ? Math.min(cruiseSpeedMps, len[i] * Math.PI / dTheta) : cruiseSpeedMps;
+      if (waypointMaxMps != null) {
+        cap[i] = Math.min(cap[i], Math.min(waypointMaxMps[i], waypointMaxMps[i + 1]));
+      }
     }
     List<Translation2d> points = waypoints.stream().map(Pose2d::getTranslation).toList();
     double[] v = new double[n];

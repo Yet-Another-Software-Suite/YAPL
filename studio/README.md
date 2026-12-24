@@ -16,6 +16,6 @@ YAPL Studio is a path editor for YAPL. It is one HTML file with nothing to insta
 
 * **`navgrid.json`:** the field map. YAPL loads it as it is.
 * **Commands v3 Java:** use the `WAYPOINTS` list. Leave out `registerEvents`, which does not compile yet.
-* **YAPL Path JSON:** can be opened in Studio again. YAPL's `PathImporter` can't read it yet.
+* **YAPL Path JSON:** can be opened in Studio again, and YAPL's `PathImporter` loads it.
 
 Studio measures from the center of a 16.541 m by 8.069 m field, with `+X` toward the Blue wall. The files it exports say so in `fieldCoordinateSystem`. When you open a path file without that field, Studio reads it as measured from the Blue corner and converts it.
