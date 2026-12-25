@@ -1,2 +1,12 @@
 // Copyright (c) 2026 Yet Another Software Suite
 // SPDX-License-Identifier: LGPL-3.0-or-later
+
+tasks.register('checkYaplConfigSync', Test) {
+    group = 'Verification'
+    description = 'Checks that PathPlanner and Choreo project files describe the same robot as YAPL.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'config-sync'
+    }
+}

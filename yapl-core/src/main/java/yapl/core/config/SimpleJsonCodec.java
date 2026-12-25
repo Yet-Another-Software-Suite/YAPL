@@ -298,7 +298,11 @@ final class SimpleJsonCodec {
       if (token.isEmpty()) {
         throw new IllegalArgumentException("Expected number at index " + start);
       }
-      return isFloat ? Double.parseDouble(token) : Long.parseLong(token);
+      if (isFloat) {
+        return Double.parseDouble(token);
+      }
+      // Not "isFloat ? ... : ...": Java would turn the long into a double, and 2 into 2.0.
+      return Long.parseLong(token);
     }
 
     void expect(char expected) {

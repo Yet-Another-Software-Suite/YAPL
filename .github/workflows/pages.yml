@@ -1,6 +1,7 @@
 name: YAPL Studio and Javadoc
 
 # Publishes https://yet-another-software-suite.github.io/YAPL/:
+#   index.html           a start page with links to the three parts below
 #   studio/              YAPL Studio
 #   javadocs/, javadoc/  the Javadoc of all three modules (javadocs.yassrobotics.com/yapl/ serves
 #                        javadocs/, and javadoc/ is a copy)
@@ -44,10 +45,11 @@ jobs:
       - name: Stage the site
         run: |
           mkdir site
+          cp .github/pages/index.html site/index.html
           cp -R studio site/studio
           cp -R build/docs/javadoc site/javadocs
           cp -R build/docs/javadoc site/javadoc
-          for page in studio/index.html javadocs/index.html javadocs/yapl/core/MotionController.html \
+          for page in index.html studio/index.html javadocs/index.html javadocs/yapl/core/MotionController.html \
             javadocs/yapl/commands2/PathingCommands.html javadocs/yapl/commands3/PathingCommands.html; do
             test -s "site/$page" || { echo "::error::$page is missing"; exit 1; }
           done
@@ -103,7 +105,7 @@ jobs:
           cd gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- studio javadocs javadoc
+          git add -A -- index.html studio javadocs javadoc
           if git diff --cached --quiet; then
             echo "Studio and the Javadoc have not changed."
             exit 0

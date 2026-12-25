@@ -53,6 +53,7 @@ Open a pull request. GitHub runs the same checks.
 * **Speed (`YaplConcurrencyAndLatencyBudgetTest`):** one acceleration limit plus one cache lookup averages under 500 microseconds. This is on the test computer, not the SystemCore, and it does not cover the pathfinder.
 * **Importing (`PathImporterTest`, `PathImporterFieldFrameTest`):** each supported file format loads, and a file with the 2026 origin ends up at the same place on the field.
 * **Maps (`NavGridFieldFrameTest`):** a map file with the 2026 origin blocks the same places on the field.
+* **Project files (`CheckYaplConfigSyncTest`):** checks PathPlanner and Choreo project sync (`./gradlew checkYaplConfigSync`).
 
 ## Test your own paths
 
