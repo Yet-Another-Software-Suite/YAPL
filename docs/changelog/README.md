@@ -18,6 +18,7 @@
 * The `navgrid.json` that YAPL Studio exports now has 41 rows instead of 42. Export yours again to get the right field size.
 * The vendordep files in `vendordeps/` now use `wpilibYear` and match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.
 * `./gradlew` can now be run right after cloning on macOS and Linux.
+* The JSON reader for config files no longer turns whole numbers into decimals, such as `2` into `2.0`.
 * Corrected the docs where they did not match the code. The most important one: [`DriveInterface`](../api-reference/java-reference/core/drive-interface.md) takes **field-relative** speeds. The tutorial said robot-relative.
 
 ### Documentation
@@ -29,6 +30,7 @@
 
 ### Added
 
+* Added the test suite `checkYaplConfigSync`. It checks that PathPlanner and Choreo project files describe the same robot as a [`PathingConfig`](../api-reference/java-reference/config/pathing-config.md).
 * Added BLine-Lib 2027 `path_elements[]` JSON import in [`PathImporter`](../api-reference/java-reference/trajectory/path-importer.md) (`fromBLineJson(...)` and auto-detection inside `importPath(...)`), including `translation`, `waypoint`, `rotation`, `event_trigger`, and `constraints.max_velocity_meters_per_sec` parsing.
 * Added [`AutoPlanConfig`](../api-reference/java-reference/trajectory/auto-plan-config.md) and Commands v3 [`PathingCommands.followAutoPath(...)`](../api-reference/java-reference/commands/pathing-commands.md) for running `AutoPath` trajectories with `EventTracker` callbacks, custom command names, and configurable end-of-path stopping.
 * Added unit-safe WPILib 2027 `Measure` constructors, factories, and builders across [`MotionConstraints`](../api-reference/java-reference/core/motion-constraints.md) (`of(...)` and `builder()`), [`MotionProfile`](../api-reference/java-reference/config/motion-profile.md) (`of(...)`), [`PathEvent`](../api-reference/java-reference/events/path-event.md) (`atRemainingDistance`, `atTime`, `atPose`), and [`AllianceFlipper`](../api-reference/java-reference/core/alliance-flipper.md) (`Distance` constructor and `fieldLength()` / `fieldWidth()`).
