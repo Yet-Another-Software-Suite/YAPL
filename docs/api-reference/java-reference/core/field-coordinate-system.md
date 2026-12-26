@@ -1,7 +1,7 @@
 # FieldCoordinateSystem
 
 **Package:** `yapl.core`\
-**Javadoc:** [`FieldCoordinateSystem`](https://javadocs.yassrobotics.com/yapl/yapl/core/FieldCoordinateSystem.html)
+**Javadoc:** [`FieldCoordinateSystem`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/FieldCoordinateSystem.html)
 
 Enum representing the field coordinate frame used by [NavGrid](../nav/nav-grid.md) and path transforms. `CENTER_RED`, the WPILib 2027 origin, is the default. `BLUE_WALL` is the 2023-2026 origin.
 

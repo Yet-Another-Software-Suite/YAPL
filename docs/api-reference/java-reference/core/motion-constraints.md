@@ -1,7 +1,7 @@
 # MotionConstraints
 
 **Package:** `yapl.core`\
-**Javadoc:** [`MotionConstraints`](https://javadocs.yassrobotics.com/yapl/yapl/core/MotionConstraints.html)
+**Javadoc:** [`MotionConstraints`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/MotionConstraints.html)
 
 Immutable `record` holding velocity limits, acceleration limits, arrival tolerances, handoff radius, and stall timeout for [MotionController](motion-controller.md). All numeric fields are validated at construction.
 

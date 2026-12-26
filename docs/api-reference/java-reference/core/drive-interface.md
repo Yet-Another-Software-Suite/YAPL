@@ -1,7 +1,7 @@
 # DriveInterface
 
 **Package:** `yapl.core`\
-**Javadoc:** [`DriveInterface`](https://javadocs.yassrobotics.com/yapl/yapl/core/DriveInterface.html)
+**Javadoc:** [`DriveInterface`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/DriveInterface.html)
 
 Immutable Java `record` that connects any holonomic drivetrain (YAMS, YAGSL, CTRE swerve, or a custom subsystem) to YAPL command factories.
 

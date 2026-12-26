@@ -1,7 +1,7 @@
 # DynamicPathFollower
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`DynamicPathFollower`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/DynamicPathFollower.html)
+**Javadoc:** [`DynamicPathFollower`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/DynamicPathFollower.html)
 
 Self-contained dynamic navigation controller for moving targets and live robot traffic. Combines [BitSetThetaStarPathfinder](bitset-theta-star-pathfinder.md), bypass-side commitment, stuck-escape recovery, and [AttcCbfSafetyFilter](../safety/attc-cbf-safety-filter.md).
 

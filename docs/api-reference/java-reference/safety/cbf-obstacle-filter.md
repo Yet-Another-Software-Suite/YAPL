@@ -1,7 +1,7 @@
 # CbfObstacleFilter
 
 **Package:** `yapl.core.safety`\
-**Javadoc:** [`CbfObstacleFilter`](https://javadocs.yassrobotics.com/yapl/yapl/core/safety/CbfObstacleFilter.html)
+**Javadoc:** [`CbfObstacleFilter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/safety/CbfObstacleFilter.html)
 
 Control Barrier Function (CBF) velocity filter that projects desired field velocities onto the safe half-space outside every `CircularObstacle`. Used internally by [MotionController](../core/motion-controller.md).
 

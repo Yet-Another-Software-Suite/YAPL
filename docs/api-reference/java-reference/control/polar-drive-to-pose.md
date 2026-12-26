@@ -1,7 +1,7 @@
 # PolarDriveToPose
 
 **Package:** `yapl.core.control`\
-**Javadoc:** [`PolarDriveToPose`](https://javadocs.yassrobotics.com/yapl/yapl/core/control/PolarDriveToPose.html)
+**Javadoc:** [`PolarDriveToPose`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/control/PolarDriveToPose.html)
 
 Close-in polar pose aligner used for final precision alignment after polyline following or direct `driveToPose` commands. Tracks a convergence hold timer so transient overshoot does not trigger premature arrival.
 

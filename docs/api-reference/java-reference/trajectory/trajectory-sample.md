@@ -1,7 +1,7 @@
 # TrajectorySample
 
 **Package:** `yapl.core.trajectory`\
-**Javadoc:** [`TrajectorySample`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/TrajectorySample.html)
+**Javadoc:** [`TrajectorySample`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/trajectory/TrajectorySample.html)
 
 Immutable `record` representing a single field-relative state along a [TrajectorySource](trajectory-source.md).
 

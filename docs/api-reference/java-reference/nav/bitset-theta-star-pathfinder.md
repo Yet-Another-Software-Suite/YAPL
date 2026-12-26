@@ -2,7 +2,7 @@
 
 **Package:** `yapl.core.nav`\
 **Implements:** [Pathfinder](pathfinder.md)\
-**Javadoc:** [`BitSetThetaStarPathfinder`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/BitSetThetaStarPathfinder.html)
+**Javadoc:** [`BitSetThetaStarPathfinder`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/BitSetThetaStarPathfinder.html)
 
 Any-angle Theta* pathfinder. It reuses its working arrays between searches. Uses Bresenham line-of-sight checks to produce a few straight lines instead of a zigzag.
 

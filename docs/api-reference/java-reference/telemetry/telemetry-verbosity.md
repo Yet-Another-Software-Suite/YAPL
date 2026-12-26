@@ -1,7 +1,7 @@
 # TelemetryVerbosity
 
 **Package:** `yapl.core.telemetry`\
-**Javadoc:** [`TelemetryVerbosity`](https://javadocs.yassrobotics.com/yapl/yapl/core/telemetry/TelemetryVerbosity.html)
+**Javadoc:** [`TelemetryVerbosity`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/telemetry/TelemetryVerbosity.html)
 
 How much YAPL publishes while your robot runs. The full list of keys is in [Telemetry keys](../../../documentation/reference/configuration-and-telemetry.md#telemetry-keys).
 

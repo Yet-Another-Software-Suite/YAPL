@@ -1,7 +1,7 @@
 # PolylineFollower
 
 **Package:** `yapl.core.control`\
-**Javadoc:** [`PolylineFollower`](https://javadocs.yassrobotics.com/yapl/yapl/core/control/PolylineFollower.html)
+**Javadoc:** [`PolylineFollower`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/control/PolylineFollower.html)
 
 Geometric polyline follower with proportional cross-track correction, projection-based `t_ratio` waypoint handoff, and acceleration-limited velocity output.
 

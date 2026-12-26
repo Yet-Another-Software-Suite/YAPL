@@ -1,7 +1,7 @@
 # PidGains
 
 **Package:** `yapl.core.config`\
-**Javadoc:** [`PidGains`](https://javadocs.yassrobotics.com/yapl/yapl/core/config/PidGains.html)
+**Javadoc:** [`PidGains`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/config/PidGains.html)
 
 Immutable `record` holding non-negative finite `kP`, `kI`, `kD`, and `iZone` gains.
 

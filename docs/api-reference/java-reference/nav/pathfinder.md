@@ -1,7 +1,7 @@
 # Pathfinder
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`Pathfinder`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/Pathfinder.html)
+**Javadoc:** [`Pathfinder`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/Pathfinder.html)
 
 Minimal interface implemented by grid and graph pathfinders consumed by [MotionController](../core/motion-controller.md).
 

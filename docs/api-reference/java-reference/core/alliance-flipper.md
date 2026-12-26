@@ -1,7 +1,7 @@
 # AllianceFlipper
 
 **Package:** `yapl.core`\
-**Javadoc:** [`AllianceFlipper`](https://javadocs.yassrobotics.com/yapl/yapl/core/AllianceFlipper.html)
+**Javadoc:** [`AllianceFlipper`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/AllianceFlipper.html)
 
 Converts Blue-alliance poses to Red-alliance poses by rotating or mirroring the field.
 

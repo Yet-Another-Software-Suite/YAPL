@@ -2,7 +2,7 @@
 
 **Package:** `yapl.core.telemetry`\
 **Implements:** `AutoCloseable`\
-**Javadoc:** [`PathingTelemetry`](https://javadocs.yassrobotics.com/yapl/yapl/core/telemetry/PathingTelemetry.html)
+**Javadoc:** [`PathingTelemetry`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/telemetry/PathingTelemetry.html)
 
 Publishes AdvantageScope-ready NetworkTables 4 (NT4) and optional WPILib `DataLog` signals for [MotionController](../core/motion-controller.md) and [DynamicPathFollower](../nav/dynamic-path-follower.md). At `TelemetryVerbosity.HIGH`, it also exposes a `Tuning/` subtable so you can live-tune [MotionConstraints](../core/motion-constraints.md) from Glass or AdvantageScope.
 

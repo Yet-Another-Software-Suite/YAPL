@@ -1,7 +1,7 @@
 # DynamicPathFollowerConfig
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`DynamicPathFollowerConfig`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/DynamicPathFollowerConfig.html)
+**Javadoc:** [`DynamicPathFollowerConfig`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/DynamicPathFollowerConfig.html)
 
 Immutable configuration record for [DynamicPathFollower](dynamic-path-follower.md). Build with `DynamicPathFollowerConfig.defaults()` or `DynamicPathFollowerConfig.builder()`.
 

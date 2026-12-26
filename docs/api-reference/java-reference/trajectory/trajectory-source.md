@@ -1,7 +1,7 @@
 # TrajectorySource
 
 **Package:** `yapl.core.trajectory`\
-**Javadoc:** [`TrajectorySource`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/TrajectorySource.html)
+**Javadoc:** [`TrajectorySource`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/trajectory/TrajectorySource.html)
 
 Minimal interface implemented by [AutoPath](auto-path.md) and custom trajectory adapters passed to [MotionController.startFollowTrajectory](../core/motion-controller.md).
 

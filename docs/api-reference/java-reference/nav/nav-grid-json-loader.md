@@ -1,7 +1,7 @@
 # NavGridJsonLoader
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`NavGridJsonLoader`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/NavGridJsonLoader.html)
+**Javadoc:** [`NavGridJsonLoader`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/NavGridJsonLoader.html)
 
 Loads `navgrid.json` files exported from YAPL Studio or custom field tools into a ready-to-use [NavGrid](nav-grid.md). Supports both `grid` bitmaps and `obstacles` rectangle lists.
 

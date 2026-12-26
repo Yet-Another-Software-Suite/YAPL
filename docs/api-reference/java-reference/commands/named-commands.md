@@ -1,7 +1,7 @@
 # NamedCommands
 
 **Package:** `yapl.commands3`\
-**Javadoc:** [`NamedCommands`](https://javadocs.yassrobotics.com/yapl/yapl/commands3/NamedCommands.html)
+**Javadoc:** [`NamedCommands`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/commands3/NamedCommands.html)
 
 Global Commands v3 registry for named mechanism actions triggered during path execution. Backed internally by a thread-safe [EventRegistry](../events/event-registry.md).
 

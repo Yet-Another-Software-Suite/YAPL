@@ -1,7 +1,7 @@
 # DisabledRobotObstaclePromoter
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`DisabledRobotObstaclePromoter`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/DisabledRobotObstaclePromoter.html)
+**Javadoc:** [`DisabledRobotObstaclePromoter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/DisabledRobotObstaclePromoter.html)
 
 Tracks stationary disabled robots on the field and stamps them into a [NavGrid](nav-grid.md) with combined self-radius and safety-margin inflation.
 

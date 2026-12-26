@@ -1,7 +1,7 @@
 # DynamicAvoidanceConfig
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`DynamicAvoidanceConfig`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/DynamicAvoidanceConfig.html)
+**Javadoc:** [`DynamicAvoidanceConfig`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/DynamicAvoidanceConfig.html)
 
 Immutable tuning record controlling detour caps, obstacle inflation, replan throttling, and stuck-escape recovery for [DynamicPathFollower](dynamic-path-follower.md).
 

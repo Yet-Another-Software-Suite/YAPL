@@ -2,7 +2,7 @@
 
 **Package:** `yapl.core.trajectory`\
 **Implements:** [TrajectorySource](trajectory-source.md)\
-**Javadoc:** [`AutoPath`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/AutoPath.html)
+**Javadoc:** [`AutoPath`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/trajectory/AutoPath.html)
 
 Immutable autonomous path holding waypoints, time-indexed [TrajectorySample](trajectory-sample.md)s, [PathEvent](../events/path-event.md) triggers, cruise speed, and alliance flipping. If constructed with waypoints only, YAPL makes samples along straight lines between them, at one constant speed.
 

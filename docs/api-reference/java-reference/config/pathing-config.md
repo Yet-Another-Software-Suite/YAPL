@@ -1,7 +1,7 @@
 # PathingConfig
 
 **Package:** `yapl.core.config`\
-**Javadoc:** [`PathingConfig`](https://javadocs.yassrobotics.com/yapl/yapl/core/config/PathingConfig.html)
+**Javadoc:** [`PathingConfig`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/config/PathingConfig.html)
 
 Master configuration object holding a robot's [RobotPhysicalSpec](robot-physical-spec.md), [MotionProfile](motion-profile.md), and translation, rotation, and cross-track [PidGains](pid-gains.md). Tracks every imported and overridden field and refuses to build until all required fields are present.
 
