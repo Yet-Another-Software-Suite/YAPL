@@ -1,7 +1,7 @@
 # CoupledSwerveAccelLimiter
 
 **Package:** `yapl.core.control`\
-**Javadoc:** [`CoupledSwerveAccelLimiter`](https://javadocs.yassrobotics.com/yapl/yapl/core/control/CoupledSwerveAccelLimiter.html)
+**Javadoc:** [`CoupledSwerveAccelLimiter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/control/CoupledSwerveAccelLimiter.html)
 
 Physics-based swerve acceleration limiter that enforces three coupled envelopes every loop: tip-over (CG height vs wheelbase/trackwidth), carpet traction (`mu * g`), and speed-dependent motor back-EMF torque.
 

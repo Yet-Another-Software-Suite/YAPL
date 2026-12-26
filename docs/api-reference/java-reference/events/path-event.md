@@ -1,7 +1,7 @@
 # PathEvent
 
 **Package:** `yapl.core.events`\
-**Javadoc:** [`PathEvent`](https://javadocs.yassrobotics.com/yapl/yapl/core/events/PathEvent.html)
+**Javadoc:** [`PathEvent`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/events/PathEvent.html)
 
 Immutable trigger definition attached to an [`AutoPath`](../trajectory/auto-path.md) and evaluated by [EventTracker](event-tracker.md).
 

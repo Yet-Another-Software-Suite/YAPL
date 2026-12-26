@@ -1,7 +1,7 @@
 # MotionController
 
 **Package:** `yapl.core`\
-**Javadoc:** [`MotionController`](https://javadocs.yassrobotics.com/yapl/yapl/core/MotionController.html)
+**Javadoc:** [`MotionController`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/MotionController.html)
 
 Orchestrates autonomous and teleop-assisted motion through an explicit finite-state machine (`MotionState`). It pairs a [Pathfinder](../nav/pathfinder.md), [PolylineFollower](../control/polyline-follower.md), [PolarDriveToPose](../control/polar-drive-to-pose.md), [CbfObstacleFilter](../safety/cbf-obstacle-filter.md), and [AllianceFlipper](alliance-flipper.md) into one controller.
 

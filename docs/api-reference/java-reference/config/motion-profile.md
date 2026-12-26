@@ -1,7 +1,7 @@
 # MotionProfile
 
 **Package:** `yapl.core.config`\
-**Javadoc:** [`MotionProfile`](https://javadocs.yassrobotics.com/yapl/yapl/core/config/MotionProfile.html)
+**Javadoc:** [`MotionProfile`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/config/MotionProfile.html)
 
 Immutable `record` storing default velocity, acceleration, battery voltage, end tolerances, and intermediate handoff radius inside [PathingConfig](pathing-config.md).
 

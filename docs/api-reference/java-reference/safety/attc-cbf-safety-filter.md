@@ -1,7 +1,7 @@
 # AttcCbfSafetyFilter
 
 **Package:** `yapl.core.safety`\
-**Javadoc:** [`AttcCbfSafetyFilter`](https://javadocs.yassrobotics.com/yapl/yapl/core/safety/AttcCbfSafetyFilter.html)
+**Javadoc:** [`AttcCbfSafetyFilter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/safety/AttcCbfSafetyFilter.html)
 
 Adversarial Time-to-Collision Control Barrier Function (aTTC-CBF) filter for moving opponent robots. Inflates each obstacle tube using its velocity, worst-case adversarial acceleration over `horizonSec`, and sensor uncertainty, with optional soft-yield tangential sliding.
 

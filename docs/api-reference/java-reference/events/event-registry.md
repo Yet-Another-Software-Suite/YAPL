@@ -1,7 +1,7 @@
 # EventRegistry
 
 **Package:** `yapl.core.events`\
-**Javadoc:** [`EventRegistry`](https://javadocs.yassrobotics.com/yapl/yapl/core/events/EventRegistry.html)
+**Javadoc:** [`EventRegistry`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/events/EventRegistry.html)
 
 Thread-safe generic registry mapping event names to command factories (`Supplier<C>`). Works with Commands v3, Commands v2, or any custom action type.
 

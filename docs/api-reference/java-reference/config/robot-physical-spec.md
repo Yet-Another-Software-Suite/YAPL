@@ -1,7 +1,7 @@
 # RobotPhysicalSpec
 
 **Package:** `yapl.core.config`\
-**Javadoc:** [`RobotPhysicalSpec`](https://javadocs.yassrobotics.com/yapl/yapl/core/config/RobotPhysicalSpec.html)
+**Javadoc:** [`RobotPhysicalSpec`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/config/RobotPhysicalSpec.html)
 
 Immutable 25-field `record` capturing robot mass, moment of inertia, wheel radius, drive gearing, motor model, current limit, four swerve module coordinates, and bumper dimensions.
 

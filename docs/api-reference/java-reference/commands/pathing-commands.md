@@ -1,7 +1,7 @@
 # PathingCommands
 
 **Package:** `yapl.commands3` (Commands v3) or `yapl.commands2` (Commands v2)\
-**Javadoc:** [`PathingCommands`](https://javadocs.yassrobotics.com/yapl/yapl/commands3/PathingCommands.html) (Commands v3), [`PathingCommands`](https://javadocs.yassrobotics.com/yapl/yapl/commands2/PathingCommands.html) (Commands v2)
+**Javadoc:** [`PathingCommands`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/commands3/PathingCommands.html) (Commands v3), [`PathingCommands`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/commands2/PathingCommands.html) (Commands v2)
 
 Static factory class that wraps [MotionController](../core/motion-controller.md) and [DriveInterface](../core/drive-interface.md) into WPILib commands. Core factories appear in both modules (`Mechanism` in Commands v3, `Subsystem` in Commands v2), while `followAutoPath(...)` adds coroutine event dispatch in `yapl.commands3`.
 

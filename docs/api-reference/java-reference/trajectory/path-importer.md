@@ -1,7 +1,7 @@
 # PathImporter
 
 **Package:** `yapl.core.trajectory`\
-**Javadoc:** [`PathImporter`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/PathImporter.html)
+**Javadoc:** [`PathImporter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/trajectory/PathImporter.html)
 
 Path importer for **PathPlanner** (`.path`), **BLine** (2027 `path_elements` JSON), **Choreo** (`.traj`) and plain JSON files. It works out the format by itself. It also builds [AutoPath](auto-path.md) instances from waypoint lists or wraps your own Blue-alliance samplers.
 

@@ -5,7 +5,7 @@
 
 ## API
 
-* [Java](https://javadocs.yassrobotics.com/yapl/)
+* [Java](https://yet-another-software-suite.github.io/YAPL/javadocs/)
 
 ## Java reference
 

@@ -1,7 +1,7 @@
 # BoundedPathCache
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`BoundedPathCache`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/BoundedPathCache.html)
+**Javadoc:** [`BoundedPathCache`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/BoundedPathCache.html)
 
 Epoch-aware LRU cache for storing planned polylines keyed by `(start, goal)` within a spatial tolerance. The **epoch** is a number you raise each time the map changes, so older paths are ignored. Example: [Reuse planned paths](../../../documentation/how-to/coupled-accel-and-path-cache.md#reuse-planned-paths).
 

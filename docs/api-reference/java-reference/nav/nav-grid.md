@@ -1,7 +1,7 @@
 # NavGrid
 
 **Package:** `yapl.core.nav`\
-**Javadoc:** [`NavGrid`](https://javadocs.yassrobotics.com/yapl/yapl/core/nav/NavGrid.html)
+**Javadoc:** [`NavGrid`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/nav/NavGrid.html)
 
 BitSet-backed 2D occupancy grid separating permanent static field obstacles from per-tick dynamic obstacles. Uses `CENTER_RED` coordinates unless you pass `BLUE_WALL`.
 

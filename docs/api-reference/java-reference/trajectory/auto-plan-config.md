@@ -1,7 +1,7 @@
 # AutoPlanConfig
 
 **Package:** `yapl.core.trajectory`\
-**Javadoc:** [`AutoPlanConfig`](https://javadocs.yassrobotics.com/yapl/yapl/core/trajectory/AutoPlanConfig.html)
+**Javadoc:** [`AutoPlanConfig`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/trajectory/AutoPlanConfig.html)
 
 Immutable `record` holding kinematic limits, mid-path event handling, end-of-path stopping behavior, and an optional command name for [`PathingCommands.followAutoPath(...)`](../commands/pathing-commands.md).
 

@@ -1,7 +1,7 @@
 # EventTracker
 
 **Package:** `yapl.core.events`\
-**Javadoc:** [`EventTracker`](https://javadocs.yassrobotics.com/yapl/yapl/core/events/EventTracker.html)
+**Javadoc:** [`EventTracker`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/events/EventTracker.html)
 
 Stateful per-path tracker that evaluates a list of [PathEvent](path-event.md) triggers each loop and guarantees each event fires at most once per run.
 

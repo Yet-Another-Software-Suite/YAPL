@@ -1,7 +1,7 @@
 # AutoHandoffGenerator
 
 **Package:** `yapl.core.control`\
-**Javadoc:** [`AutoHandoffGenerator`](https://javadocs.yassrobotics.com/yapl/yapl/core/control/AutoHandoffGenerator.html)
+**Javadoc:** [`AutoHandoffGenerator`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/control/AutoHandoffGenerator.html)
 
 Computes safe corner handoff radii and corner speeds automatically from waypoint geometry and maximum lateral acceleration.
 

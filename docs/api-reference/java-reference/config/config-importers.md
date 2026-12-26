@@ -1,7 +1,7 @@
 # Config Importers (YAGSL, YAMS, CTRE)
 
 **Package:** `yapl.core.config`\
-**Javadoc:** [`YagslConfigImporter`](https://javadocs.yassrobotics.com/yapl/yapl/core/config/YagslConfigImporter.html), [`YamsSwerveConfigImporter`](https://javadocs.yassrobotics.com/yapl/yapl/core/config/YamsSwerveConfigImporter.html), [`CtreSwerveConfigImporter`](https://javadocs.yassrobotics.com/yapl/yapl/core/config/CtreSwerveConfigImporter.html)
+**Javadoc:** [`YagslConfigImporter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/config/YagslConfigImporter.html), [`YamsSwerveConfigImporter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/config/YamsSwerveConfigImporter.html), [`CtreSwerveConfigImporter`](https://yet-another-software-suite.github.io/YAPL/javadocs/yapl/core/config/CtreSwerveConfigImporter.html)
 
 Three importers that populate a [PathingConfig.Builder](pathing-config.md) from your existing drivetrain configuration. You can also call the shorthand `PathingConfig.builderFromYagsl(...)`, `builderFromYams(...)`, and `builderFromCtre(...)` methods.
 
