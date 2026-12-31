@@ -20,6 +20,7 @@
 * `./gradlew` can now be run right after cloning on macOS and Linux.
 * The JSON reader for config files no longer turns whole numbers into decimals, such as `2` into `2.0`.
 * Corrected the docs where they did not match the code. The most important one: [`DriveInterface`](../api-reference/java-reference/core/drive-interface.md) takes **field-relative** speeds. The tutorial said robot-relative.
+* YAPL Studio's field is no longer blurry. It was drawn at a fixed `1100 x 546` pixels and stretched to fit the window, and it ignored high-density screens. It is now drawn at the real screen resolution. Studio's notification text is sharp too, and its buttons, panels and dialog got small polish fixes.
 
 ### Documentation
 
