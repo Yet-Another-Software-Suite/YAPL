@@ -1,0 +1,77 @@
+{
+  "version": "2027.0.0-alpha8",
+  "format": "yapl-path",
+  "name": "darwin_auto_2pass",
+  "fieldCoordinateSystem": "CENTER_RED",
+  "alliance": "BLUE",
+  "thetaStarEnabled": true,
+  "enforceAutoMidline": true,
+  "robotConfig": {
+    "len": 0.84,
+    "wid": 0.86,
+    "intakeExt": 0.3,
+    "inflation": 0.36,
+    "maxVel": 4.6,
+    "maxAccel": 6
+  },
+  "waypoints": [
+    {
+      "xMeters": 6.071,
+      "yMeters": 0.035,
+      "headingDeg": -180,
+      "maxVelocityMps": 4.6
+    },
+    {
+      "xMeters": 3.62,
+      "yMeters": 3.184,
+      "headingDeg": -170,
+      "maxVelocityMps": 4
+    },
+    {
+      "xMeters": 0.821,
+      "yMeters": 1.435,
+      "headingDeg": -105,
+      "maxVelocityMps": 3.8
+    },
+    {
+      "xMeters": 0.821,
+      "yMeters": -1.615,
+      "headingDeg": -20,
+      "maxVelocityMps": 3.8
+    },
+    {
+      "xMeters": 5.37,
+      "yMeters": -1.165,
+      "headingDeg": 148,
+      "maxVelocityMps": 4.2
+    }
+  ],
+  "events": [
+    {
+      "name": "fireFuel",
+      "triggerType": "ELAPSED_TIME",
+      "threshold": 0.15
+    },
+    {
+      "name": "deployIntake",
+      "triggerType": "POSE_RADIUS",
+      "pose": {
+        "xMeters": 3.62,
+        "yMeters": 3.184
+      },
+      "radiusMeters": 0.75
+    },
+    {
+      "name": "spinUpShooter",
+      "triggerType": "REMAINING_DISTANCE_METERS",
+      "threshold": 3.2
+    },
+    {
+      "name": "fireFuel",
+      "triggerType": "PROGRESS_RATIO",
+      "threshold": 0.94
+    }
+  ],
+  "estimatedDurationSec": 5.34,
+  "pathLengthMeters": 16.28
+}
