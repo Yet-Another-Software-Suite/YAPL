@@ -264,45 +264,50 @@ and which YAPL capability uses it.</div>
 <div class="block">Publishes YAPL state, poses, commanded velocities, and replan metrics to NT4 for AdvantageScope,
 with optional WPILib <code>DataLog</code> logging and <a href="yapl/core/telemetry/TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a> live tuning.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="yapl/core/config/PidGains.html" title="class in yapl.core.config">PidGains</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/control/PathSpeedLimits.html" title="class in yapl.core.control">PathSpeedLimits</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Speed limits that let a robot brake in time: for the corners of a polyline and for the end of
+the path.</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="yapl/core/config/PidGains.html" title="class in yapl.core.config">PidGains</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Immutable PID controller gains shared across standalone YAPL.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/control/PolarDriveToPose.html" title="class in yapl.core.control">PolarDriveToPose</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/control/PolarDriveToPose.html" title="class in yapl.core.control">PolarDriveToPose</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">6328/4146-inspired polar close-in aligner with continuous convergence hold timer and slew-rate
 linear/angular acceleration limiting.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/control/PolylineFollower.html" title="class in yapl.core.control">PolylineFollower</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/control/PolylineFollower.html" title="class in yapl.core.control">PolylineFollower</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Geometric polyline follower with projection-based <code>t_ratio</code> handoff.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="yapl/core/config/RobotPhysicalSpec.html" title="class in yapl.core.config">RobotPhysicalSpec</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="yapl/core/config/RobotPhysicalSpec.html" title="class in yapl.core.config">RobotPhysicalSpec</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Single-source physical robot specification for standalone YAPL and YAPL Studio (<code>
 yapl_config.json</code>).</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="yapl/core/telemetry/TelemetryVerbosity.html" title="enum class in yapl.core.telemetry">TelemetryVerbosity</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="yapl/core/telemetry/TelemetryVerbosity.html" title="enum class in yapl.core.telemetry">TelemetryVerbosity</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">Controls how much NT4 and <code>DataLog</code> telemetry YAPL publishes each loop, matching YAMS's
 3-tier verbosity model.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab4"><a href="yapl/core/trajectory/TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab4">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab4"><a href="yapl/core/trajectory/TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab4">
 <div class="block">Immutable field-relative trajectory sample at a specific timestamp.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="yapl/core/trajectory/TrajectorySource.html" title="interface in yapl.core.trajectory">TrajectorySource</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="yapl/core/trajectory/TrajectorySource.html" title="interface in yapl.core.trajectory">TrajectorySource</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">Library-agnostic trajectory source contract so YAPL can execute <a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> or
 custom trajectories without depending on third-party runtime JARs.</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/config/YagslConfigImporter.html" title="class in yapl.core.config">YagslConfigImporter</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/config/YagslConfigImporter.html" title="class in yapl.core.config">YagslConfigImporter</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Zero-dependency importer that reads a team's YAGSL <code>deploy/swerve/</code> JSON directory and
 populates a <a href="yapl/core/config/PathingConfig.Builder.html" title="class in yapl.core.config"><code>PathingConfig.Builder</code></a>.</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/config/YamsSwerveConfigImporter.html" title="class in yapl.core.config">YamsSwerveConfigImporter</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="yapl/core/config/YamsSwerveConfigImporter.html" title="class in yapl.core.config">YamsSwerveConfigImporter</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">Lightweight, zero-dependency reflective importer that extracts available drivetrain parameters
 from a YAMS <code>SwerveDriveConfig</code> (Commands v2 or Commands v3) into a <a href="yapl/core/config/PathingConfig.Builder.html" title="class in yapl.core.config"><code>PathingConfig.Builder</code></a>.</div>
 </div>

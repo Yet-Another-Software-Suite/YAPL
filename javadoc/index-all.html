@@ -89,6 +89,12 @@ WPILib <code>Distance</code> dimensions.</div>
 <dd>
 <div class="block">Returns the value of the <code>allMissingRequired</code> record component.</div>
 </dd>
+<dt><a href="yapl/core/telemetry/PathingTelemetry.html#applyTuningOverrides(yapl.core.MotionConstraints)" class="member-name-link">applyTuningOverrides(MotionConstraints)</a> - Method in class yapl.core.telemetry.<a href="yapl/core/telemetry/PathingTelemetry.html" title="class in yapl.core.telemetry">PathingTelemetry</a></dt>
+<dd>
+<div class="block">Returns the constraints a new path should use: <code>requested</code>, except for any <code>
+Tuning/</code> value someone set on NetworkTables to something other than what the previous path
+asked for, which is kept.</div>
+</dd>
 <dt><a href="yapl/core/MotionController.MotionState.html#ARRIVED" class="member-name-link">ARRIVED</a> - Enum constant in enum class yapl.core.<a href="yapl/core/MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="yapl/core/events/PathEvent.html#atPose(org.wpilib.math.geometry.Pose2d,double,java.lang.String)" class="member-name-link">atPose(Pose2d, double, String)</a> - Static method in record class yapl.core.events.<a href="yapl/core/events/PathEvent.html" title="class in yapl.core.events">PathEvent</a></dt>
@@ -142,6 +148,11 @@ velocity-bounded stochastic reachability tube inflation for aggressive defenders
 <dd>
 <div class="block">Immutable standalone YAPL path containing Blue-alliance waypoints, time-parameterized trajectory
 samples, and scheduled <a href="yapl/core/events/PathEvent.html" title="class in yapl.core.events"><code>PathEvent</code></a> triggers.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/AutoPath.html#%3Cinit%3E(java.lang.String,java.util.List,java.util.List,java.util.List,double,double,yapl.core.AllianceFlipper)" class="member-name-link">AutoPath(String, List, List, List, double, double, AllianceFlipper)</a> - Constructor for class yapl.core.trajectory.<a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></dt>
+<dd>
+<div class="block">Creates a standalone <a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> whose synthesized samples speed up and slow down at
+<code>accelMps2</code>.</div>
 </dd>
 <dt><a href="yapl/core/trajectory/AutoPath.html#%3Cinit%3E(java.lang.String,java.util.List,java.util.List,java.util.List,double,yapl.core.AllianceFlipper)" class="member-name-link">AutoPath(String, List, List, List, double, AllianceFlipper)</a> - Constructor for class yapl.core.trajectory.<a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></dt>
 <dd>
@@ -248,6 +259,15 @@ automatic obstacle-epoch invalidation.</div>
 <dd>&nbsp;</dd>
 <dt><a href="yapl/core/nav/BoundedPathCache.html#%3Cinit%3E(int,double)" class="member-name-link">BoundedPathCache(int, double)</a> - Constructor for class yapl.core.nav.<a href="yapl/core/nav/BoundedPathCache.html" title="class in yapl.core.nav">BoundedPathCache</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="yapl/core/control/PathSpeedLimits.html#BRAKING_ACCEL_FRACTION" class="member-name-link">BRAKING_ACCEL_FRACTION</a> - Static variable in class yapl.core.control.<a href="yapl/core/control/PathSpeedLimits.html" title="class in yapl.core.control">PathSpeedLimits</a></dt>
+<dd>
+<div class="block">Share of the acceleration limit that braking plans count on.</div>
+</dd>
+<dt><a href="yapl/core/control/PathSpeedLimits.html#brakingSpeed(double,double,double)" class="member-name-link">brakingSpeed(double, double, double)</a> - Static method in class yapl.core.control.<a href="yapl/core/control/PathSpeedLimits.html" title="class in yapl.core.control">PathSpeedLimits</a></dt>
+<dd>
+<div class="block">The highest speed from which a robot can still slow to <code>endSpeedMps</code> within <code>
+distanceMeters</code>.</div>
+</dd>
 <dt><a href="yapl/core/config/RobotPhysicalSpec.html#brModuleX()" class="member-name-link">brModuleX()</a> - Method in record class yapl.core.config.<a href="yapl/core/config/RobotPhysicalSpec.html" title="class in yapl.core.config">RobotPhysicalSpec</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./yapl/core/config/RobotPhysicalSpec.html#param-brModuleX"><code>brModuleX</code></a> record component.</div>
@@ -456,6 +476,19 @@ ramping down at the final waypoint or when <code>holdAtGoal</code> is true.</div
 <dd>
 <div class="block">Returns true if an event with <code>name</code> has been registered.</div>
 </dd>
+<dt><a href="yapl/core/control/PathSpeedLimits.html#CORNER_TOLERANCE_METERS" class="member-name-link">CORNER_TOLERANCE_METERS</a> - Static variable in class yapl.core.control.<a href="yapl/core/control/PathSpeedLimits.html" title="class in yapl.core.control">PathSpeedLimits</a></dt>
+<dd>
+<div class="block">How far the robot may drift past a corner while it turns onto the next segment, in meters.</div>
+</dd>
+<dt><a href="yapl/core/control/PathSpeedLimits.html#cornerSpeed(org.wpilib.math.geometry.Translation2d,org.wpilib.math.geometry.Translation2d,org.wpilib.math.geometry.Translation2d,double,double)" class="member-name-link">cornerSpeed(Translation2d, Translation2d, Translation2d, double, double)</a> - Static method in class yapl.core.control.<a href="yapl/core/control/PathSpeedLimits.html" title="class in yapl.core.control">PathSpeedLimits</a></dt>
+<dd>
+<div class="block">The highest speed at which the robot can turn from segment <code>a -&gt; corner</code> onto <code>
+corner -&gt; b</code> without drifting more than <a href="yapl/core/control/PathSpeedLimits.html#CORNER_TOLERANCE_METERS"><code>PathSpeedLimits.CORNER_TOLERANCE_METERS</code></a> past the corner.</div>
+</dd>
+<dt><a href="yapl/core/control/PathSpeedLimits.html#cornerSpeedAt(java.util.List,int,double,double)" class="member-name-link">cornerSpeedAt(List, int, double, double)</a> - Static method in class yapl.core.control.<a href="yapl/core/control/PathSpeedLimits.html" title="class in yapl.core.control">PathSpeedLimits</a></dt>
+<dd>
+<div class="block">The highest speed at which the robot can pass <code>points.get(index)</code>.</div>
+</dd>
 <dt><a href="yapl/core/control/CoupledSwerveAccelLimiter.html" class="type-name-link" title="class in yapl.core.control">CoupledSwerveAccelLimiter</a> - Class in <a href="yapl/core/control/package-summary.html">yapl.core.control</a></dt>
 <dd>
 <div class="block">Orbit 1690-inspired 3-axis coupled swerve acceleration limiter combining:
@@ -508,6 +541,11 @@ FrontLeft</code>, <code>FrontRight</code>, <code>BackLeft</code>, and <code>Back
 </dl>
 <h2 class="title" id="I:D">D</h2>
 <dl class="index">
+<dt><a href="yapl/core/trajectory/AutoPath.html#DEFAULT_ACCEL_MPS2" class="member-name-link">DEFAULT_ACCEL_MPS2</a> - Static variable in class yapl.core.trajectory.<a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></dt>
+<dd>
+<div class="block">Acceleration in m/s^2 used to time synthesized samples when none is given: speeding up from
+the start, slowing for corners, and stopping at the end.</div>
+</dd>
 <dt><a href="yapl/core/nav/DynamicAvoidanceConfig.html#DEFAULT_AVOID_ALLIES" class="member-name-link">DEFAULT_AVOID_ALLIES</a> - Static variable in record class yapl.core.nav.<a href="yapl/core/nav/DynamicAvoidanceConfig.html" title="class in yapl.core.nav">DynamicAvoidanceConfig</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="yapl/core/nav/DynamicPathFollowerConfig.html#DEFAULT_BLOCKING_CORRIDOR_RADIUS_METERS" class="member-name-link">DEFAULT_BLOCKING_CORRIDOR_RADIUS_METERS</a> - Static variable in record class yapl.core.nav.<a href="yapl/core/nav/DynamicPathFollowerConfig.html" title="class in yapl.core.nav">DynamicPathFollowerConfig</a></dt>
@@ -1705,6 +1743,11 @@ with optional WPILib <code>DataLog</code> logging and <a href="yapl/core/telemet
 <dd>&nbsp;</dd>
 <dt><a href="yapl/core/telemetry/PathingTelemetry.html#%3Cinit%3E(java.lang.String,yapl.core.telemetry.TelemetryVerbosity,org.wpilib.datalog.DataLog)" class="member-name-link">PathingTelemetry(String, TelemetryVerbosity, DataLog)</a> - Constructor for class yapl.core.telemetry.<a href="yapl/core/telemetry/PathingTelemetry.html" title="class in yapl.core.telemetry">PathingTelemetry</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="yapl/core/control/PathSpeedLimits.html" class="type-name-link" title="class in yapl.core.control">PathSpeedLimits</a> - Class in <a href="yapl/core/control/package-summary.html">yapl.core.control</a></dt>
+<dd>
+<div class="block">Speed limits that let a robot brake in time: for the corners of a polyline and for the end of
+the path.</div>
+</dd>
 <dt><a href="yapl/core/config/PathingConfig.html#physicalSpec()" class="member-name-link">physicalSpec()</a> - Method in class yapl.core.config.<a href="yapl/core/config/PathingConfig.html" title="class in yapl.core.config">PathingConfig</a></dt>
 <dd>
 <div class="block">Returns the robot physical specification.</div>
@@ -1968,6 +2011,11 @@ slide defaults so robots steer smoothly around defenders instead of stalling at 
 <dt><a href="yapl/core/config/PathingConfig.html#source()" class="member-name-link">source()</a> - Method in class yapl.core.config.<a href="yapl/core/config/PathingConfig.html" title="class in yapl.core.config">PathingConfig</a></dt>
 <dd>
 <div class="block">Returns the import source used to construct this config.</div>
+</dd>
+<dt><a href="yapl/core/control/PathSpeedLimits.html#speedLimit(java.util.List,int,org.wpilib.math.geometry.Translation2d,double,double,double)" class="member-name-link">speedLimit(List, int, Translation2d, double, double, double)</a> - Static method in class yapl.core.control.<a href="yapl/core/control/PathSpeedLimits.html" title="class in yapl.core.control">PathSpeedLimits</a></dt>
+<dd>
+<div class="block">The speed limit at <code>position</code>, heading for <code>points.get(nextIndex)</code>: low enough to
+brake for every corner still ahead and to stop at the last point.</div>
 </dd>
 <dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#splits()" class="member-name-link">splits()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
 <dd>

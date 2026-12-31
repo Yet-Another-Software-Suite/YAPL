@@ -66,6 +66,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#getVerbosity()" tabindex="0">getVerbosity()</a></li>
+<li><a href="#applyTuningOverrides(yapl.core.MotionConstraints)" tabindex="0">applyTuningOverrides(MotionConstraints)</a></li>
 <li><a href="#seedTuningEntries(yapl.core.MotionConstraints)" tabindex="0">seedTuningEntries(MotionConstraints)</a></li>
 <li><a href="#pollLiveTunedConstraints(yapl.core.MotionConstraints)" tabindex="0">pollLiveTunedConstraints(MotionConstraints)</a></li>
 <li><a href="#publish(yapl.core.MotionController.MotionState,org.wpilib.math.geometry.Pose2d,double,double)" tabindex="0">publish(MotionController.MotionState, Pose2d, double, double)</a></li>
@@ -133,25 +134,32 @@ with optional WPILib <code>DataLog</code> logging and <a href="TelemetryVerbosit
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#close()" class="member-name-link">close</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="TelemetryVerbosity.html" title="enum class in yapl.core.telemetry">TelemetryVerbosity</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVerbosity()" class="member-name-link">getVerbosity</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pollLiveTunedConstraints(yapl.core.MotionConstraints)" class="member-name-link">pollLiveTunedConstraints</a><wbr>(<a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;current)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#applyTuningOverrides(yapl.core.MotionConstraints)" class="member-name-link">applyTuningOverrides</a><wbr>(<a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;requested)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Reads live-tuned <a href="../MotionConstraints.html" title="class in yapl.core"><code>MotionConstraints</code></a> from NT4 when verbosity is <a href="TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a>.</div>
+<div class="block">Returns the constraints a new path should use: <code>requested</code>, except for any <code>
+Tuning/</code> value someone set on NetworkTables to something other than what the previous path
+asked for, which is kept.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publish(yapl.core.MotionController.MotionState,org.wpilib.math.geometry.Pose2d,double,double)" class="member-name-link">publish</a><wbr>(<a href="../MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a>&nbsp;state,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#close()" class="member-name-link">close</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="TelemetryVerbosity.html" title="enum class in yapl.core.telemetry">TelemetryVerbosity</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getVerbosity()" class="member-name-link">getVerbosity</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pollLiveTunedConstraints(yapl.core.MotionConstraints)" class="member-name-link">pollLiveTunedConstraints</a><wbr>(<a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;current)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Reads live-tuned <a href="../MotionConstraints.html" title="class in yapl.core"><code>MotionConstraints</code></a> from NT4 when verbosity is <a href="TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publish(yapl.core.MotionController.MotionState,org.wpilib.math.geometry.Pose2d,double,double)" class="member-name-link">publish</a><wbr>(<a href="../MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a>&nbsp;state,
  org.wpilib.math.geometry.Pose2d&nbsp;goalPose,
  double&nbsp;distanceMeters,
  double&nbsp;crossTrackErrorMeters)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishSnapshot(yapl.core.MotionController.MotionState,org.wpilib.math.geometry.Pose2d,org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,double,double,int,double)" class="member-name-link">publishSnapshot</a><wbr>(<a href="../MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a>&nbsp;state,
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishSnapshot(yapl.core.MotionController.MotionState,org.wpilib.math.geometry.Pose2d,org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,double,double,int,double)" class="member-name-link">publishSnapshot</a><wbr>(<a href="../MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a>&nbsp;state,
  org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
  org.wpilib.math.geometry.Pose2d&nbsp;goalPose,
  org.wpilib.math.kinematics.ChassisVelocities&nbsp;commandedVelocities,
@@ -159,10 +167,10 @@ with optional WPILib <code>DataLog</code> logging and <a href="TelemetryVerbosit
  double&nbsp;crossTrackErrorMeters,
  int&nbsp;totalReplans,
  double&nbsp;avgReplanMicros)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#seedTuningEntries(yapl.core.MotionConstraints)" class="member-name-link">seedTuningEntries</a><wbr>(<a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#seedTuningEntries(yapl.core.MotionConstraints)" class="member-name-link">seedTuningEntries</a><wbr>(<a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Seeds <a href="TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a> NT4 live-tuning entries with the active constraints.</div>
 </div>
 </div>
@@ -231,6 +239,28 @@ with optional WPILib <code>DataLog</code> logging and <a href="TelemetryVerbosit
 <h3>getVerbosity</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="TelemetryVerbosity.html" title="enum class in yapl.core.telemetry">TelemetryVerbosity</a></span>&nbsp;<span class="element-name">getVerbosity</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="applyTuningOverrides(yapl.core.MotionConstraints)">
+<h3>applyTuningOverrides</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a></span>&nbsp;<span class="element-name">applyTuningOverrides</span><wbr><span class="parameters">(<a href="../MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;requested)</span></div>
+<div class="block">Returns the constraints a new path should use: <code>requested</code>, except for any <code>
+Tuning/</code> value someone set on NetworkTables to something other than what the previous path
+asked for, which is kept. Then
+writes the result back to the <code>Tuning/</code> entries. Below <a href="TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a>
+this returns <code>requested</code> unchanged.
+
+<p>Without this, starting a path would overwrite a value tuned between runs with the
+command's own constraints.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>requested</code> - the constraints passed to the path command</dd>
+<dt>Returns:</dt>
+<dd>the constraints to use for the new path</dd>
+</dl>
 </div>
 </section>
 </li>

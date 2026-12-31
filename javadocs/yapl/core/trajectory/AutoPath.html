@@ -53,11 +53,18 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
+<li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#constructor-summary" tabindex="0">Constructor Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
+<li><a href="#field-detail" tabindex="0">Field Details</a>
+<ol class="toc-list">
+<li><a href="#DEFAULT_ACCEL_MPS2" tabindex="0">DEFAULT_ACCEL_MPS2</a></li>
+</ol>
+</li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(java.lang.String,java.util.List,java.util.List,java.util.List,double,yapl.core.AllianceFlipper)" tabindex="0">AutoPath(String, List, List, List, double, AllianceFlipper)</a></li>
+<li><a href="#%3Cinit%3E(java.lang.String,java.util.List,java.util.List,java.util.List,double,double,yapl.core.AllianceFlipper)" tabindex="0">AutoPath(String, List, List, List, double, double, AllianceFlipper)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -105,6 +112,24 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- =========== FIELD SUMMARY =========== -->
+<li>
+<section class="field-summary" id="field-summary">
+<h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final double</code></div>
+<div class="col-second even-row-color"><code><a href="#DEFAULT_ACCEL_MPS2" class="member-name-link">DEFAULT_ACCEL_MPS2</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Acceleration in m/s^2 used to time synthesized samples when none is given: speeding up from
+the start, slowing for corners, and stopping at the end.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
 <li>
 <section class="constructor-summary" id="constructor-summary">
@@ -113,13 +138,24 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.util.List,java.util.List,java.util.List,double,yapl.core.AllianceFlipper)" class="member-name-link">AutoPath</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.util.List,java.util.List,java.util.List,double,double,yapl.core.AllianceFlipper)" class="member-name-link">AutoPath</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.wpilib.math.geometry.Pose2d&gt;&nbsp;waypoints,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a>&gt;&nbsp;samples,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../events/PathEvent.html" title="class in yapl.core.events">PathEvent</a>&gt;&nbsp;events,
+ double&nbsp;cruiseSpeedMps,
+ double&nbsp;accelMps2,
+ <a href="../AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a>&nbsp;allianceFlipper)</code></div>
+<div class="col-last even-row-color">
+<div class="block">Creates a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> whose synthesized samples speed up and slow down at
+<code>accelMps2</code>.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.util.List,java.util.List,java.util.List,double,yapl.core.AllianceFlipper)" class="member-name-link">AutoPath</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.wpilib.math.geometry.Pose2d&gt;&nbsp;waypoints,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a>&gt;&nbsp;samples,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../events/PathEvent.html" title="class in yapl.core.events">PathEvent</a>&gt;&nbsp;events,
  double&nbsp;cruiseSpeedMps,
  <a href="../AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a>&nbsp;allianceFlipper)</code></div>
-<div class="col-last even-row-color">
+<div class="col-last odd-row-color">
 <div class="block">Creates a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a>.</div>
 </div>
 </div>
@@ -193,6 +229,32 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="DEFAULT_ACCEL_MPS2">
+<h3>DEFAULT_ACCEL_MPS2</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">DEFAULT_ACCEL_MPS2</span></div>
+<div class="block">Acceleration in m/s^2 used to time synthesized samples when none is given: speeding up from
+the start, slowing for corners, and stopping at the end.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../constant-values.html#yapl.core.trajectory.AutoPath.DEFAULT_ACCEL_MPS2">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</div>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ========= CONSTRUCTOR DETAIL ======== -->
 <li>
 <section class="constructor-details" id="constructor-detail">
@@ -216,6 +278,34 @@ YAPL Studio path or generically imported path straight into <code>MotionControll
 <dd><code>samples</code> - ordered time-stamped Blue-alliance samples (if empty, synthesized from waypoints)</dd>
 <dd><code>events</code> - scheduled path events attached to this path</dd>
 <dd><code>cruiseSpeedMps</code> - nominal cruise speed in m/s used when synthesizing samples</dd>
+<dd><code>allianceFlipper</code> - flipper used when <code>flipForRed</code> is true, or <code>null</code> for the
+    2026 welded field (16.541 m by 8.069 m) with <code>ROTATIONAL_180</code> symmetry and <code>
+    CENTER_RED</code> poses</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.lang.String,java.util.List,java.util.List,java.util.List,double,double,yapl.core.AllianceFlipper)">
+<h3>AutoPath</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">AutoPath</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.wpilib.math.geometry.Pose2d&gt;&nbsp;waypoints,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a>&gt;&nbsp;samples,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../events/PathEvent.html" title="class in yapl.core.events">PathEvent</a>&gt;&nbsp;events,
+ double&nbsp;cruiseSpeedMps,
+ double&nbsp;accelMps2,
+ <a href="../AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a>&nbsp;allianceFlipper)</span></div>
+<div class="block">Creates a standalone <a href="AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> whose synthesized samples speed up and slow down at
+<code>accelMps2</code>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>name</code> - human-readable path name</dd>
+<dd><code>waypoints</code> - ordered Blue-alliance waypoints (at least 2)</dd>
+<dd><code>samples</code> - ordered time-stamped Blue-alliance samples (if empty, synthesized from waypoints)</dd>
+<dd><code>events</code> - scheduled path events attached to this path</dd>
+<dd><code>cruiseSpeedMps</code> - top speed in m/s used when synthesizing samples</dd>
+<dd><code>accelMps2</code> - acceleration in m/s^2 used when synthesizing samples</dd>
 <dd><code>allianceFlipper</code> - flipper used when <code>flipForRed</code> is true, or <code>null</code> for the
     2026 welded field (16.541 m by 8.069 m) with <code>ROTATIONAL_180</code> symmetry and <code>
     CENTER_RED</code> poses</dd>
