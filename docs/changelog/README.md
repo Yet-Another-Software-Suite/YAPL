@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (post-v2027.1.0-alpha1, 2026-12-05)
+## v2027.1.0-beta1 (release candidate, 2027-01-01)
+
+The first YAPL version for WPILib `2027.1-1.0-beta`. Poses are now measured from the center of the field, so read [Changed: field origin](#changed-field-origin) before you update.
 
 ### Changed: field origin
 
@@ -26,7 +28,7 @@
 * A value you change under `YAPL/Tuning/` now stays when the next path starts. Each path command used to write its own limits over it.
 * The default field is now the official 2026 welded field, `16.541 m` by `8.069 m`, in [`AutoPath`](../api-reference/java-reference/trajectory/auto-path.md) and YAPL Studio. It was `16.54 m` by `8.21 m`, so rotated Red paths were `0.141 m` off in Y. Poses converted to the center of the field with the old size were `0.0705 m` off in Y. If you corrected for this in your own code, remove the correction.
 * The `navgrid.json` that YAPL Studio exports now has 41 rows instead of 42. Export yours again to get the right field size.
-* The vendordep files in `vendordeps/` now use `wpilibYear` and match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.
+* The vendordep files in `vendordeps/` now match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.
 * `./gradlew` can now be run right after cloning on macOS and Linux.
 * The JSON reader for config files no longer turns whole numbers into decimals, such as `2` into `2.0`.
 * Corrected the docs where they did not match the code. The most important one: [`DriveInterface`](../api-reference/java-reference/core/drive-interface.md) takes **field-relative** speeds. The tutorial said robot-relative.

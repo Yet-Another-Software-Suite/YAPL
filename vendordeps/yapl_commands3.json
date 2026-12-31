@@ -1,7 +1,7 @@
 {
     "fileName": "yapl_commands3.json",
     "name": "Yet Another Pathing Library (Commands v3)",
-    "version": "2027.1.0-alpha1",
+    "version": "2027.1.0-beta1",
     "wpilibVersion": "2027.1-1",
     "uuid": "c8f4d521-3e0a-4b7c-8d23-9f5a8b4e2033",
     "mavenUrls": [
@@ -13,12 +13,12 @@
         {
             "groupId": "yapl",
             "artifactId": "yapl-core",
-            "version": "2027.1.0-alpha1"
+            "version": "2027.1.0-beta1"
         },
         {
             "groupId": "yapl",
             "artifactId": "yapl-commands3",
-            "version": "2027.1.0-alpha1"
+            "version": "2027.1.0-beta1"
         }
     ],
     "jniDependencies": [
