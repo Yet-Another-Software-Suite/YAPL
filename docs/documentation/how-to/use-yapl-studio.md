@@ -84,7 +84,7 @@ Follow it with [`PathingCommands.followAutoPath(...)`](import-external-paths.md#
 <figure><img src="../.gitbook/assets/yapl-studio-export.png" alt="The Export and Import window, with tabs for path JSON, navgrid.json and Commands v3 Java"><figcaption><p>Each tab is a different thing you can export.</p></figcaption></figure>
 
 {% hint style="warning" %}
-**Use the Java tab for paths.** YAPL can't load the **YAPL Path JSON** file yet, because the two use different names for the same values. The exported `registerEvents` method does not compile either, so leave it out.
+**Leave out the exported `registerEvents` method.** It does not compile. To load the events and the speed of each waypoint without typing them, download the **YAPL Path JSON** file and [import it](import-external-paths.md) instead.
 {% endhint %}
 
 **Check it:** `./gradlew build` says `BUILD SUCCESSFUL`.

@@ -46,4 +46,6 @@ The robot has arrived once it stays within the position and heading tolerances f
 
 ## Imported paths are different
 
-An imported path is a list of poses with times. In `FOLLOWING_TRAJECTORY`, the controller drives toward the pose for the current time. When the time is up, the state is `ARRIVED`, even if the robot fell behind. There is no `STALLED` check in this state.
+An imported path is a list of poses with times. In `FOLLOWING_TRAJECTORY`, the controller drives toward the pose for the current time. If the robot falls behind, the path slows down, and then waits. Without that, the pose would run ahead and the robot would cut straight across to it, through whatever the path goes around.
+
+When the time is up and the robot is close, a path that ends at rest changes to `CLOSE_IN_ALIGN`. A path that ends at speed is `ARRIVED` right away. If the path waits and the robot gets no closer for `stallTimeoutSeconds`, the state is `STALLED`.

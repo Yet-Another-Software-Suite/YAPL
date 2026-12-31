@@ -116,6 +116,7 @@ A command started by an event is canceled when the path command ends. If it must
 * **Choreo:** the timed points, with their speeds and event markers. This is the closest match to the original path. For accelerations and splits too, use [`ChoreoTrajectory`](../../api-reference/java-reference/trajectory/choreo-trajectory.md).
 * **PathPlanner:** the waypoints, the start and end headings, the top speed and the event markers. **Curves become straight lines** between waypoints. **Event markers run too late** on paths with more than two waypoints ([see the fix](#if-it-does-not-work)).
 * **BLine 2027:** the points in `path_elements`, plus rotations, events and the top speed.
+* **YAPL Studio:** the waypoints with their top speeds, the events, and the speed and acceleration from the **Robot & Grid** tab.
 * **Your own JSON:** a `waypoints` list, or a plain list of poses:
 
 ```json
@@ -133,7 +134,7 @@ A command started by an event is canceled when the path command ends. If it must
 }
 ```
 
-When a file has only waypoints, YAPL drives straight between them at one speed. It does not go around walls, and it does not ramp the speed up or down.
+When a file has only waypoints, YAPL drives straight between them. It speeds up from rest, slows down for corners and stops at the end. It does not go around walls.
 
 ## Which origin the file uses
 
@@ -150,10 +151,11 @@ The `3.5` is the speed in meters per second for files that don't set one. More i
 ## If it does not work
 
 * **`Could not detect waypoints or trajectory samples`:** the file is not in one of the formats above, or it has fewer than two points.
-* **`Missing numeric field: waypoints[0].x`:** this is a YAPL Studio path file. Copy the waypoints from its Java tab instead: [How do I use YAPL Studio?](use-yapl-studio.md#copy-the-waypoints-into-your-code)
+* **`Missing numeric field: waypoints[0].x`:** the first waypoint has no X position. It needs an `x` or `xMeters` number.
 * **Events work on Blue but not on Red:** distance and position triggers only match Blue poses for now. Use `atProgress` or `atTime`.
 * **A PathPlanner event runs too late, or only at the end:** YAPL reads the marker position as a share of the whole path. A marker at `0.9` runs at 90% of the path, not just before the second waypoint. Positions are only roughly right on a two-waypoint path. On longer paths, set the events in Java with [`withEvents`](../../api-reference/java-reference/trajectory/auto-path.md). It replaces every event from the file, so list them all.
 * **The whole path is on the other half of the field:** the file uses the center origin but does not say so. See [Which origin the file uses](#which-origin-the-file-uses).
 * **`File is marked CENTER_RED but was loaded as BLUE_WALL`:** the file names its own origin. Leave out the last argument.
 * **The path is wrong on Red:** check the flip mode. It is `ROTATIONAL_180` for a rotated field and `MIRROR_X` for a mirrored one.
-* **The robot stops short of the last point:** the path ends when its time is up. Lower the top speed so the robot can keep up.
+* **The robot stops short of the last point and the state is `STALLED`:** something held it up for longer than `stallTimeoutSeconds`.
+* **The path takes longer than planned:** it waits for a robot that falls behind. Lower the top speed so the robot can keep up.

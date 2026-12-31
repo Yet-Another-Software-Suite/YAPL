@@ -75,9 +75,54 @@ class PathImporterFieldFrameTest {
             """,
             "anchors");
 
-    TrajectorySample middle = path.sampleAt(0.5, false).orElseThrow();
+    // 3m from rest to rest at 3m/s^2 takes 2s, and is halfway along at its top speed after 1s.
+    TrajectorySample middle = path.sampleAt(1.0, false).orElseThrow();
     assertPose(8.2705 - 3.0, 4.0345 - 3.0, Math.PI, middle.pose());
     assertVelocities(-3.0, 0.0, 0.0, middle.fieldVelocities());
+  }
+
+  /** One route, as Studio wrote it before and after it moved to the center origin. */
+  @Test
+  void studioExportsFromBothOriginsGiveTheSamePath() {
+    AutoPath centered =
+        PathImporter.importPathJson(
+            studioFile("CENTER_RED", 6.0705, 0.0045, 180.0, 2.2705, -1.5155, -90.0), "studio");
+    AutoPath older =
+        PathImporter.importPathJson(studioFile(null, 2.2, 4.03, 0.0, 6.0, 5.55, 90.0), "studio");
+
+    assertPose(6.0705, 0.0045, Math.PI, centered.waypoints().get(0));
+    assertPose(2.2705, -1.5155, -Math.PI / 2.0, centered.waypoints().get(1));
+    assertEquals(2.0, centered.cruiseSpeedMps(), 1e-9);
+    assertEquals(centered.totalTimeSeconds(), older.totalTimeSeconds(), 1e-9);
+    for (double t = 0.0; t < centered.totalTimeSeconds(); t += 0.1) {
+      TrajectorySample expected = centered.sampleAt(t, false).orElseThrow();
+      TrajectorySample actual = older.sampleAt(t, false).orElseThrow();
+      assertPose(
+          expected.pose().getX(),
+          expected.pose().getY(),
+          expected.pose().getRotation().getRadians(),
+          actual.pose());
+      assertVelocities(
+          expected.fieldVelocities().vx,
+          expected.fieldVelocities().vy,
+          expected.fieldVelocities().omega,
+          actual.fieldVelocities());
+    }
+  }
+
+  private static String studioFile(
+      String marker, double x0, double y0, double deg0, double x1, double y1, double deg1) {
+    return "{ \"format\": \"yapl-path\", "
+        + (marker == null ? "" : "\"fieldCoordinateSystem\": \"" + marker + "\", ")
+        + "\"robotConfig\": { \"maxVel\": 2.0, \"maxAccel\": 1.5 }, \"waypoints\": ["
+        + studioWaypoint(x0, y0, deg0)
+        + ","
+        + studioWaypoint(x1, y1, deg1)
+        + "] }";
+  }
+
+  private static String studioWaypoint(double x, double y, double deg) {
+    return "{ \"xMeters\": " + x + ", \"yMeters\": " + y + ", \"headingDeg\": " + deg + " }";
   }
 
   @Test

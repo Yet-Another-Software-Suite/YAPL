@@ -49,7 +49,7 @@ At `MID` and above:
 * **`CommandedVxMps`, `CommandedVyMps`, `CommandedOmegaRadPerSec`:** the speeds YAPL asked for, field-relative.
 * **`TotalReplans`, `AvgReplanMicros`:** used by [`DynamicPathFollower`](../../api-reference/java-reference/nav/dynamic-path-follower.md). `MotionController` always sends 0.
 
-At `HIGH`, under `YAPL/Tuning/`, you can change these while a path runs:
+At `HIGH`, under `YAPL/Tuning/`, you can change these while a path runs or between runs. A value you change stays for the next paths too:
 
 * `MaxLinearMps`
 * `MaxLinearAccelMps2`
@@ -76,7 +76,7 @@ Each new path starts from the values in your code again. Copy the numbers you li
 ### The robot stops early
 
 * **The state is `STALLED`.** The robot got no closer for `stallTimeoutSeconds`. It may be touching something, or [an opponent is right on the path](../how-to/avoid-dynamic-obstacles-cbf.md#mark-a-parked-robot-on-the-map).
-* **An imported path ends before the last point.** The time ran out before the robot got there. Lower the path's top speed.
+* **An imported path ends before the last point.** A path that ends at speed stops when its time is up. Lower its top speed, so the robot can keep up.
 
 ### There is no telemetry
 

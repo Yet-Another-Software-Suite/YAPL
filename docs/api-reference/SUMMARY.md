@@ -34,6 +34,7 @@
   * [PolarDriveToPose](java-reference/control/polar-drive-to-pose.md)
   * [CoupledSwerveAccelLimiter](java-reference/control/coupled-swerve-accel-limiter.md)
   * [AutoHandoffGenerator](java-reference/control/auto-handoff-generator.md)
+  * [PathSpeedLimits](java-reference/control/path-speed-limits.md)
 * [Safety](java-reference/safety/README.md)
   * [CbfObstacleFilter](java-reference/safety/cbf-obstacle-filter.md)
   * [AttcCbfSafetyFilter](java-reference/safety/attc-cbf-safety-filter.md)

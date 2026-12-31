@@ -64,6 +64,42 @@ class PathingTelemetryLoopTest {
   }
 
   @Test
+  void liveTunedValueIsKeptWhenTheNextPathStarts() {
+    String tableName = "YAPL_Test_Keep_" + System.nanoTime();
+    MotionController controller =
+        createController().withTelemetry(tableName, TelemetryVerbosity.HIGH);
+    NetworkTable tuning =
+        NetworkTableInstance.getDefault().getTable(tableName).getSubTable("Tuning");
+
+    // Tuned between runs, before the next path command starts.
+    tuning.getEntry("MaxLinearMps").setDouble(2.5);
+    controller.startPathfindToPose(
+        new Pose2d(1.0, 2.0, new Rotation2d()),
+        new ChassisVelocities(0.0, 0.0, 0.0),
+        new Pose2d(6.0, 2.0, new Rotation2d()),
+        MotionConstraints.defaultSwerve());
+
+    assertEquals(2.5, controller.getActiveConstraints().maxLinearMps(), 1e-9);
+    assertEquals(2.5, tuning.getEntry("MaxLinearMps").getDouble(-1.0), 1e-9);
+    // Values nobody changed still come from the command.
+    assertEquals(
+        MotionConstraints.defaultSwerve().maxLinearAccelMps2(),
+        controller.getActiveConstraints().maxLinearAccelMps2(),
+        1e-9);
+
+    // And the next run after that keeps it too.
+    controller.cancel();
+    controller.startPathfindToPose(
+        new Pose2d(1.0, 2.0, new Rotation2d()),
+        new ChassisVelocities(0.0, 0.0, 0.0),
+        new Pose2d(6.0, 2.0, new Rotation2d()),
+        MotionConstraints.defaultSwerve());
+    assertEquals(2.5, controller.getActiveConstraints().maxLinearMps(), 1e-9);
+
+    controller.getTelemetry().orElseThrow().close();
+  }
+
+  @Test
   void lowVerbosityTelemetryIgnoresLiveTuningOverrides() {
     String tableName = "YAPL_Test_Low_" + System.nanoTime();
     MotionController controller =
