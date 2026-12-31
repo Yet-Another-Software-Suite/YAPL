@@ -113,7 +113,7 @@ A command started by an event is canceled when the path command ends. If it must
 
 ## What YAPL reads from each file
 
-* **Choreo:** the timed points, with their speeds. This is the closest match to the original path.
+* **Choreo:** the timed points, with their speeds and event markers. This is the closest match to the original path. For accelerations and splits too, use [`ChoreoTrajectory`](../../api-reference/java-reference/trajectory/choreo-trajectory.md).
 * **PathPlanner:** the waypoints, the start and end headings, the top speed and the event markers. **Curves become straight lines** between waypoints. **Event markers run too late** on paths with more than two waypoints ([see the fix](#if-it-does-not-work)).
 * **BLine 2027:** the points in `path_elements`, plus rotations, events and the top speed.
 * **Your own JSON:** a `waypoints` list, or a plain list of poses:

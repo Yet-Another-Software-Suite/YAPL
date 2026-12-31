@@ -41,6 +41,7 @@
   * [AutoPath](java-reference/trajectory/auto-path.md)
   * [AutoPlanConfig](java-reference/trajectory/auto-plan-config.md)
   * [PathImporter](java-reference/trajectory/path-importer.md)
+  * [ChoreoTrajectory](java-reference/trajectory/choreo-trajectory.md)
   * [TrajectorySource](java-reference/trajectory/trajectory-source.md)
   * [TrajectorySample](java-reference/trajectory/trajectory-sample.md)
 * [Events](java-reference/events/README.md)

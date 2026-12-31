@@ -27,6 +27,7 @@ Imported paths are always `CENTER_RED`. A file can name its own coordinate syste
 
 ## What it does not read
 
+* **Choreo accelerations and splits.** Use [ChoreoTrajectory](choreo-trajectory.md) if you need them.
 * **PathPlanner curves.** The control points are ignored, so curves become straight lines.
 * **PathPlanner event marker positions, on paths with more than two waypoints.** PathPlanner counts in waypoints, so `0.9` is just before the second one. YAPL reads `0.9` as 90% of the whole path, and `1` or more as the end. These events run too late. On a two-waypoint path the position is roughly right. On longer paths, set the events in Java with [`withEvents`](auto-path.md).
 * **YAPL Studio path files.** They use different names for the same values. [Copy the waypoints as Java](../../../documentation/how-to/use-yapl-studio.md#copy-the-waypoints-into-your-code) instead.

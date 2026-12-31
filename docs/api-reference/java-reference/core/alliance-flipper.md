@@ -33,6 +33,8 @@ Poses are `CENTER_RED` unless you pass another [FieldCoordinateSystem](field-coo
 * **`flip(Translation2d point)`** (`Translation2d`): Flips a field translation to the opposite alliance.
 * **`flip(Rotation2d heading)`** (`Rotation2d`): Flips a field heading according to `mode`.
 * **`flip(Pose2d pose)`** (`Pose2d`): Flips both the translation and heading of a pose.
+* **`flip(ChassisVelocities velocities)`** (`ChassisVelocities`): Flips field-relative velocities.
+* **`flip(ChassisAccelerations accelerations)`** (`ChassisAccelerations`): Flips field-relative accelerations.
 * **`fieldLength()`** (`Distance`): Returns the configured field length as a WPILib `Distance`.
 * **`fieldWidth()`** (`Distance`): Returns the configured field width as a WPILib `Distance`.
 * **`getFieldLengthMeters()`** (`double`): Returns the configured field length in meters.

@@ -7,6 +7,8 @@ import java.util.Objects;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisAccelerations;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.Units;
 import org.wpilib.units.measure.Distance;
 
@@ -121,6 +123,26 @@ public final class AllianceFlipper {
   public Pose2d flip(Pose2d pose) {
     Objects.requireNonNull(pose, "pose must not be null");
     return new Pose2d(flip(pose.getTranslation()), flip(pose.getRotation()));
+  }
+
+  /** Flips field-relative velocities. */
+  public ChassisVelocities flip(ChassisVelocities velocities) {
+    Objects.requireNonNull(velocities, "velocities must not be null");
+    return switch (mode) {
+      case NONE -> velocities;
+      case ROTATIONAL_180 ->
+          new ChassisVelocities(-velocities.vx, -velocities.vy, velocities.omega);
+      case MIRROR_X -> new ChassisVelocities(-velocities.vx, velocities.vy, -velocities.omega);
+      case MIRROR_Y -> new ChassisVelocities(velocities.vx, -velocities.vy, -velocities.omega);
+    };
+  }
+
+  /** Flips field-relative accelerations. */
+  public ChassisAccelerations flip(ChassisAccelerations accelerations) {
+    Objects.requireNonNull(accelerations, "accelerations must not be null");
+    ChassisVelocities flipped =
+        flip(new ChassisVelocities(accelerations.ax, accelerations.ay, accelerations.alpha));
+    return new ChassisAccelerations(flipped.vx, flipped.vy, flipped.omega);
   }
 
   public double getFieldLengthMeters() {
