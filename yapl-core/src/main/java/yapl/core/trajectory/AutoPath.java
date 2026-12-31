@@ -74,13 +74,14 @@ public final class AutoPath implements TrajectorySource {
    * {@code accelMps2}.
    *
    * @param name human-readable path name
-   * @param waypoints ordered Blue-origin waypoints (at least 2)
-   * @param samples ordered time-stamped Blue-origin samples (if empty, synthesized from waypoints)
+   * @param waypoints ordered Blue-alliance waypoints (at least 2)
+   * @param samples ordered time-stamped Blue-alliance samples (if empty, synthesized from waypoints)
    * @param events scheduled path events attached to this path
    * @param cruiseSpeedMps top speed in m/s used when synthesizing samples
    * @param accelMps2 acceleration in m/s^2 used when synthesizing samples
    * @param allianceFlipper flipper used when {@code flipForRed} is true, or {@code null} for the
-   *     2026 welded field (16.541 m by 8.069 m) with {@code ROTATIONAL_180} symmetry
+   *     2026 welded field (16.541 m by 8.069 m) with {@code ROTATIONAL_180} symmetry and {@code
+   *     CENTER_RED} poses
    */
   public AutoPath(
       String name,
