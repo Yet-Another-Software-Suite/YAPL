@@ -14,6 +14,8 @@
 
 ### Fixed
 
+* Choreo event markers now run at the time set in Choreo. [`PathImporter`](../api-reference/java-reference/trajectory/path-importer.md) used to run all of them halfway through the path.
+* Paths with a `MIRROR_Y` or `NONE` [`AllianceFlipper`](../api-reference/java-reference/core/alliance-flipper.md) now have the right velocities on Red. They were flipped as if the mode was `MIRROR_X`, so they did not match the poses.
 * The default field is now the official 2026 welded field, `16.541 m` by `8.069 m`, in [`AutoPath`](../api-reference/java-reference/trajectory/auto-path.md) and YAPL Studio. It was `16.54 m` by `8.21 m`, so rotated Red paths were `0.141 m` off in Y. Poses converted to the center of the field with the old size were `0.0705 m` off in Y. If you corrected for this in your own code, remove the correction.
 * The `navgrid.json` that YAPL Studio exports now has 41 rows instead of 42. Export yours again to get the right field size.
 * The vendordep files in `vendordeps/` now use `wpilibYear` and match what the build makes. WPILib 2027 refused the old ones with `has invalid year null`.
@@ -31,6 +33,8 @@
 
 ### Added
 
+* Added [`ChoreoTrajectory`](../api-reference/java-reference/trajectory/choreo-trajectory.md). It reads Choreo `.traj` files (schema version 3) into a WPILib `HolonomicTrajectory`, without ChoreoLib.
+* `AllianceFlipper.flip(...)` also takes `ChassisVelocities` and `ChassisAccelerations`.
 * Added the test suite `checkYaplConfigSync`. It checks that PathPlanner and Choreo project files describe the same robot as a [`PathingConfig`](../api-reference/java-reference/config/pathing-config.md).
 * Added BLine-Lib 2027 `path_elements[]` JSON import in [`PathImporter`](../api-reference/java-reference/trajectory/path-importer.md) (`fromBLineJson(...)` and auto-detection inside `importPath(...)`), including `translation`, `waypoint`, `rotation`, `event_trigger`, and `constraints.max_velocity_meters_per_sec` parsing.
 * Added [`AutoPlanConfig`](../api-reference/java-reference/trajectory/auto-plan-config.md) and Commands v3 [`PathingCommands.followAutoPath(...)`](../api-reference/java-reference/commands/pathing-commands.md) for running `AutoPath` trajectories with `EventTracker` callbacks, custom command names, and configurable end-of-path stopping.

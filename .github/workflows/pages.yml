@@ -61,10 +61,15 @@ jobs:
           if-no-files-found: error
 
   # The only job here with write access, so it does not check out or build anything from main.
+  # Forks start with Pages turned off, and configure-pages then fails with "Get Pages site failed".
+  # A fork deploys only after its owner sets Settings > Pages > Source to GitHub Actions. This
+  # repository always tries, so losing its Pages setting is an error and not a silent skip.
   deploy:
     name: Deploy to GitHub Pages
     needs: [build]
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (!github.event.repository.fork || github.event.repository.has_pages)
     runs-on: ubuntu-latest
     permissions:
       contents: write

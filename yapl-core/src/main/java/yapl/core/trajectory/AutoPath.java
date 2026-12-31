@@ -181,13 +181,8 @@ public final class AutoPath implements TrajectorySource {
   }
 
   static TrajectorySample flipSample(TrajectorySample blue, AllianceFlipper flipper) {
-    Pose2d flippedPose = flipper.flip(blue.pose());
-    ChassisVelocities v = blue.fieldVelocities();
-    ChassisVelocities flippedVel =
-        flipper.getMode() == AllianceFlipper.FlipMode.ROTATIONAL_180
-            ? new ChassisVelocities(-v.vx, -v.vy, v.omega)
-            : new ChassisVelocities(-v.vx, v.vy, -v.omega);
-    return new TrajectorySample(blue.timestampSeconds(), flippedPose, flippedVel);
+    return new TrajectorySample(
+        blue.timestampSeconds(), flipper.flip(blue.pose()), flipper.flip(blue.fieldVelocities()));
   }
 
   private static List<Pose2d> extractBoundaryWaypoints(List<TrajectorySample> samples) {

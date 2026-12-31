@@ -562,6 +562,10 @@ public final class PathImporter {
         continue;
       }
       String evName = nameOpt.get();
+      if (ev.get("from") instanceof Map<?, ?> from && from.containsKey("targetTimestamp")) {
+        ChoreoTrajectory.eventTime(from).ifPresent(t -> out.add(PathEvent.atTime(t, evName)));
+        continue;
+      }
       String triggerType = readString(ev, "triggerType").orElse("").toUpperCase();
       switch (triggerType) {
         case "PROGRESS_RATIO" -> {
