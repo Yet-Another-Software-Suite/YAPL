@@ -71,6 +71,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#flip(org.wpilib.math.geometry.Translation2d)" tabindex="0">flip(Translation2d)</a></li>
 <li><a href="#flip(org.wpilib.math.geometry.Rotation2d)" tabindex="0">flip(Rotation2d)</a></li>
 <li><a href="#flip(org.wpilib.math.geometry.Pose2d)" tabindex="0">flip(Pose2d)</a></li>
+<li><a href="#flip(org.wpilib.math.kinematics.ChassisVelocities)" tabindex="0">flip(ChassisVelocities)</a></li>
+<li><a href="#flip(org.wpilib.math.kinematics.ChassisAccelerations)" tabindex="0">flip(ChassisAccelerations)</a></li>
 <li><a href="#getFieldLengthMeters()" tabindex="0">getFieldLengthMeters()</a></li>
 <li><a href="#getFieldWidthMeters()" tabindex="0">getFieldWidthMeters()</a></li>
 <li><a href="#getMode()" tabindex="0">getMode()</a></li>
@@ -185,6 +187,16 @@ WPILib <code>Distance</code> dimensions.</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.wpilib.math.geometry.Translation2d</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#flip(org.wpilib.math.geometry.Translation2d)" class="member-name-link">flip</a><wbr>(org.wpilib.math.geometry.Translation2d&nbsp;point)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.wpilib.math.kinematics.ChassisAccelerations</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#flip(org.wpilib.math.kinematics.ChassisAccelerations)" class="member-name-link">flip</a><wbr>(org.wpilib.math.kinematics.ChassisAccelerations&nbsp;accelerations)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Flips field-relative accelerations.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.wpilib.math.kinematics.ChassisVelocities</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#flip(org.wpilib.math.kinematics.ChassisVelocities)" class="member-name-link">flip</a><wbr>(org.wpilib.math.kinematics.ChassisVelocities&nbsp;velocities)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Flips field-relative velocities.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCoordinateSystem()" class="member-name-link">getCoordinateSystem</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -311,6 +323,24 @@ WPILib <code>Distance</code> dimensions.</div>
 <h3>flip</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.wpilib.math.geometry.Pose2d</span>&nbsp;<span class="element-name">flip</span><wbr><span class="parameters">(org.wpilib.math.geometry.Pose2d&nbsp;pose)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flip(org.wpilib.math.kinematics.ChassisVelocities)">
+<h3>flip</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.wpilib.math.kinematics.ChassisVelocities</span>&nbsp;<span class="element-name">flip</span><wbr><span class="parameters">(org.wpilib.math.kinematics.ChassisVelocities&nbsp;velocities)</span></div>
+<div class="block">Flips field-relative velocities.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flip(org.wpilib.math.kinematics.ChassisAccelerations)">
+<h3>flip</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">org.wpilib.math.kinematics.ChassisAccelerations</span>&nbsp;<span class="element-name">flip</span><wbr><span class="parameters">(org.wpilib.math.kinematics.ChassisAccelerations&nbsp;accelerations)</span></div>
+<div class="block">Flips field-relative accelerations.</div>
 </div>
 </section>
 </li>

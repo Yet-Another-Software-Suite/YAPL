@@ -386,6 +386,14 @@ field, <code>+X</code> facing away from the Red alliance wall toward Blue, <code
 <dd>
 <div class="block">Returns the value of the <code>cgHeightMeters</code> record component.</div>
 </dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html" class="type-name-link" title="class in yapl.core.trajectory">ChoreoTrajectory</a> - Record Class in <a href="yapl/core/trajectory/package-summary.html">yapl.core.trajectory</a></dt>
+<dd>
+<div class="block">A swerve trajectory from a Choreo <code>.traj</code> file (schema version 3), as a WPILib <code>HolonomicTrajectory</code>.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#%3Cinit%3E(java.lang.String,org.wpilib.math.trajectory.HolonomicTrajectory,java.util.List,java.util.List,java.util.List,java.util.List)" class="member-name-link">ChoreoTrajectory(String, HolonomicTrajectory, List, List, List, List)</a> - Constructor for record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>ChoreoTrajectory</code> record class.</div>
+</dd>
 <dt><a href="yapl/core/safety/CbfObstacleFilter.CircularObstacle.html#%3Cinit%3E(org.wpilib.math.geometry.Translation2d,double)" class="member-name-link">CircularObstacle(Translation2d, double)</a> - Constructor for record class yapl.core.safety.<a href="yapl/core/safety/CbfObstacleFilter.CircularObstacle.html" title="class in yapl.core.safety">CbfObstacleFilter.CircularObstacle</a></dt>
 <dd>
 <div class="block">Creates an instance of a <code>CircularObstacle</code> record class.</div>
@@ -785,6 +793,10 @@ for an adversarial obstacle.</div>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
 <dt><a href="yapl/core/trajectory/TrajectorySample.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
@@ -812,6 +824,10 @@ and YAPL's built-in <a href="yapl/core/events/EventTracker.html" title="class in
 <dt><a href="yapl/core/trajectory/AutoPath.html#events()" class="member-name-link">events()</a> - Method in class yapl.core.trajectory.<a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></dt>
 <dd>
 <div class="block">Returns the immutable list of scheduled <a href="yapl/core/events/PathEvent.html" title="class in yapl.core.events"><code>PathEvent</code></a> triggers.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#events()" class="member-name-link">events()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./yapl/core/trajectory/ChoreoTrajectory.html#param-events"><code>events</code></a> record component.</div>
 </dd>
 <dt><a href="yapl/core/events/EventTracker.html" class="type-name-link" title="class in yapl.core.events">EventTracker</a> - Class in <a href="yapl/core/events/package-summary.html">yapl.core.events</a></dt>
 <dd>
@@ -924,6 +940,18 @@ command to <code>runner</code> (for example <code>coroutine::fork</code> or a sc
 <dd>&nbsp;</dd>
 <dt><a href="yapl/core/AllianceFlipper.html#flip(org.wpilib.math.geometry.Translation2d)" class="member-name-link">flip(Translation2d)</a> - Method in class yapl.core.<a href="yapl/core/AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="yapl/core/AllianceFlipper.html#flip(org.wpilib.math.kinematics.ChassisAccelerations)" class="member-name-link">flip(ChassisAccelerations)</a> - Method in class yapl.core.<a href="yapl/core/AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a></dt>
+<dd>
+<div class="block">Flips field-relative accelerations.</div>
+</dd>
+<dt><a href="yapl/core/AllianceFlipper.html#flip(org.wpilib.math.kinematics.ChassisVelocities)" class="member-name-link">flip(ChassisVelocities)</a> - Method in class yapl.core.<a href="yapl/core/AllianceFlipper.html" title="class in yapl.core">AllianceFlipper</a></dt>
+<dd>
+<div class="block">Flips field-relative velocities.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#flip(yapl.core.AllianceFlipper)" class="member-name-link">flip(AllianceFlipper)</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns this trajectory for the other alliance.</div>
+</dd>
 <dt><a href="yapl/core/FieldCoordinateSystem.html#flipPose(org.wpilib.math.geometry.Pose2d,yapl.core.AllianceFlipper.FlipMode,double,double)" class="member-name-link">flipPose(Pose2d, AllianceFlipper.FlipMode, double, double)</a> - Method in enum class yapl.core.<a href="yapl/core/FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></dt>
 <dd>
 <div class="block">Flips a pose to the opposing alliance in this coordinate system.</div>
@@ -1170,6 +1198,10 @@ triggers.</div>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 <dt><a href="yapl/core/trajectory/TrajectorySample.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a></dt>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
@@ -1313,6 +1345,14 @@ for <code>frontLeft</code>/<code>backLeft</code> module schema.</div>
 <dt><a href="yapl/core/control/CoupledSwerveAccelLimiter.html#limit(org.wpilib.math.kinematics.ChassisVelocities,double)" class="member-name-link">limit(ChassisVelocities, double)</a> - Method in class yapl.core.control.<a href="yapl/core/control/CoupledSwerveAccelLimiter.html" title="class in yapl.core.control">CoupledSwerveAccelLimiter</a></dt>
 <dd>
 <div class="block">Limits desired chassis velocities across motor, CG tilt, and carpet friction limits.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#load(java.nio.file.Path)" class="member-name-link">load(Path)</a> - Static method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Reads a <code>.traj</code> file.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#load(java.nio.file.Path,yapl.core.FieldCoordinateSystem)" class="member-name-link">load(Path, FieldCoordinateSystem)</a> - Static method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Reads a <code>.traj</code> file whose coordinate system is known.</div>
 </dd>
 <dt><a href="yapl/core/nav/BoundedPathCache.html#lookup(org.wpilib.math.geometry.Translation2d,org.wpilib.math.geometry.Translation2d,long)" class="member-name-link">lookup(Translation2d, Translation2d, long)</a> - Method in class yapl.core.nav.<a href="yapl/core/nav/BoundedPathCache.html" title="class in yapl.core.nav">BoundedPathCache</a></dt>
 <dd>
@@ -1529,6 +1569,10 @@ cross-backend rotation overrides, alliance flipping, stall timeouts, and YAMS-st
 <dd>
 <div class="block">Returns the human-readable path name.</div>
 </dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#name()" class="member-name-link">name()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./yapl/core/trajectory/ChoreoTrajectory.html#param-name"><code>name</code></a> record component.</div>
+</dd>
 <dt><a href="yapl/commands3/NamedCommands.html" class="type-name-link" title="class in yapl.commands3">NamedCommands</a> - Class in <a href="yapl/commands3/package-summary.html">yapl.commands3</a></dt>
 <dd>
 <div class="block">Unified WPILib 2027 Commands v3 registry for named mechanism commands in standalone YAPL.</div>
@@ -1585,6 +1629,14 @@ boolean matrices and YACS <code>onshape-field-exporter</code> rectangular obstac
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#parse(java.lang.String)" class="member-name-link">parse(String)</a> - Static method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Reads the content of a <code>.traj</code> file.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#parse(java.lang.String,yapl.core.FieldCoordinateSystem)" class="member-name-link">parse(String, FieldCoordinateSystem)</a> - Static method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Reads the content of a <code>.traj</code> file whose coordinate system is known.</div>
+</dd>
 <dt><a href="yapl/core/events/PathEvent.html" class="type-name-link" title="class in yapl.core.events">PathEvent</a> - Record Class in <a href="yapl/core/events/package-summary.html">yapl.core.events</a></dt>
 <dd>
 <div class="block">Immutable event marker describing when a named mechanism action should fire along a YAPL path.</div>
@@ -1853,6 +1905,10 @@ yapl_config.json</code>).</div>
 <dd>
 <div class="block">Returns the immutable Blue-alliance trajectory samples.</div>
 </dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#SCHEMA_VERSION" class="member-name-link">SCHEMA_VERSION</a> - Static variable in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">The only <code>.traj</code> schema version this class reads.</div>
+</dd>
 <dt><a href="yapl/core/nav/NavGrid.html#sealNarrowGaps(double)" class="member-name-link">sealNarrowGaps(double)</a> - Method in class yapl.core.nav.<a href="yapl/core/nav/NavGrid.html" title="class in yapl.core.nav">NavGrid</a></dt>
 <dd>
 <div class="block">Seals static free pockets or slits narrower than <code>minRobotWidthMeters</code> between static
@@ -1883,6 +1939,10 @@ route a chassis into a dead-end wedge.</div>
 <dd>&nbsp;</dd>
 <dt><a href="yapl/core/nav/BoundedPathCache.html#size()" class="member-name-link">size()</a> - Method in class yapl.core.nav.<a href="yapl/core/nav/BoundedPathCache.html" title="class in yapl.core.nav">BoundedPathCache</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#skippedEvents()" class="member-name-link">skippedEvents()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./yapl/core/trajectory/ChoreoTrajectory.html#param-skippedEvents"><code>skippedEvents</code></a> record component.</div>
+</dd>
 <dt><a href="yapl/core/events/EventRegistry.html#snapshot()" class="member-name-link">snapshot()</a> - Method in class yapl.core.events.<a href="yapl/core/events/EventRegistry.html" title="class in yapl.core.events">EventRegistry</a></dt>
 <dd>
 <div class="block">Returns an unmodifiable snapshot of all registered event names and factories.</div>
@@ -1908,6 +1968,10 @@ slide defaults so robots steer smoothly around defenders instead of stalling at 
 <dt><a href="yapl/core/config/PathingConfig.html#source()" class="member-name-link">source()</a> - Method in class yapl.core.config.<a href="yapl/core/config/PathingConfig.html" title="class in yapl.core.config">PathingConfig</a></dt>
 <dd>
 <div class="block">Returns the import source used to construct this config.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#splits()" class="member-name-link">splits()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./yapl/core/trajectory/ChoreoTrajectory.html#param-splits"><code>splits</code></a> record component.</div>
 </dd>
 <dt><a href="yapl/core/MotionController.MotionState.html#STALLED" class="member-name-link">STALLED</a> - Enum constant in enum class yapl.core.<a href="yapl/core/MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></dt>
 <dd>&nbsp;</dd>
@@ -1973,6 +2037,11 @@ dynamic obstacle layer without modifying permanent field structures.</div>
 <dt><a href="yapl/core/trajectory/TrajectorySample.html#timestampSeconds()" class="member-name-link">timestampSeconds()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>timestampSeconds</code> record component.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#toAutoPath(yapl.core.AllianceFlipper)" class="member-name-link">toAutoPath(AllianceFlipper)</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns this trajectory as an <a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory"><code>AutoPath</code></a> for <code>MotionController</code> and <code>
+PathingCommands</code>.</div>
 </dd>
 <dt><a href="yapl/core/nav/DynamicAvoidanceConfig.html#toBuilder()" class="member-name-link">toBuilder()</a> - Method in record class yapl.core.nav.<a href="yapl/core/nav/DynamicAvoidanceConfig.html" title="class in yapl.core.nav">DynamicAvoidanceConfig</a></dt>
 <dd>
@@ -2044,6 +2113,10 @@ dynamic obstacle layer without modifying permanent field structures.</div>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
 </dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#toString()" class="member-name-link">toString()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
 <dt><a href="yapl/core/trajectory/TrajectorySample.html#toString()" class="member-name-link">toString()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/TrajectorySample.html" title="class in yapl.core.trajectory">TrajectorySample</a></dt>
 <dd>
 <div class="block">Returns a string representation of this record class.</div>
@@ -2059,6 +2132,10 @@ dynamic obstacle layer without modifying permanent field structures.</div>
 <dt><a href="yapl/core/control/CoupledSwerveAccelLimiter.Config.html#trackwidthMeters()" class="member-name-link">trackwidthMeters()</a> - Method in record class yapl.core.control.<a href="yapl/core/control/CoupledSwerveAccelLimiter.Config.html" title="class in yapl.core.control">CoupledSwerveAccelLimiter.Config</a></dt>
 <dd>
 <div class="block">Returns the value of the <code>trackwidthMeters</code> record component.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#trajectory()" class="member-name-link">trajectory()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./yapl/core/trajectory/ChoreoTrajectory.html#param-trajectory"><code>trajectory</code></a> record component.</div>
 </dd>
 <dt><a href="yapl/core/trajectory/TrajectorySample.html" class="type-name-link" title="class in yapl.core.trajectory">TrajectorySample</a> - Record Class in <a href="yapl/core/trajectory/package-summary.html">yapl.core.trajectory</a></dt>
 <dd>
@@ -2203,6 +2280,10 @@ the order they are declared.</div>
 <dt><a href="yapl/core/trajectory/AutoPath.html#waypoints()" class="member-name-link">waypoints()</a> - Method in class yapl.core.trajectory.<a href="yapl/core/trajectory/AutoPath.html" title="class in yapl.core.trajectory">AutoPath</a></dt>
 <dd>
 <div class="block">Returns the immutable Blue-alliance waypoints.</div>
+</dd>
+<dt><a href="yapl/core/trajectory/ChoreoTrajectory.html#waypointTimesSeconds()" class="member-name-link">waypointTimesSeconds()</a> - Method in record class yapl.core.trajectory.<a href="yapl/core/trajectory/ChoreoTrajectory.html" title="class in yapl.core.trajectory">ChoreoTrajectory</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./yapl/core/trajectory/ChoreoTrajectory.html#param-waypointTimesSeconds"><code>waypointTimesSeconds</code></a> record component.</div>
 </dd>
 <dt><a href="yapl/core/control/CoupledSwerveAccelLimiter.Config.html#wheelbaseMeters()" class="member-name-link">wheelbaseMeters()</a> - Method in record class yapl.core.control.<a href="yapl/core/control/CoupledSwerveAccelLimiter.Config.html" title="class in yapl.core.control">CoupledSwerveAccelLimiter.Config</a></dt>
 <dd>
