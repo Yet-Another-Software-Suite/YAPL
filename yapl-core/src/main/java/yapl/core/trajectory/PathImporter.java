@@ -213,13 +213,18 @@ public final class PathImporter {
     }
     @SuppressWarnings("unchecked")
     Map<String, Object> obj = (Map<String, Object>) rawMap;
+    rejectUnsupportedSchema(obj);
     String name = readString(obj, "name").orElse(safeFallback);
     double cruiseSpeed = extractCruiseSpeed(obj, defaultCruiseSpeedMps);
     List<PathEvent> events = extractEvents(obj);
 
     // 0. BLine-Lib 2027 path schema: path_elements[]
     Object blineElementsObj = obj.get("path_elements");
-    if (blineElementsObj instanceof List<?> blineElements && !blineElements.isEmpty()) {
+    if (blineElementsObj instanceof List<?> blineElements) {
+      if (blineElements.isEmpty()) {
+        throw new IllegalArgumentException(
+            "BLine path JSON 'path_elements' list must not be empty");
+      }
       return parseBLinePath(name, blineElements, obj, cruiseSpeed);
     }
 
@@ -255,8 +260,48 @@ public final class PathImporter {
       }
     }
 
+    if (sampleList != null && sampleList.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Trajectory 'samples' list must not be empty when no waypoints are provided");
+    }
+    if (waypointsObj instanceof List<?> wpList && wpList.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Path 'waypoints' list must not be empty (requires at least 2 waypoints)");
+    }
+    for (String key : List.of("poses", "points", "path")) {
+      if (obj.get(key) instanceof List<?> list && list.isEmpty()) {
+        throw new IllegalArgumentException(
+            "Path '" + key + "' list must not be empty (requires at least 2 poses)");
+      }
+    }
+
     throw new IllegalArgumentException(
         "Could not detect waypoints or trajectory samples in path JSON");
+  }
+
+  private static void rejectUnsupportedSchema(Map<String, Object> obj) {
+    boolean isYaplFormat = "yapl-path".equals(readString(obj, "format").orElse(""));
+    Optional<String> versionOpt = readString(obj, "version");
+    boolean hasDagFields =
+        obj.get("branches") != null
+            || obj.get("edges") != null
+            || obj.get("dag") != null
+            || obj.get("branchPoints") != null
+            || obj.get("nodes") instanceof List<?>;
+    if (!isYaplFormat && versionOpt.isPresent()) {
+      String version = versionOpt.get().trim();
+      if (version.equals("2027.1") || version.startsWith("2027.1.")) {
+        throw new IllegalArgumentException(
+            "Unsupported PathPlanner schema version \""
+                + version
+                + "\" (draft 2027.1 / branching DAG payloads are not supported by PathImporter)");
+      }
+    }
+    if (hasDagFields) {
+      throw new IllegalArgumentException(
+          "Unsupported branching DAG path schema (nodes/edges/branches): PathImporter only"
+              + " supports linear paths and trajectories");
+    }
   }
 
   /**
@@ -291,9 +336,11 @@ public final class PathImporter {
     List<String> pendingKeys = new ArrayList<>();
     double currentHeadingRad = 0.0;
 
-    for (Object rawEl : elements) {
+    for (int i = 0; i < elements.size(); i++) {
+      String elLabel = "path_elements[" + i + "]";
+      Object rawEl = elements.get(i);
       if (!(rawEl instanceof Map<?, ?> rawMap)) {
-        continue;
+        throw new IllegalArgumentException("Expected JSON object at " + elLabel);
       }
       Map<String, Object> el = (Map<String, Object>) rawMap;
       String type = readString(el, "type").orElse("").toLowerCase(java.util.Locale.ROOT);
@@ -301,25 +348,26 @@ public final class PathImporter {
         case "waypoint" -> {
           Map<String, Object> trans =
               el.get("translation_target") instanceof Map<?, ?> tm ? (Map<String, Object>) tm : el;
-          double x = readDouble(trans, "x_meters", "x").orElse(Double.NaN);
-          double y = readDouble(trans, "y_meters", "y").orElse(Double.NaN);
+          double x = requireDouble(trans, elLabel + ".x", "x_meters", "x");
+          double y = requireDouble(trans, elLabel + ".y", "y_meters", "y");
           if (el.get("rotation_target") instanceof Map<?, ?> rm) {
             Map<String, Object> rot = (Map<String, Object>) rm;
-            currentHeadingRad = readDouble(rot, "rotation_radians").orElse(currentHeadingRad);
+            currentHeadingRad =
+                readOptionalFiniteDouble(
+                        rot, elLabel + ".rotation_target.rotation_radians", "rotation_radians")
+                    .orElse(currentHeadingRad);
           }
-          if (Double.isFinite(x) && Double.isFinite(y)) {
-            waypoints.add(new Pose2d(x, y, new Rotation2d(currentHeadingRad)));
-          }
+          waypoints.add(new Pose2d(x, y, new Rotation2d(currentHeadingRad)));
         }
         case "translation" -> {
-          double x = readDouble(el, "x_meters", "x").orElse(Double.NaN);
-          double y = readDouble(el, "y_meters", "y").orElse(Double.NaN);
-          if (Double.isFinite(x) && Double.isFinite(y)) {
-            waypoints.add(new Pose2d(x, y, new Rotation2d(currentHeadingRad)));
-          }
+          double x = requireDouble(el, elLabel + ".x", "x_meters", "x");
+          double y = requireDouble(el, elLabel + ".y", "y_meters", "y");
+          waypoints.add(new Pose2d(x, y, new Rotation2d(currentHeadingRad)));
         }
         case "rotation" -> {
-          currentHeadingRad = readDouble(el, "rotation_radians").orElse(currentHeadingRad);
+          currentHeadingRad =
+              readOptionalFiniteDouble(el, elLabel + ".rotation_radians", "rotation_radians")
+                  .orElse(currentHeadingRad);
           if (!waypoints.isEmpty()) {
             Pose2d last = waypoints.get(waypoints.size() - 1);
             waypoints.set(
@@ -473,15 +521,37 @@ public final class PathImporter {
 
   private static List<TrajectorySample> parseTrajectorySamples(List<?> rawSamples) {
     List<TrajectorySample> out = new ArrayList<>(rawSamples.size());
+    double previousT = Double.NEGATIVE_INFINITY;
     for (int i = 0; i < rawSamples.size(); i++) {
-      Map<String, Object> s = asObject(rawSamples.get(i), "samples[" + i + "]");
-      double t = readDouble(s, "t", "timestamp", "timestampSeconds", "time").orElse(i * 0.02);
-      double x = requireDouble(s, "samples[" + i + "].x", "x");
-      double y = requireDouble(s, "samples[" + i + "].y", "y");
-      Rotation2d rot = readRotation(s, new Rotation2d());
-      double vx = readDouble(s, "vx", "vxMetersPerSecond").orElse(0.0);
-      double vy = readDouble(s, "vy", "vyMetersPerSecond").orElse(0.0);
-      double omega = readDouble(s, "omega", "omegaRadiansPerSecond", "angularVelocity").orElse(0.0);
+      String label = "samples[" + i + "]";
+      Map<String, Object> s = asObject(rawSamples.get(i), label);
+      double t =
+          readOptionalFiniteDouble(s, label + ".t", "t", "timestamp", "timestampSeconds", "time")
+              .orElse(i * 0.02);
+      if (t < 0.0) {
+        throw new IllegalArgumentException(
+            "Sample timestamp must be >= 0 at " + label + ", got " + t);
+      }
+      if (i > 0 && t < previousT) {
+        throw new IllegalArgumentException(
+            "Non-monotonic sample timestamp at "
+                + label
+                + ": "
+                + t
+                + "s < previous "
+                + previousT
+                + "s");
+      }
+      previousT = t;
+      double x = requireDouble(s, label + ".x", "x");
+      double y = requireDouble(s, label + ".y", "y");
+      Rotation2d rot = readRotation(s, label, new Rotation2d());
+      double vx = readOptionalFiniteDouble(s, label + ".vx", "vx", "vxMetersPerSecond").orElse(0.0);
+      double vy = readOptionalFiniteDouble(s, label + ".vy", "vy", "vyMetersPerSecond").orElse(0.0);
+      double omega =
+          readOptionalFiniteDouble(
+                  s, label + ".omega", "omega", "omegaRadiansPerSecond", "angularVelocity")
+              .orElse(0.0);
       out.add(new TrajectorySample(t, new Pose2d(x, y, rot), new ChassisVelocities(vx, vy, omega)));
     }
     return out;
@@ -492,11 +562,12 @@ public final class PathImporter {
     Optional<Rotation2d> goalOverride = readNestedRotation(root, "goalEndState");
     List<Pose2d> poses = new ArrayList<>(rawWaypoints.size());
     for (int i = 0; i < rawWaypoints.size(); i++) {
+      String label = "waypoints[" + i + "]";
       Object item = rawWaypoints.get(i);
       if (item instanceof Map<?, ?>) {
-        Map<String, Object> m = asObject(item, "waypoints[" + i + "]");
+        Map<String, Object> m = asObject(item, label);
         if (m.get("anchor") instanceof Map<?, ?>) {
-          Map<String, Object> anchor = asObject(m.get("anchor"), "waypoints[" + i + "].anchor");
+          Map<String, Object> anchor = asObject(m.get("anchor"), label + ".anchor");
           double x = requireDouble(anchor, "anchor.x", "x");
           double y = requireDouble(anchor, "anchor.y", "y");
           Rotation2d fallback = new Rotation2d();
@@ -505,12 +576,12 @@ public final class PathImporter {
           } else if (i == rawWaypoints.size() - 1 && goalOverride.isPresent()) {
             fallback = goalOverride.get();
           }
-          poses.add(new Pose2d(x, y, readRotation(m, fallback)));
+          poses.add(new Pose2d(x, y, readRotation(m, label, fallback)));
         } else {
-          poses.add(parsePoseObject(m, "waypoints[" + i + "]"));
+          poses.add(parsePoseObject(m, label));
         }
       } else {
-        poses.add(parsePoseItem(item, "waypoints[" + i + "]"));
+        poses.add(parsePoseItem(item, label));
       }
     }
     return poses;
@@ -542,13 +613,13 @@ public final class PathImporter {
       Map<String, Object> trans = asObject(m.get("translation"), label + ".translation");
       double x = requireDouble(trans, label + ".translation.x", "x");
       double y = requireDouble(trans, label + ".translation.y", "y");
-      Rotation2d rot = readRotation(m, new Rotation2d());
+      Rotation2d rot = readRotation(m, label, new Rotation2d());
       return new Pose2d(x, y, rot);
     }
     // YAPL Studio writes xMeters / yMeters.
     double x = requireDouble(m, label + ".x", "x", "xMeters");
     double y = requireDouble(m, label + ".y", "y", "yMeters");
-    Rotation2d rot = readRotation(m, new Rotation2d());
+    Rotation2d rot = readRotation(m, label, new Rotation2d());
     return new Pose2d(x, y, rot);
   }
 
@@ -689,32 +760,45 @@ public final class PathImporter {
     return Optional.empty();
   }
 
-  private static Rotation2d readRotation(Map<String, Object> m, Rotation2d fallback) {
-    Optional<Double> deg = readDouble(m, "headingDeg", "rotationDeg", "degrees");
+  private static Rotation2d readRotation(Map<String, Object> m, String label, Rotation2d fallback) {
+    Optional<Double> deg =
+        readOptionalFiniteDouble(m, label + ".headingDeg", "headingDeg", "rotationDeg", "degrees");
     if (deg.isPresent()) {
       return Rotation2d.fromDegrees(deg.get());
     }
-    Optional<Double> rad = readDouble(m, "headingRad", "heading", "theta", "radians");
+    Optional<Double> rad =
+        readOptionalFiniteDouble(
+            m, label + ".heading", "headingRad", "heading", "theta", "radians");
     if (rad.isPresent()) {
       return new Rotation2d(rad.get());
     }
     Object rotObj = m.get("rotation");
+    if (rotObj == null) {
+      return fallback;
+    }
     if (rotObj instanceof Number n) {
-      return Rotation2d.fromDegrees(n.doubleValue());
+      double degVal = n.doubleValue();
+      if (!Double.isFinite(degVal)) {
+        throw new IllegalArgumentException("Non-finite rotation at " + label + ".rotation");
+      }
+      return Rotation2d.fromDegrees(degVal);
     }
     if (rotObj instanceof Map<?, ?> rotMap) {
       @SuppressWarnings("unchecked")
       Map<String, Object> rm = (Map<String, Object>) rotMap;
-      Optional<Double> rRad = readDouble(rm, "radians", "value");
+      Optional<Double> rRad =
+          readOptionalFiniteDouble(rm, label + ".rotation.radians", "radians", "value");
       if (rRad.isPresent()) {
         return new Rotation2d(rRad.get());
       }
-      Optional<Double> rDeg = readDouble(rm, "degrees");
+      Optional<Double> rDeg = readOptionalFiniteDouble(rm, label + ".rotation.degrees", "degrees");
       if (rDeg.isPresent()) {
         return Rotation2d.fromDegrees(rDeg.get());
       }
+      return fallback;
     }
-    return fallback;
+    throw new IllegalArgumentException(
+        "Expected finite numeric or object rotation at " + label + ".rotation, got: " + rotObj);
   }
 
   @SuppressWarnings("unchecked")
@@ -740,9 +824,42 @@ public final class PathImporter {
     return Optional.empty();
   }
 
+  private static Optional<Double> readOptionalFiniteDouble(
+      Map<String, Object> m, String label, String... keys) {
+    for (String key : keys) {
+      if (!m.containsKey(key)) {
+        continue;
+      }
+      Object v = m.get(key);
+      if (v == null) {
+        continue;
+      }
+      if (v instanceof Number n) {
+        double d = n.doubleValue();
+        if (!Double.isFinite(d)) {
+          throw new IllegalArgumentException("Non-finite numeric field: " + label);
+        }
+        return Optional.of(d);
+      }
+      throw new IllegalArgumentException(
+          "Expected finite numeric field for " + label + ", got: " + v);
+    }
+    return Optional.empty();
+  }
+
   private static double requireDouble(Map<String, Object> m, String label, String... keys) {
-    return readDouble(m, keys)
-        .orElseThrow(() -> new IllegalArgumentException("Missing numeric field: " + label));
+    for (String key : keys) {
+      if (!m.containsKey(key)) {
+        continue;
+      }
+      Object v = m.get(key);
+      if (v instanceof Number n && Double.isFinite(n.doubleValue())) {
+        return n.doubleValue();
+      }
+      throw new IllegalArgumentException(
+          "Invalid or non-finite numeric field: " + label + " (got " + v + ")");
+    }
+    throw new IllegalArgumentException("Missing numeric field: " + label);
   }
 
   private static double asDouble(Object v, String label) {
