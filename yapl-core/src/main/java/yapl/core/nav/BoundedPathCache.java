@@ -23,7 +23,7 @@ public final class BoundedPathCache {
 
   private final int maxEntries;
   private final double toleranceMeters;
-  private final LinkedHashMap<Long, Entry> entries = new LinkedHashMap<>(16, 0.75f, true);
+  private LinkedHashMap<Long, Entry> entries = newAccessOrderMap();
   private long nextKey = 1L;
   private long activeEpoch = 0L;
 
@@ -42,10 +42,11 @@ public final class BoundedPathCache {
     this.toleranceMeters = toleranceMeters;
   }
 
-  /** Invalidates all cached paths when the obstacle map changes. */
+  /** Invalidates all cached paths in O(1) when the obstacle map changes. */
   public void setObstacleEpoch(long epoch) {
     if (epoch != activeEpoch) {
-      entries.clear();
+      // Swap rather than clear(), which visits every slot of the table.
+      entries = newAccessOrderMap();
       activeEpoch = epoch;
     }
   }
@@ -97,5 +98,9 @@ public final class BoundedPathCache {
 
   public void clear() {
     entries.clear();
+  }
+
+  private static LinkedHashMap<Long, Entry> newAccessOrderMap() {
+    return new LinkedHashMap<>(16, 0.75f, true);
   }
 }

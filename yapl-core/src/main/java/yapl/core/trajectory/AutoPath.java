@@ -127,9 +127,12 @@ public final class AutoPath implements TrajectorySource {
                 DEFAULT_FIELD_LENGTH_METERS,
                 DEFAULT_FIELD_WIDTH_METERS,
                 AllianceFlipper.FlipMode.ROTATIONAL_180);
+    validateEvents(events);
+    validateWaypoints(waypoints);
     this.events = List.copyOf(events);
 
     if (!samples.isEmpty()) {
+      validateSamples(samples);
       this.samples = List.copyOf(samples);
       this.waypoints =
           waypoints.size() >= 2 ? List.copyOf(waypoints) : extractBoundaryWaypoints(this.samples);
@@ -140,6 +143,49 @@ public final class AutoPath implements TrajectorySource {
       }
       this.waypoints = List.copyOf(waypoints);
       this.samples = synthesizeSamples(this.waypoints, cruiseSpeedMps, accelMps2, waypointMaxMps);
+    }
+  }
+
+  private static void validateEvents(List<PathEvent> events) {
+    for (int i = 0; i < events.size(); i++) {
+      if (events.get(i) == null) {
+        throw new IllegalArgumentException("events[" + i + "] must not be null");
+      }
+    }
+  }
+
+  private static void validateWaypoints(List<Pose2d> waypoints) {
+    for (int i = 0; i < waypoints.size(); i++) {
+      Pose2d pose = waypoints.get(i);
+      if (pose == null) {
+        throw new IllegalArgumentException("waypoints[" + i + "] must not be null");
+      }
+      if (!Double.isFinite(pose.getX())
+          || !Double.isFinite(pose.getY())
+          || !Double.isFinite(pose.getRotation().getCos())
+          || !Double.isFinite(pose.getRotation().getSin())) {
+        throw new IllegalArgumentException(
+            "waypoints[" + i + "] coordinates and heading must be finite");
+      }
+    }
+  }
+
+  private static void validateSamples(List<TrajectorySample> samples) {
+    for (int i = 0; i < samples.size(); i++) {
+      TrajectorySample sample = samples.get(i);
+      if (sample == null) {
+        throw new IllegalArgumentException("samples[" + i + "] must not be null");
+      }
+      if (i > 0 && sample.timestampSeconds() < samples.get(i - 1).timestampSeconds()) {
+        throw new IllegalArgumentException(
+            "Non-monotonic sample timestamp at samples["
+                + i
+                + "]: "
+                + sample.timestampSeconds()
+                + "s < previous "
+                + samples.get(i - 1).timestampSeconds()
+                + "s");
+      }
     }
   }
 

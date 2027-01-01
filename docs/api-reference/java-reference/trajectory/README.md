@@ -4,6 +4,7 @@ Paths, the settings for running them, and the file importer, in `yapl.core.traje
 
 * [AutoPath](auto-path.md): immutable path carrying waypoints, dense samples, events, and alliance flipping.
 * [AutoPlanConfig](auto-plan-config.md): fluent execution settings, event callback, and end-of-path stop policy for `AutoPath`.
+* [YaplAutoChooser](yapl-auto-chooser.md): deterministic autonomous routine chooser with default fallback, duplicate-name policies, and alliance mirroring.
 * [PathImporter](path-importer.md): reads PathPlanner, BLine, Choreo and plain JSON files.
 * [ChoreoTrajectory](choreo-trajectory.md): reads a Choreo `.traj` file into a WPILib `HolonomicTrajectory`, with accelerations and event times.
 * [TrajectorySource](trajectory-source.md): minimal time-indexed trajectory interface consumed by `MotionController`.
