@@ -463,6 +463,190 @@
   }
   .toast.show { opacity: 1; }
   .hidden { display: none !important; }
+
+  /* Workspace Switcher (Path Editor vs Driver Station Tap-to-Go) */
+  .view-switch {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .view-switch .btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 6px;
+  }
+  .view-switch .btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: #86efac;
+    font-weight: 600;
+  }
+
+  /* Driver Station Tap-to-Go Bar & Touch Controls */
+  .touch-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .touch-pose-readout {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--font-mono);
+  }
+  .touch-pose-readout .pose-main {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .touch-pose-readout .pose-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .touch-cta-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-touch-send {
+    min-width: 168px;
+    min-height: 54px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border-radius: 10px;
+    justify-content: center;
+    background: var(--accent);
+    border: 2px solid #4ade80;
+    color: #052e16;
+  }
+  .btn-touch-cancel {
+    min-width: 156px;
+    min-height: 54px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border-radius: 10px;
+    justify-content: center;
+    background: #dc2626;
+    border: 2px solid #f87171;
+    color: #ffffff;
+  }
+  @media (hover: hover) {
+    .btn-touch-send:not(:disabled):hover { background: #16a34a; border-color: #86efac; }
+    .btn-touch-cancel:not(:disabled):hover { background: #b91c1c; border-color: #fca5a5; }
+  }
+  .conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .conn-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .conn-pill.connected {
+    border-color: rgba(34, 197, 94, 0.55);
+    background: rgba(34, 197, 94, 0.14);
+    color: #86efac;
+  }
+  .conn-pill.connected .dot { background: #22c55e; }
+  .conn-pill.connecting {
+    border-color: rgba(245, 158, 11, 0.55);
+    background: rgba(245, 158, 11, 0.14);
+    color: #fde68a;
+  }
+  .conn-pill.connecting .dot { background: #f59e0b; }
+  .conn-pill.error {
+    border-color: rgba(244, 63, 94, 0.55);
+    background: rgba(244, 63, 94, 0.14);
+    color: #fda4af;
+  }
+  .conn-pill.error .dot { background: #f43f5e; }
+
+  .touch-panel {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .heading-presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .heading-presets .btn {
+    min-height: 40px;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .touch-status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .status-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .status-tile .k {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .status-tile .v {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ws-url-preview {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    word-break: break-all;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+  }
 </style>
 </head>
 <body>
@@ -473,11 +657,15 @@
       <div class="brand-mark">Y</div>
       <div>
         <h1>YAPL Studio</h1>
-        <div class="brand-sub">FRC 2026/2027 REBUILT · Theta* Path Editor</div>
+        <div class="brand-sub" id="brandSub">FRC 2026/2027 REBUILT · Theta* Path Editor</div>
+      </div>
+      <div class="view-switch" role="tablist" aria-label="Workspace mode">
+        <button id="viewEditorBtn" class="btn active" type="button" role="tab" aria-selected="true">Path Editor</button>
+        <button id="viewTouchBtn" class="btn" type="button" role="tab" aria-selected="false">Tap-to-Go (DS)</button>
       </div>
     </div>
 
-    <div class="toolbar-group">
+    <div class="toolbar-group" data-editor-only>
       <select id="presetSelect" aria-label="Path preset">
         <option value="auto2pass">Preset: 2-Pass Auto (Darwin)</option>
         <option value="trenchShuttle">Preset: South Trench Sweep</option>
@@ -487,7 +675,7 @@
       <button id="allianceBtn" class="btn blue-active" type="button">Alliance: Blue</button>
     </div>
 
-    <div class="toolbar-group">
+    <div class="toolbar-group" data-editor-only>
       <button id="modeSelect" class="btn active" type="button">Select / Drag</button>
       <button id="modeWaypoint" class="btn" type="button">+ Waypoint</button>
       <button id="modeEvent" class="btn" type="button">+ Event</button>
@@ -497,11 +685,17 @@
       <button id="openDeployBtn" class="btn" type="button">Open deploy/</button>
       <button id="exportBtn" class="btn primary" type="button">Export / Import</button>
     </div>
+
+    <div class="toolbar-group hidden" data-touch-only>
+      <button id="touchFlipViewBtn" class="btn blue-active" type="button">DS View: Blue Left</button>
+      <span id="touchConnBadge" class="conn-pill"><span class="dot"></span><span id="touchConnBadgeText">Disconnected</span></span>
+      <button id="touchQuickConnectBtn" class="btn primary" type="button">Connect NT4</button>
+    </div>
   </header>
 
   <!-- Main Workspace -->
   <main class="workspace">
-    <!-- Field Canvas + Playback -->
+    <!-- Field Canvas + Playback / Touch Action Bar -->
     <section class="canvas-column">
       <div class="canvas-stage" id="canvasStage">
         <canvas id="fieldCanvas" width="1100" height="546"></canvas>
@@ -509,7 +703,7 @@
         <div class="coord-pill" id="coordPill">X: 0.00 m · Y: 0.00 m</div>
       </div>
 
-      <div class="playback-bar">
+      <div class="playback-bar" id="playbackBar" data-editor-only>
         <button id="playBtn" class="btn primary" type="button">Play</button>
         <button id="resetPlayBtn" class="btn" type="button">Reset</button>
         <select id="speedSelect" aria-label="Playback speed">
@@ -529,18 +723,29 @@
           <span id="kpiClearance" class="badge-ok">Clearance OK</span>
         </div>
       </div>
+
+      <div class="touch-action-bar hidden" id="touchActionBar" data-touch-only>
+        <div class="touch-pose-readout">
+          <div class="pose-main" id="touchPoseMain">Tap field to stage a target pose</div>
+          <div class="pose-sub" id="touchPoseSub">Tap to place · Drag to aim heading · Robot will not move until you press Send Goal</div>
+        </div>
+        <div class="touch-cta-group">
+          <button id="touchSendBtn" class="btn btn-touch-send" type="button" disabled>SEND GOAL</button>
+          <button id="touchCancelBtn" class="btn btn-touch-cancel" type="button" disabled>CANCEL / STOP</button>
+        </div>
+      </div>
     </section>
 
     <!-- Right Inspector -->
     <aside class="inspector">
-      <div class="tabs">
+      <div class="tabs" id="editorTabs" data-editor-only>
         <button class="tab-btn active" data-tab="path" type="button">Path</button>
         <button class="tab-btn" data-tab="events" type="button">Events &amp; Obs</button>
         <button class="tab-btn" data-tab="robot" type="button">Robot &amp; Grid</button>
       </div>
 
       <!-- Path Tab -->
-      <div class="panel-body" id="tab-path">
+      <div class="panel-body" id="tab-path" data-editor-tab>
         <div class="panel-section">
           <div class="section-head">
             <span>Path Metadata</span>
@@ -570,7 +775,7 @@
       </div>
 
       <!-- Events & Obstacles Tab -->
-      <div class="panel-body hidden" id="tab-events">
+      <div class="panel-body hidden" id="tab-events" data-editor-tab>
         <div class="panel-section">
           <div class="section-head">
             <span>Mid-Path Events (PathEvent)</span>
@@ -590,7 +795,7 @@
       </div>
 
       <!-- Robot & Grid Tab -->
-      <div class="panel-body hidden" id="tab-robot">
+      <div class="panel-body hidden" id="tab-robot" data-editor-tab>
         <div class="panel-section">
           <div class="section-head"><span>PathingConfig (6328 Darwin)</span></div>
           <div class="field-grid">
@@ -609,6 +814,80 @@
           <label class="toggle-row"><span>Show NavGrid Blocked Cells</span><input id="showNavGridToggle" type="checkbox"></label>
           <label class="toggle-row"><span>Show Extended Intake Footprint</span><input id="showIntakeToggle" type="checkbox" checked></label>
           <label class="toggle-row"><span>Show Raw Anchor Segments</span><input id="showRawToggle" type="checkbox" checked></label>
+        </div>
+      </div>
+
+      <!-- Driver Station Tap-to-Go Panel -->
+      <div class="touch-panel hidden" id="touchPanel" data-touch-only>
+        <div class="panel-section">
+          <div class="section-head">
+            <span>NT4 Robot Connection</span>
+            <span id="touchRttReadout" style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">RTT: --</span>
+          </div>
+          <div class="field-grid">
+            <label class="field-label">
+              Robot Host or Team #
+              <input id="touchHostInput" type="text" value="localhost" placeholder="10.63.28.2 or 6328">
+            </label>
+            <label class="field-label">
+              NT4 Port
+              <input id="touchPortInput" type="number" min="1" max="65535" step="1" value="5810">
+            </label>
+          </div>
+          <div class="ws-url-preview" id="touchWsUrlPreview">ws://localhost:5810/nt/yapl-touch</div>
+          <div style="display:flex;gap:6px;">
+            <button id="touchConnectBtn" class="btn primary" type="button" style="flex:1;min-height:38px;justify-content:center;">Connect</button>
+            <button id="touchDisconnectBtn" class="btn danger" type="button" style="min-height:38px;" disabled>Disconnect</button>
+          </div>
+          <label class="toggle-row">
+            <span>Auto-Reconnect on Drop</span>
+            <input id="touchAutoReconnect" type="checkbox" checked>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span id="touchPoseFrameHead">Staged Target Pose (CENTER_RED)</span>
+            <span id="touchBoundsBadge" class="badge-ok">Ready</span>
+          </div>
+          <label class="field-label">
+            Robot Field Frame
+            <select id="touchCoordSystemSelect" aria-label="Robot field coordinate system">
+              <option value="CENTER_RED">CENTER_RED (WPILib 2027, field center)</option>
+              <option value="BLUE_WALL">BLUE_WALL (Legacy 2023-2026, Blue corner)</option>
+            </select>
+          </label>
+          <div class="field-grid three">
+            <label class="field-label">X (m)<input id="touchXInput" type="number" step="0.05" value="0.00"></label>
+            <label class="field-label">Y (m)<input id="touchYInput" type="number" step="0.05" value="0.00"></label>
+            <label class="field-label">Yaw (deg)<input id="touchYawInput" type="number" step="5" value="0"></label>
+          </div>
+          <div class="heading-presets">
+            <button class="btn" type="button" data-touch-yaw="0">0 deg</button>
+            <button class="btn" type="button" data-touch-yaw="90">90 deg</button>
+            <button class="btn" type="button" data-touch-yaw="180">180 deg</button>
+            <button class="btn" type="button" data-touch-yaw="-90">-90 deg</button>
+            <button class="btn" type="button" data-touch-yaw-delta="-15">-15 deg</button>
+            <button class="btn" type="button" data-touch-yaw-delta="15">+15 deg</button>
+          </div>
+          <label class="toggle-row">
+            <span>Preview Theta* Route from Robot</span>
+            <input id="touchPreviewRouteToggle" type="checkbox" checked>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head">
+            <span>Robot Feedback (/YAPL/TouchGoal)</span>
+          </div>
+          <div class="touch-status-grid">
+            <div class="status-tile"><span class="k">Motion State</span><span class="v" id="touchRobotState">--</span></div>
+            <div class="status-tile"><span class="k">Goal Status</span><span class="v" id="touchGoalStatus">--</span></div>
+            <div class="status-tile"><span class="k">seqNum / ack</span><span class="v" id="touchSeqReadout">0 / 0</span></div>
+            <div class="status-tile"><span class="k">cancelSeq / ack</span><span class="v" id="touchCancelSeqReadout">0 / 0</span></div>
+            <div class="status-tile"><span class="k">Live Robot Pose</span><span class="v" id="touchRobotPoseReadout">--</span></div>
+            <div class="status-tile"><span class="k">Dist to Goal</span><span class="v" id="touchDistReadout">--</span></div>
+          </div>
         </div>
       </div>
     </aside>
@@ -796,7 +1075,36 @@
     rafId: null,
     // Interaction
     drag: null, // { type: 'wp'|'heading'|'obs'|'event', id }
-    exportTab: 'yaplJson'
+    exportTab: 'yaplJson',
+    // Workspace view (Path Editor vs Driver Station Tap-to-Go)
+    workspaceView: 'editor', // 'editor' | 'touch'
+    activeEditorTab: 'path',
+    touch: {
+      host: 'localhost',
+      port: 5810,
+      autoReconnect: true,
+      flipView: false,
+      coordSystem: 'CENTER_RED',
+      coordSystemLocked: false,
+      previewRoute: true,
+      stagedPose: null,
+      sentPose: null,
+      liveRobotPose: null,
+      liveRobotPoseRaw: null,
+      robotState: '--',
+      goalStatus: '--',
+      distToGoal: null,
+      seqNum: 0,
+      cancelSeq: 0,
+      ackSeq: 0,
+      ackCancelSeq: 0,
+      remoteSeqSeen: 0,
+      remoteCancelSeqSeen: 0,
+      connState: 'disconnected',
+      reconnectDelayMs: null,
+      rttMs: null,
+      dragGesture: null
+    }
   };
 
   // DOM refs
@@ -841,30 +1149,92 @@
     return r;
   }
 
-  // Coordinate transforms (field meters -> canvas pixels). The Blue wall is on the left, so on the
-  // canvas +X points left and +Y points down.
+  // Coordinate transforms (field meters -> canvas pixels) with uniform isotropic scale so X and Y
+  // have identical px/m regardless of canvas view dimensions. In default view the Blue wall is on
+  // the left (+X points left, +Y points down). In Tap-to-Go Red DS view the canvas rotates 180 deg.
+  const FIELD_PAD = 16;
+  const FIELD_SCALE = Math.min((VIEW_W - FIELD_PAD * 2) / FIELD_W, (VIEW_H - FIELD_PAD * 2) / FIELD_H);
+  const FIELD_DRAW_W = FIELD_W * FIELD_SCALE;
+  const FIELD_DRAW_H = FIELD_H * FIELD_SCALE;
+  const FIELD_OFF_X = (VIEW_W - FIELD_DRAW_W) / 2;
+  const FIELD_OFF_Y = (VIEW_H - FIELD_DRAW_H) / 2;
+
+  function isTouchFlipped() {
+    return state.workspaceView === 'touch' && state.touch.flipView;
+  }
   function fieldToCanvas(fx, fy) {
-    const pad = 16;
-    const w = VIEW_W - pad * 2;
-    const h = VIEW_H - pad * 2;
+    if (isTouchFlipped()) {
+      return {
+        cx: FIELD_OFF_X + (0.5 + fx / FIELD_W) * FIELD_DRAW_W,
+        cy: FIELD_OFF_Y + (0.5 - fy / FIELD_H) * FIELD_DRAW_H
+      };
+    }
     return {
-      cx: pad + (0.5 - fx / FIELD_W) * w,
-      cy: pad + (0.5 + fy / FIELD_H) * h
+      cx: FIELD_OFF_X + (0.5 - fx / FIELD_W) * FIELD_DRAW_W,
+      cy: FIELD_OFF_Y + (0.5 + fy / FIELD_H) * FIELD_DRAW_H
+    };
+  }
+  function fieldRectCanvas(minX, minY, maxX, maxY) {
+    const a = fieldToCanvas(minX, minY);
+    const b = fieldToCanvas(maxX, maxY);
+    return {
+      x: Math.min(a.cx, b.cx),
+      y: Math.min(a.cy, b.cy),
+      w: Math.abs(b.cx - a.cx),
+      h: Math.abs(b.cy - a.cy)
     };
   }
   // Canvas angle (clockwise, radians) of a field heading (counterclockwise, degrees)
   function headingToCanvas(headingDeg) {
-    return Math.PI - (headingDeg * Math.PI) / 180;
+    const rad = (headingDeg * Math.PI) / 180;
+    return isTouchFlipped() ? -rad : Math.PI - rad;
   }
   function clampX(x, margin) { return clamp(x, margin - MAX_X, MAX_X - margin); }
   function clampY(y, margin) { return clamp(y, margin - MAX_Y, MAX_Y - margin); }
-  function canvasToField(cx, cy) {
-    const pad = 16;
-    const w = VIEW_W - pad * 2;
-    const h = VIEW_H - pad * 2;
+  function isPointInFieldBounds(x, y) {
+    return Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) <= MAX_X && Math.abs(y) <= MAX_Y;
+  }
+  function centerRedPointToTouchFrame(x, y) {
+    if (state.touch.coordSystem === 'BLUE_WALL') {
+      return { x: MAX_X - x, y: MAX_Y - y };
+    }
+    return { x, y };
+  }
+  function centerRedToTouchFrame(pose) {
+    if (state.touch.coordSystem === 'BLUE_WALL') {
+      return {
+        x: MAX_X - pose.x,
+        y: MAX_Y - pose.y,
+        headingDeg: wrapDeg(pose.headingDeg + 180)
+      };
+    }
+    return { x: pose.x, y: pose.y, headingDeg: wrapDeg(pose.headingDeg) };
+  }
+  function touchFrameToCenterRed(pose) {
+    // CENTER_RED <-> BLUE_WALL is an exact involution (180 deg rotation about field center).
+    return centerRedToTouchFrame(pose);
+  }
+  function getLiveRobotPoseCenterRed() {
+    if (!state.touch.liveRobotPoseRaw) return null;
+    return touchFrameToCenterRed(state.touch.liveRobotPoseRaw);
+  }
+  function canvasToFieldRaw(cx, cy) {
+    if (isTouchFlipped()) {
+      return {
+        x: ((cx - FIELD_OFF_X) / FIELD_DRAW_W - 0.5) * FIELD_W,
+        y: (0.5 - (cy - FIELD_OFF_Y) / FIELD_DRAW_H) * FIELD_H
+      };
+    }
     return {
-      x: clampX((0.5 - (cx - pad) / w) * FIELD_W, 0.25),
-      y: clampY(((cy - pad) / h - 0.5) * FIELD_H, 0.25)
+      x: (0.5 - (cx - FIELD_OFF_X) / FIELD_DRAW_W) * FIELD_W,
+      y: ((cy - FIELD_OFF_Y) / FIELD_DRAW_H - 0.5) * FIELD_H
+    };
+  }
+  function canvasToField(cx, cy) {
+    const raw = canvasToFieldRaw(cx, cy);
+    return {
+      x: clampX(raw.x, 0.25),
+      y: clampY(raw.y, 0.25)
     };
   }
 
@@ -1309,12 +1679,11 @@
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
     // Field floor
-    const tl = fieldToCanvas(MAX_X, -MAX_Y);
-    const br = fieldToCanvas(-MAX_X, MAX_Y);
-    const fw = br.cx - tl.cx;
-    const fh = br.cy - tl.cy;
+    const floorRect = fieldRectCanvas(-MAX_X, -MAX_Y, MAX_X, MAX_Y);
+    const fw = floorRect.w;
+    const fh = floorRect.h;
     ctx.fillStyle = '#252b34';
-    ctx.fillRect(tl.cx, tl.cy, fw, fh);
+    ctx.fillRect(floorRect.x, floorRect.y, fw, fh);
 
     // Optional NavGrid blocked cells
     if (state.showNavGrid) {
@@ -1322,9 +1691,8 @@
       for (let r = 0; r < GRID_ROWS; r++) {
         for (let c = 0; c < GRID_COLS; c++) {
           if (state.blockedGrid[r * GRID_COLS + c]) {
-            const p1 = fieldToCanvas(colToX(c + 0.5), rowToY(r - 0.5));
-            const p2 = fieldToCanvas(colToX(c - 0.5), rowToY(r + 0.5));
-            ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+            const cell = fieldRectCanvas(colToX(c - 0.5), rowToY(r - 0.5), colToX(c + 0.5), rowToY(r + 0.5));
+            ctx.fillRect(cell.x, cell.y, cell.w, cell.h);
           }
         }
       }
@@ -1348,7 +1716,9 @@
     const mTop = fieldToCanvas(MIDLINE_X, -MAX_Y);
     const mBot = fieldToCanvas(MIDLINE_X, MAX_Y);
     ctx.save();
-    ctx.strokeStyle = state.enforceMidline ? 'rgba(234, 179, 8, 0.65)' : 'rgba(148, 163, 184, 0.35)';
+    ctx.strokeStyle = (state.workspaceView === 'editor' && state.enforceMidline)
+      ? 'rgba(234, 179, 8, 0.65)'
+      : 'rgba(148, 163, 184, 0.35)';
     ctx.setLineDash([7, 6]);
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(mTop.cx, mTop.cy); ctx.lineTo(mBot.cx, mBot.cy); ctx.stroke();
@@ -1356,34 +1726,34 @@
 
     // Visual zones (Bumps & Trenches)
     for (const z of VISUAL_ZONES) {
-      const p1 = fieldToCanvas(z.maxX, z.minY);
-      const p2 = fieldToCanvas(z.minX, z.maxY);
+      const zr = fieldRectCanvas(z.minX, z.minY, z.maxX, z.maxY);
       ctx.fillStyle = z.color;
-      ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+      ctx.fillRect(zr.x, zr.y, zr.w, zr.h);
     }
 
     // Static obstacles (Hubs & Towers)
     for (const o of STATIC_OBSTACLES) {
-      const p1 = fieldToCanvas(o.maxX, o.minY);
-      const p2 = fieldToCanvas(o.minX, o.maxY);
+      const or = fieldRectCanvas(o.minX, o.minY, o.maxX, o.maxY);
       ctx.fillStyle = o.color;
-      ctx.fillRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+      ctx.fillRect(or.x, or.y, or.w, or.h);
       ctx.strokeStyle = 'rgba(255,255,255,0.45)';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(p1.cx, p1.cy, p2.cx - p1.cx, p2.cy - p1.cy);
+      ctx.strokeRect(or.x, or.y, or.w, or.h);
       ctx.fillStyle = '#e6edf3';
       ctx.font = '600 10px Inter, sans-serif';
       ctx.textAlign = 'center';
       const lbl = o.shortLabel !== undefined ? o.shortLabel : o.name.replace(' Pocket', '');
-      if (lbl) ctx.fillText(lbl, (p1.cx + p2.cx) / 2, (p1.cy + p2.cy) / 2 + 3);
+      if (lbl) ctx.fillText(lbl, or.x + or.w / 2, or.y + or.h / 2 + 3);
     }
 
     // Origin axes, so the direction of the numbers is visible
-    const origin = fieldToCanvas(0, 0);
+    const isBlueWallTouch = state.workspaceView === 'touch' && state.touch.coordSystem === 'BLUE_WALL';
+    const origin = isBlueWallTouch ? fieldToCanvas(MAX_X, MAX_Y) : fieldToCanvas(0, 0);
+    const axisSign = (isTouchFlipped() ? -1 : 1) * (isBlueWallTouch ? -1 : 1);
     ctx.lineWidth = 2;
     ctx.font = '700 10px monospace';
     ctx.textAlign = 'center';
-    for (const [label, dx, dy, color] of [['+X', -1, 0, '#f87171'], ['+Y', 0, 1, '#4ade80']]) {
+    for (const [label, dx, dy, color] of [['+X', -axisSign, 0, '#f87171'], ['+Y', 0, axisSign, '#4ade80']]) {
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.beginPath(); ctx.moveTo(origin.cx, origin.cy); ctx.lineTo(origin.cx + dx * 26, origin.cy + dy * 26); ctx.stroke();
@@ -1393,10 +1763,15 @@
     // Field border
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 2;
-    ctx.strokeRect(tl.cx, tl.cy, fw, fh);
+    ctx.strokeRect(floorRect.x, floorRect.y, fw, fh);
+
+    const pxPerM = fw / FIELD_W;
+    if (state.workspaceView === 'touch') {
+      drawTouchOverlay(pxPerM);
+      return;
+    }
 
     // Dynamic Opponents
-    const pxPerM = fw / FIELD_W;
     for (const obs of state.obstacles) {
       const p = fieldToCanvas(obs.x, obs.y);
       ctx.beginPath();
@@ -1559,21 +1934,45 @@
   function renderInspector() {
     document.getElementById('wpCount').textContent = String(state.waypoints.length);
     const wpList = document.getElementById('waypointList');
-    wpList.innerHTML = '';
+    wpList.replaceChildren();
+    const makeLabeledInput = (labelText, attrs, value) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'field-label';
+      lbl.textContent = labelText;
+      const inp = document.createElement('input');
+      for (const [k, v] of Object.entries(attrs)) inp.setAttribute(k, String(v));
+      inp.value = String(value);
+      lbl.appendChild(inp);
+      return lbl;
+    };
+
     state.waypoints.forEach((w, idx) => {
       const card = document.createElement('div');
       card.className = 'list-card' + (w.id === state.selectedWpId ? ' selected' : '');
-      card.innerHTML = `
-        <div class="list-card-top">
-          <span>#${idx + 1} ${idx === 0 ? '(Start)' : idx === state.waypoints.length - 1 ? '(Goal)' : '(Anchor)'}</span>
-          <button class="btn danger" data-del-wp="${w.id}" type="button" style="padding:2px 6px;font-size:11px;">Remove</button>
-        </div>
-        <div class="field-grid three">
-          <label class="field-label">X (m)<input type="number" step="0.05" data-wp-field="x" data-wp-id="${w.id}" value="${w.x.toFixed(2)}"></label>
-          <label class="field-label">Y (m)<input type="number" step="0.05" data-wp-field="y" data-wp-id="${w.id}" value="${w.y.toFixed(2)}"></label>
-          <label class="field-label">Yaw (°)<input type="number" step="5" data-wp-field="headingDeg" data-wp-id="${w.id}" value="${Math.round(w.headingDeg)}"></label>
-        </div>
-      `;
+
+      const top = document.createElement('div');
+      top.className = 'list-card-top';
+      const title = document.createElement('span');
+      const role = idx === 0 ? '(Start)' : idx === state.waypoints.length - 1 ? '(Goal)' : '(Anchor)';
+      title.textContent = `#${idx + 1} ${role}`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn danger';
+      delBtn.setAttribute('data-del-wp', String(w.id));
+      delBtn.type = 'button';
+      delBtn.style.padding = '2px 6px';
+      delBtn.style.fontSize = '11px';
+      delBtn.textContent = 'Remove';
+      top.append(title, delBtn);
+
+      const grid = document.createElement('div');
+      grid.className = 'field-grid three';
+      grid.append(
+        makeLabeledInput('X (m)', { type: 'number', step: '0.05', 'data-wp-field': 'x', 'data-wp-id': w.id }, w.x.toFixed(2)),
+        makeLabeledInput('Y (m)', { type: 'number', step: '0.05', 'data-wp-field': 'y', 'data-wp-id': w.id }, w.y.toFixed(2)),
+        makeLabeledInput('Yaw (deg)', { type: 'number', step: '5', 'data-wp-field': 'headingDeg', 'data-wp-id': w.id }, Math.round(w.headingDeg))
+      );
+
+      card.append(top, grid);
       card.addEventListener('click', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
         state.selectedWpId = w.id;
@@ -1613,52 +2012,113 @@
     // Events list (auto-sorted chronologically by resolved execution time across all 4 trigger types)
     sortEventsChronologically();
     const evList = document.getElementById('eventList');
-    evList.innerHTML = '';
+    evList.replaceChildren();
     if (!state.events.length) {
-      evList.innerHTML = '<div style="font-size:11px;color:var(--muted);">No mid-path events yet. Click + Add or use + Event mode.</div>';
+      const empty = document.createElement('div');
+      empty.style.fontSize = '11px';
+      empty.style.color = 'var(--muted)';
+      empty.textContent = 'No mid-path events yet. Click + Add or use + Event mode.';
+      evList.appendChild(empty);
     }
+    const triggerOptions = [
+      ['PROGRESS_RATIO', 'Progress Ratio (atProgress)'],
+      ['REMAINING_DISTANCE_METERS', 'Remaining Distance (atRemainingDistance)'],
+      ['ELAPSED_TIME', 'Elapsed Time (atTime)'],
+      ['POSE_RADIUS', 'Pose Radius Zone (atPose)']
+    ];
     state.events.forEach((ev, idx) => {
       const res = resolveEventTrigger(ev);
       const timeBadge = res.triggered ? `#${idx + 1} @ ${res.tSec.toFixed(2)}s` : `#${idx + 1} · Not hit`;
       const badgeColor = res.triggered ? 'var(--amber)' : 'var(--rose)';
       const meta = COMMAND_MANIFEST[ev.name];
       const metaBadge = meta ? meta.label : 'Custom command';
-      let paramHtml = '';
-      if (ev.triggerType === 'PROGRESS_RATIO') {
-        paramHtml = `<label class="field-label">Progress Ratio (${(ev.threshold * 100).toFixed(0)}%)<input type="range" min="0" max="1" step="0.01" data-ev-thresh="${ev.id}" value="${ev.threshold}"></label>`;
-      } else if (ev.triggerType === 'REMAINING_DISTANCE_METERS') {
-        paramHtml = `<label class="field-label">Remaining Distance to Goal (m)<input type="number" min="0" max="30" step="0.1" data-ev-thresh="${ev.id}" value="${Number(ev.threshold).toFixed(2)}"></label>`;
-      } else if (ev.triggerType === 'ELAPSED_TIME') {
-        paramHtml = `<label class="field-label">Elapsed Time (s)<input type="number" min="0" max="30" step="0.05" data-ev-thresh="${ev.id}" value="${Number(ev.threshold).toFixed(2)}"></label>`;
-      } else {
-        paramHtml = `<div class="field-grid three">
-          <label class="field-label">Zone X (m)<input type="number" step="0.1" data-ev-pos="x" data-ev-id="${ev.id}" value="${Number(ev.x).toFixed(2)}"></label>
-          <label class="field-label">Zone Y (m)<input type="number" step="0.1" data-ev-pos="y" data-ev-id="${ev.id}" value="${Number(ev.y).toFixed(2)}"></label>
-          <label class="field-label">Radius (m)<input type="number" min="0.15" max="3.0" step="0.05" data-ev-pos="radius" data-ev-id="${ev.id}" value="${Number(ev.radius).toFixed(2)}"></label>
-        </div>`;
-      }
+
       const card = document.createElement('div');
       card.className = 'list-card' + (ev.id === state.selectedEventId ? ' selected' : '');
-      card.innerHTML = `
-        <div class="list-card-top">
-          <span style="font-family:var(--font-mono);color:${badgeColor};font-size:11px;">${timeBadge}</span>
-          <button class="btn danger" data-del-ev="${ev.id}" type="button" style="padding:2px 6px;font-size:11px;">Remove</button>
-        </div>
-        <div style="display:flex;gap:6px;margin-bottom:5px;">
-          <input type="text" list="manifestCmds" data-ev-name="${ev.id}" value="${ev.name}" style="flex:1;padding:3px 6px;font-family:var(--font-mono);">
-        </div>
-        <label class="field-label" style="margin-bottom:5px;">
-          Trigger Type (PathEvent)
-          <select data-ev-type="${ev.id}" style="padding:3px 6px;font-size:11px;">
-            <option value="PROGRESS_RATIO" ${ev.triggerType === 'PROGRESS_RATIO' ? 'selected' : ''}>Progress Ratio (atProgress)</option>
-            <option value="REMAINING_DISTANCE_METERS" ${ev.triggerType === 'REMAINING_DISTANCE_METERS' ? 'selected' : ''}>Remaining Distance (atRemainingDistance)</option>
-            <option value="ELAPSED_TIME" ${ev.triggerType === 'ELAPSED_TIME' ? 'selected' : ''}>Elapsed Time (atTime)</option>
-            <option value="POSE_RADIUS" ${ev.triggerType === 'POSE_RADIUS' ? 'selected' : ''}>Pose Radius Zone (atPose)</option>
-          </select>
-        </label>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">${metaBadge}</div>
-        ${paramHtml}
-      `;
+
+      const top = document.createElement('div');
+      top.className = 'list-card-top';
+      const badgeSpan = document.createElement('span');
+      badgeSpan.style.fontFamily = 'var(--font-mono)';
+      badgeSpan.style.color = badgeColor;
+      badgeSpan.style.fontSize = '11px';
+      badgeSpan.textContent = timeBadge;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn danger';
+      delBtn.setAttribute('data-del-ev', String(ev.id));
+      delBtn.type = 'button';
+      delBtn.style.padding = '2px 6px';
+      delBtn.style.fontSize = '11px';
+      delBtn.textContent = 'Remove';
+      top.append(badgeSpan, delBtn);
+
+      const nameRow = document.createElement('div');
+      nameRow.style.display = 'flex';
+      nameRow.style.gap = '6px';
+      nameRow.style.marginBottom = '5px';
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.setAttribute('list', 'manifestCmds');
+      nameInput.setAttribute('data-ev-name', String(ev.id));
+      nameInput.value = String(ev.name || '');
+      nameInput.style.flex = '1';
+      nameInput.style.padding = '3px 6px';
+      nameInput.style.fontFamily = 'var(--font-mono)';
+      nameRow.appendChild(nameInput);
+
+      const typeLbl = document.createElement('label');
+      typeLbl.className = 'field-label';
+      typeLbl.style.marginBottom = '5px';
+      typeLbl.textContent = 'Trigger Type (PathEvent)';
+      const typeSel = document.createElement('select');
+      typeSel.setAttribute('data-ev-type', String(ev.id));
+      typeSel.style.padding = '3px 6px';
+      typeSel.style.fontSize = '11px';
+      for (const [optVal, optLabel] of triggerOptions) {
+        const opt = document.createElement('option');
+        opt.value = optVal;
+        opt.textContent = optLabel;
+        if (ev.triggerType === optVal) opt.selected = true;
+        typeSel.appendChild(opt);
+      }
+      typeLbl.appendChild(typeSel);
+
+      const metaDiv = document.createElement('div');
+      metaDiv.style.fontSize = '10px';
+      metaDiv.style.color = 'var(--muted)';
+      metaDiv.style.marginBottom = '5px';
+      metaDiv.textContent = metaBadge;
+
+      let paramEl;
+      if (ev.triggerType === 'PROGRESS_RATIO') {
+        paramEl = makeLabeledInput(
+          `Progress Ratio (${(ev.threshold * 100).toFixed(0)}%)`,
+          { type: 'range', min: '0', max: '1', step: '0.01', 'data-ev-thresh': ev.id },
+          ev.threshold
+        );
+      } else if (ev.triggerType === 'REMAINING_DISTANCE_METERS') {
+        paramEl = makeLabeledInput(
+          'Remaining Distance to Goal (m)',
+          { type: 'number', min: '0', max: '30', step: '0.1', 'data-ev-thresh': ev.id },
+          Number(ev.threshold).toFixed(2)
+        );
+      } else if (ev.triggerType === 'ELAPSED_TIME') {
+        paramEl = makeLabeledInput(
+          'Elapsed Time (s)',
+          { type: 'number', min: '0', max: '30', step: '0.05', 'data-ev-thresh': ev.id },
+          Number(ev.threshold).toFixed(2)
+        );
+      } else {
+        paramEl = document.createElement('div');
+        paramEl.className = 'field-grid three';
+        paramEl.append(
+          makeLabeledInput('Zone X (m)', { type: 'number', step: '0.1', 'data-ev-pos': 'x', 'data-ev-id': ev.id }, Number(ev.x).toFixed(2)),
+          makeLabeledInput('Zone Y (m)', { type: 'number', step: '0.1', 'data-ev-pos': 'y', 'data-ev-id': ev.id }, Number(ev.y).toFixed(2)),
+          makeLabeledInput('Radius (m)', { type: 'number', min: '0.15', max: '3.0', step: '0.05', 'data-ev-pos': 'radius', 'data-ev-id': ev.id }, Number(ev.radius).toFixed(2))
+        );
+      }
+
+      card.append(top, nameRow, typeLbl, metaDiv, paramEl);
       evList.appendChild(card);
     });
 
@@ -1721,19 +2181,30 @@
 
     // Dynamic obstacles list
     const obsList = document.getElementById('obstacleList');
-    obsList.innerHTML = '';
+    obsList.replaceChildren();
     if (!state.obstacles.length) {
-      obsList.innerHTML = '<div style="font-size:11px;color:var(--muted);">No dynamic opponents. Use + Opponent mode to test live Theta* detours.</div>';
+      const empty = document.createElement('div');
+      empty.style.fontSize = '11px';
+      empty.style.color = 'var(--muted)';
+      empty.textContent = 'No dynamic opponents. Use + Opponent mode to test live Theta* detours.';
+      obsList.appendChild(empty);
     }
     state.obstacles.forEach((o, idx) => {
       const card = document.createElement('div');
       card.className = 'list-card';
-      card.innerHTML = `
-        <div class="list-card-top">
-          <span>Opponent #${idx + 1} (${o.x.toFixed(2)}, ${o.y.toFixed(2)})</span>
-          <button class="btn danger" data-del-obs="${o.id}" type="button" style="padding:2px 6px;font-size:11px;">Remove</button>
-        </div>
-      `;
+      const top = document.createElement('div');
+      top.className = 'list-card-top';
+      const title = document.createElement('span');
+      title.textContent = `Opponent #${idx + 1} (${o.x.toFixed(2)}, ${o.y.toFixed(2)})`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn danger';
+      delBtn.setAttribute('data-del-obs', String(o.id));
+      delBtn.type = 'button';
+      delBtn.style.padding = '2px 6px';
+      delBtn.style.fontSize = '11px';
+      delBtn.textContent = 'Remove';
+      top.append(title, delBtn);
+      card.appendChild(top);
       obsList.appendChild(card);
     });
     obsList.querySelectorAll('[data-del-obs]').forEach(btn => {
@@ -1750,17 +2221,31 @@
   // =========================================================================
   function getCanvasPos(evt) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = VIEW_W / rect.width;
-    const scaleY = VIEW_H / rect.height;
+    const borderLeft = canvas.clientLeft || 0;
+    const borderTop = canvas.clientTop || 0;
+    const contentW = canvas.clientWidth || rect.width;
+    const contentH = canvas.clientHeight || rect.height;
+    if (!contentW || !contentH) return { cx: 0, cy: 0 };
     return {
-      cx: (evt.clientX - rect.left) * scaleX,
-      cy: (evt.clientY - rect.top) * scaleY
+      cx: ((evt.clientX - rect.left - borderLeft) / contentW) * VIEW_W,
+      cy: ((evt.clientY - rect.top - borderTop) / contentH) * VIEW_H
     };
   }
 
   canvas.addEventListener('pointerdown', (evt) => {
-    canvas.setPointerCapture(evt.pointerId);
     const { cx, cy } = getCanvasPos(evt);
+
+    if (state.workspaceView === 'touch') {
+      if (state.touch.dragGesture && state.touch.dragGesture.pointerId !== evt.pointerId) {
+        return;
+      }
+      canvas.setPointerCapture(evt.pointerId);
+      handleTouchPointerDown(cx, cy, evt.pointerId);
+      return;
+    }
+
+    canvas.setPointerCapture(evt.pointerId);
+
     const f = canvasToField(cx, cy);
 
     if (state.mode === 'waypoint') {
@@ -1840,6 +2325,13 @@
 
   canvas.addEventListener('pointermove', (evt) => {
     const { cx, cy } = getCanvasPos(evt);
+    if (state.workspaceView === 'touch') {
+      const raw = canvasToFieldRaw(cx, cy);
+      const disp = centerRedPointToTouchFrame(raw.x, raw.y);
+      coordPill.textContent = `X: ${disp.x.toFixed(2)} m · Y: ${disp.y.toFixed(2)} m (${state.touch.coordSystem})`;
+      handleTouchPointerMove(cx, cy, evt.pointerId);
+      return;
+    }
     const f = canvasToField(cx, cy);
     coordPill.textContent = `X: ${f.x.toFixed(2)} m · Y: ${f.y.toFixed(2)} m`;
     if (!state.drag) return;
@@ -1874,8 +2366,20 @@
     }
   });
 
-  canvas.addEventListener('pointerup', () => { state.drag = null; });
-  canvas.addEventListener('pointercancel', () => { state.drag = null; });
+  canvas.addEventListener('pointerup', (evt) => {
+    state.drag = null;
+    if (state.touch.dragGesture && state.touch.dragGesture.pointerId === evt.pointerId) {
+      state.touch.dragGesture = null;
+      draw();
+    }
+  });
+  canvas.addEventListener('pointercancel', (evt) => {
+    state.drag = null;
+    if (state.touch.dragGesture && state.touch.dragGesture.pointerId === evt.pointerId) {
+      state.touch.dragGesture = null;
+      draw();
+    }
+  });
 
   // =========================================================================
   // Export / Import Builders
@@ -2257,6 +2761,7 @@ ${evLines}
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const target = btn.getAttribute('data-tab');
+      state.activeEditorTab = target;
       ['path', 'events', 'robot'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
       });
@@ -2476,7 +2981,7 @@ ${evLines}
       const manifest = await readJsonFromDir(deployDirHandle, ['yapl', 'commands_manifest.json']);
       if (manifest && Array.isArray(manifest.commands)) {
         const dl = document.getElementById('manifestCmds');
-        dl.innerHTML = '';
+        dl.replaceChildren();
         for (const c of manifest.commands) {
           if (!c.name) continue;
           COMMAND_MANIFEST[c.name] = {
@@ -2501,10 +3006,12 @@ ${evLines}
   // VIEW_W x VIEW_H view onto it. Changing canvas.width resets the context, so the transform is set after.
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    const cssW = canvas.clientWidth || rect.width;
+    const cssH = canvas.clientHeight || rect.height;
+    if (!cssW || !cssH) return;
     const dpr = window.devicePixelRatio || 1;
-    const bw = Math.max(1, Math.round(rect.width * dpr));
-    const bh = Math.max(1, Math.round(rect.height * dpr));
+    const bw = Math.max(1, Math.round(cssW * dpr));
+    const bh = Math.max(1, Math.round(cssH * dpr));
     if (canvas.width !== bw || canvas.height !== bh) {
       canvas.width = bw;
       canvas.height = bh;
@@ -2522,9 +3029,987 @@ ${evLines}
   }
   watchPixelRatio();
 
-  // Boot
+  // =========================================================================
+  // Driver Station Tap-to-Go Mode + NT4 WebSocket Client
+  // =========================================================================
+  const TOUCH_HEADING_STEM_PX = 54;
+  const TOUCH_HEADING_KNOB_HIT_PX = 30;
+  const TOUCH_DRAG_THRESHOLD_PX = 16;
+
+  // Minimal MessagePack encoder/decoder for WPILib NT4 binary frames
+  const textDecoder = new TextDecoder('utf-8');
+
+  function mpPushInt(out, value) {
+    const n = BigInt(Math.trunc(value));
+    if (n >= 0n) {
+      if (n <= 0x7fn) {
+        out.push(Number(n));
+      } else if (n <= 0xffn) {
+        out.push(0xcc, Number(n));
+      } else if (n <= 0xffffn) {
+        out.push(0xcd, Number((n >> 8n) & 0xffn), Number(n & 0xffn));
+      } else if (n <= 0xffffffffn) {
+        out.push(
+          0xce,
+          Number((n >> 24n) & 0xffn),
+          Number((n >> 16n) & 0xffn),
+          Number((n >> 8n) & 0xffn),
+          Number(n & 0xffn)
+        );
+      } else {
+        out.push(0xcf);
+        for (let shift = 56n; shift >= 0n; shift -= 8n) {
+          out.push(Number((n >> shift) & 0xffn));
+        }
+      }
+    } else if (n >= -32n) {
+      out.push(Number(n & 0xffn));
+    } else if (n >= -128n) {
+      out.push(0xd0, Number(n & 0xffn));
+    } else if (n >= -32768n) {
+      out.push(0xd1, Number((n >> 8n) & 0xffn), Number(n & 0xffn));
+    } else if (n >= -2147483648n) {
+      out.push(
+        0xd2,
+        Number((n >> 24n) & 0xffn),
+        Number((n >> 16n) & 0xffn),
+        Number((n >> 8n) & 0xffn),
+        Number(n & 0xffn)
+      );
+    } else {
+      out.push(0xd3);
+      for (let shift = 56n; shift >= 0n; shift -= 8n) {
+        out.push(Number((n >> shift) & 0xffn));
+      }
+    }
+  }
+
+  function mpPushDouble(out, value) {
+    out.push(0xcb);
+    const buf = new ArrayBuffer(8);
+    new DataView(buf).setFloat64(0, value, false);
+    const bytes = new Uint8Array(buf);
+    for (let i = 0; i < 8; i++) out.push(bytes[i]);
+  }
+
+  function mpEncodeNt4Frame(topicId, timestampUs, typeId, value) {
+    const out = [0x94]; // 4-element fixarray: [topicId, timestampUs, typeId, value]
+    mpPushInt(out, topicId);
+    mpPushInt(out, timestampUs);
+    mpPushInt(out, typeId);
+    if (typeId === 1) {
+      mpPushDouble(out, Number(value));
+    } else if (typeId === 2) {
+      mpPushInt(out, value);
+    } else if (typeId === 0) {
+      out.push(value ? 0xc3 : 0xc2);
+    } else {
+      throw new Error('Unsupported NT4 outgoing typeId: ' + typeId);
+    }
+    return new Uint8Array(out);
+  }
+
+  function mpDecodeAll(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let pos = 0;
+    const readVal = () => {
+      const b = bytes[pos++];
+      if (b <= 0x7f) return b;
+      if (b >= 0xe0) return b - 256;
+      if ((b & 0xe0) === 0xa0) {
+        const len = b & 0x1f;
+        const s = textDecoder.decode(bytes.subarray(pos, pos + len));
+        pos += len;
+        return s;
+      }
+      if ((b & 0xf0) === 0x90) {
+        const len = b & 0x0f;
+        const arr = new Array(len);
+        for (let i = 0; i < len; i++) arr[i] = readVal();
+        return arr;
+      }
+      if ((b & 0xf0) === 0x80) {
+        const len = b & 0x0f;
+        const obj = Object.create(null);
+        for (let i = 0; i < len; i++) {
+          const k = readVal();
+          obj[k] = readVal();
+        }
+        return obj;
+      }
+      switch (b) {
+        case 0xc0: return null;
+        case 0xc2: return false;
+        case 0xc3: return true;
+        case 0xc4: { const n = bytes[pos++]; const v = bytes.slice(pos, pos + n); pos += n; return v; }
+        case 0xc5: { const n = view.getUint16(pos, false); pos += 2; const v = bytes.slice(pos, pos + n); pos += n; return v; }
+        case 0xc6: { const n = view.getUint32(pos, false); pos += 4; const v = bytes.slice(pos, pos + n); pos += n; return v; }
+        case 0xca: { const v = view.getFloat32(pos, false); pos += 4; return v; }
+        case 0xcb: { const v = view.getFloat64(pos, false); pos += 8; return v; }
+        case 0xcc: return bytes[pos++];
+        case 0xcd: { const v = view.getUint16(pos, false); pos += 2; return v; }
+        case 0xce: { const v = view.getUint32(pos, false); pos += 4; return v; }
+        case 0xcf: { const v = Number(view.getBigUint64(pos, false)); pos += 8; return v; }
+        case 0xd0: { const v = view.getInt8(pos); pos += 1; return v; }
+        case 0xd1: { const v = view.getInt16(pos, false); pos += 2; return v; }
+        case 0xd2: { const v = view.getInt32(pos, false); pos += 4; return v; }
+        case 0xd3: { const v = Number(view.getBigInt64(pos, false)); pos += 8; return v; }
+        case 0xd9: { const n = bytes[pos++]; const v = textDecoder.decode(bytes.subarray(pos, pos + n)); pos += n; return v; }
+        case 0xda: { const n = view.getUint16(pos, false); pos += 2; const v = textDecoder.decode(bytes.subarray(pos, pos + n)); pos += n; return v; }
+        case 0xdb: { const n = view.getUint32(pos, false); pos += 4; const v = textDecoder.decode(bytes.subarray(pos, pos + n)); pos += n; return v; }
+        case 0xdc: { const n = view.getUint16(pos, false); pos += 2; const arr = new Array(n); for (let i = 0; i < n; i++) arr[i] = readVal(); return arr; }
+        case 0xdd: { const n = view.getUint32(pos, false); pos += 4; const arr = new Array(n); for (let i = 0; i < n; i++) arr[i] = readVal(); return arr; }
+        case 0xde: { const n = view.getUint16(pos, false); pos += 2; const obj = Object.create(null); for (let i = 0; i < n; i++) { const k = readVal(); obj[k] = readVal(); } return obj; }
+        case 0xdf: { const n = view.getUint32(pos, false); pos += 4; const obj = Object.create(null); for (let i = 0; i < n; i++) { const k = readVal(); obj[k] = readVal(); } return obj; }
+        case 0xd4: pos += 2; return null;
+        case 0xd5: pos += 3; return null;
+        case 0xd6: pos += 5; return null;
+        case 0xd7: pos += 9; return null;
+        case 0xd8: pos += 17; return null;
+        case 0xc7: { const n = bytes[pos++]; pos += 1 + n; return null; }
+        case 0xc8: { const n = view.getUint16(pos, false); pos += 3 + n; return null; }
+        case 0xc9: { const n = view.getUint32(pos, false); pos += 5 + n; return null; }
+        default: throw new Error('Unknown MessagePack byte 0x' + b.toString(16));
+      }
+    };
+    const frames = [];
+    while (pos < bytes.length) {
+      frames.push(readVal());
+    }
+    return frames;
+  }
+
+  function decodePose2dStruct(rawBytes) {
+    if (!(rawBytes instanceof Uint8Array) || rawBytes.byteLength < 24) return null;
+    const view = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
+    const x = view.getFloat64(0, true);
+    const y = view.getFloat64(8, true);
+    const rad = view.getFloat64(16, true);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(rad)) return null;
+    return { x, y, headingDeg: wrapDeg(rad * 180 / Math.PI) };
+  }
+
+  function resolveRobotHost(input) {
+    const trimmed = String(input || '').trim();
+    if (!trimmed) return 'localhost';
+    if (/^\d{1,5}$/.test(trimmed)) {
+      const team = Number(trimmed);
+      if (team >= 1 && team <= 25599) {
+        const hi = Math.floor(team / 100);
+        const lo = team % 100;
+        return `10.${hi}.${lo}.2`;
+      }
+    }
+    return trimmed;
+  }
+
+  function buildNt4Url(hostInput, portInput) {
+    const host = resolveRobotHost(hostInput);
+    const port = clamp(Math.round(Number(portInput) || 5810), 1, 65535);
+    return `ws://${host}:${port}/nt/yapl-touch`;
+  }
+
+  function concatUint8Arrays(parts) {
+    let total = 0;
+    for (const p of parts) total += p.byteLength;
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const p of parts) {
+      merged.set(p, offset);
+      offset += p.byteLength;
+    }
+    return merged;
+  }
+
+  const NT4_PUB = {
+    X: 1,
+    Y: 2,
+    HEADING_DEG: 3,
+    SEQ_NUM: 4,
+    CANCEL_SEQ: 5
+  };
+
+  const RECONNECT_BASE_MS = 500;
+  const RECONNECT_MAX_MS = 15000;
+  const RECONNECT_JITTER_MS = 250;
+
+  class YaplNt4TouchClient {
+    constructor(callbacks) {
+      this.cb = callbacks;
+      this.ws = null;
+      this.manualClose = false;
+      this.reconnectTimer = null;
+      this.reconnectAttempt = 0;
+      this.pingTimer = null;
+      this.topicsById = new Map();
+      this.serverOffsetUs = 0;
+      this.hasServerOffset = false;
+      this.url = '';
+    }
+
+    nowUs() {
+      return Math.round(performance.now() * 1000);
+    }
+
+    serverNowUs() {
+      // Return 0 before RTT sync completes so the NT4 server assigns its own current timestamp
+      // rather than comparing an unsynced browser clock against robot uptime.
+      return this.hasServerOffset ? Math.max(1, Math.round(this.nowUs() + this.serverOffsetUs)) : 0;
+    }
+
+    isConnected() {
+      return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+    }
+
+    cancelReconnect() {
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
+      state.touch.reconnectDelayMs = null;
+    }
+
+    connect(url, isRetry = false) {
+      this.disconnect(false);
+      this.manualClose = false;
+      if (!isRetry) this.reconnectAttempt = 0;
+      this.url = url;
+      this.topicsById.clear();
+      this.hasServerOffset = false;
+      this.cb.onState('connecting');
+
+      let ws;
+      try {
+        ws = new WebSocket(url, ['v4.1.networktables.first.wpi.edu', 'networktables.first.wpi.edu']);
+      } catch (err) {
+        this.cb.onState('error', err.message);
+        this.scheduleReconnect();
+        return;
+      }
+      ws.binaryType = 'arraybuffer';
+      this.ws = ws;
+      let hadOpen = false;
+      let hadError = false;
+
+      ws.onopen = () => {
+        if (this.ws !== ws) return;
+        hadOpen = true;
+        this.reconnectAttempt = 0;
+        state.touch.reconnectDelayMs = null;
+        ws.send(JSON.stringify([
+          { method: 'publish', params: { name: '/YAPL/TouchGoal/x', pubuid: NT4_PUB.X, type: 'double', properties: {} } },
+          { method: 'publish', params: { name: '/YAPL/TouchGoal/y', pubuid: NT4_PUB.Y, type: 'double', properties: {} } },
+          { method: 'publish', params: { name: '/YAPL/TouchGoal/headingDeg', pubuid: NT4_PUB.HEADING_DEG, type: 'double', properties: {} } },
+          { method: 'publish', params: { name: '/YAPL/TouchGoal/seqNum', pubuid: NT4_PUB.SEQ_NUM, type: 'int', properties: {} } },
+          { method: 'publish', params: { name: '/YAPL/TouchGoal/cancelSeq', pubuid: NT4_PUB.CANCEL_SEQ, type: 'int', properties: {} } },
+          { method: 'subscribe', params: { topics: ['/YAPL/'], subuid: 1, options: { prefix: true, periodic: 0.05 } } }
+        ]));
+        this.sendRttPing();
+        this.pingTimer = setInterval(() => this.sendRttPing(), 2500);
+        this.cb.onState('connected');
+      };
+
+      ws.onmessage = (evt) => {
+        if (this.ws !== ws) return;
+        if (typeof evt.data === 'string') {
+          try {
+            const msgs = JSON.parse(evt.data);
+            if (!Array.isArray(msgs)) return;
+            for (const m of msgs) {
+              if (m.method === 'announce' && m.params) {
+                this.topicsById.set(m.params.id, { name: m.params.name, type: m.params.type });
+              } else if (m.method === 'unannounce' && m.params) {
+                this.topicsById.delete(m.params.id);
+              }
+            }
+          } catch (_) {
+            // Ignore malformed JSON control frames
+          }
+          return;
+        }
+        if (evt.data instanceof ArrayBuffer) {
+          try {
+            const frames = mpDecodeAll(new Uint8Array(evt.data));
+            for (const frame of frames) {
+              if (!Array.isArray(frame) || frame.length < 4) continue;
+              const [topicId, serverTsUs, typeId, value] = frame;
+              if (topicId === -1 && typeId === 2) {
+                const nowUs = this.nowUs();
+                const rttUs = Math.max(0, nowUs - Number(value));
+                this.serverOffsetUs = Number(serverTsUs) - (nowUs - rttUs / 2);
+                this.hasServerOffset = true;
+                this.cb.onRtt(rttUs / 1000);
+                continue;
+              }
+              const meta = this.topicsById.get(topicId);
+              if (meta) {
+                this.cb.onValue(meta.name, meta.type, typeId, value);
+              }
+            }
+          } catch (_) {
+            // Ignore malformed binary frames
+          }
+        }
+      };
+
+      ws.onerror = () => {
+        if (this.ws !== ws) return;
+        hadError = true;
+        this.cb.onState('error');
+      };
+
+      ws.onclose = () => {
+        if (this.ws !== ws) return;
+        this.ws = null;
+        if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
+        this.cb.onState(!this.manualClose && (hadError || !hadOpen) ? 'error' : 'disconnected');
+        if (!this.manualClose) this.scheduleReconnect();
+      };
+    }
+
+    disconnect(isManual = true) {
+      if (isManual) {
+        this.manualClose = true;
+        this.reconnectAttempt = 0;
+      }
+      this.cancelReconnect();
+      if (this.pingTimer) { clearInterval(this.pingTimer); this.pingTimer = null; }
+      if (this.ws) {
+        const old = this.ws;
+        this.ws = null;
+        try { old.close(); } catch (_) {}
+      }
+      if (isManual) this.cb.onState('disconnected');
+    }
+
+    scheduleReconnect() {
+      if (!state.touch.autoReconnect || this.manualClose || !this.url) return;
+      this.cancelReconnect();
+      const expDelay = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * Math.pow(2, this.reconnectAttempt));
+      const delayMs = Math.round(expDelay + Math.random() * RECONNECT_JITTER_MS);
+      this.reconnectAttempt = Math.min(this.reconnectAttempt + 1, 10);
+      state.touch.reconnectDelayMs = delayMs;
+      updateTouchUi();
+      this.reconnectTimer = setTimeout(() => {
+        this.reconnectTimer = null;
+        state.touch.reconnectDelayMs = null;
+        if (!this.manualClose && state.touch.autoReconnect) {
+          this.connect(this.url, true);
+        }
+      }, delayMs);
+    }
+
+    sendRttPing() {
+      if (!this.isConnected()) return;
+      this.ws.send(mpEncodeNt4Frame(-1, 0, 2, this.nowUs()));
+    }
+
+    sendGoal(xMeters, yMeters, headingDeg, seqNum) {
+      if (!this.isConnected()) return false;
+      const ts = this.serverNowUs();
+      const seqTs = ts === 0 ? 0 : ts + 1;
+      // Pack pose coordinates strictly before seqNum in one atomic binary message.
+      const packet = concatUint8Arrays([
+        mpEncodeNt4Frame(NT4_PUB.X, ts, 1, xMeters),
+        mpEncodeNt4Frame(NT4_PUB.Y, ts, 1, yMeters),
+        mpEncodeNt4Frame(NT4_PUB.HEADING_DEG, ts, 1, headingDeg),
+        mpEncodeNt4Frame(NT4_PUB.SEQ_NUM, seqTs, 2, seqNum)
+      ]);
+      this.ws.send(packet);
+      return true;
+    }
+
+    sendCancel(cancelSeq) {
+      if (!this.isConnected()) return false;
+      const ts = this.serverNowUs();
+      this.ws.send(mpEncodeNt4Frame(NT4_PUB.CANCEL_SEQ, ts, 2, cancelSeq));
+      return true;
+    }
+  }
+
+  const nt4Client = new YaplNt4TouchClient({
+    onState: (connState) => {
+      state.touch.connState = connState;
+      if (connState !== 'connected') {
+        state.touch.rttMs = null;
+        if (connState === 'disconnected' || connState === 'error') {
+          state.touch.robotState = '--';
+          state.touch.distToGoal = null;
+          state.touch.liveRobotPoseRaw = null;
+          state.touch.liveRobotPose = null;
+          if (state.workspaceView === 'touch') draw();
+        }
+      }
+      updateTouchUi();
+    },
+    onRtt: (rttMs) => {
+      state.touch.rttMs = rttMs;
+      document.getElementById('touchRttReadout').textContent = `RTT: ${rttMs.toFixed(1)} ms`;
+    },
+    onValue: (name, typeName, typeId, value) => {
+      if (name === '/YAPL/CurrentPose' && (typeId === 5 || typeName === 'struct:Pose2d')) {
+        const pose = decodePose2dStruct(value);
+        if (pose) {
+          state.touch.liveRobotPoseRaw = pose;
+          state.touch.liveRobotPose = getLiveRobotPoseCenterRed();
+          updateTouchUi();
+          if (state.workspaceView === 'touch') draw();
+        }
+      } else if (name === '/YAPL/State' && typeof value === 'string') {
+        state.touch.robotState = value;
+        updateTouchUi();
+      } else if (name === '/YAPL/DistanceToGoalMeters' && typeof value === 'number') {
+        state.touch.distToGoal = value;
+        updateTouchUi();
+      } else if (name === '/YAPL/TouchGoal/status' && typeof value === 'string') {
+        state.touch.goalStatus = value;
+        updateTouchUi();
+      } else if (name === '/YAPL/TouchGoal/coordinateSystem' && typeof value === 'string') {
+        if ((value === 'CENTER_RED' || value === 'BLUE_WALL') && !state.touch.coordSystemLocked) {
+          setTouchCoordSystem(value, false);
+        }
+      } else if (name === '/YAPL/TouchGoal/ackSeq' && typeof value === 'number') {
+        state.touch.ackSeq = value;
+        state.touch.remoteSeqSeen = Math.max(state.touch.remoteSeqSeen, value);
+        updateTouchUi();
+      } else if (name === '/YAPL/TouchGoal/ackCancelSeq' && typeof value === 'number') {
+        state.touch.ackCancelSeq = value;
+        state.touch.remoteCancelSeqSeen = Math.max(state.touch.remoteCancelSeqSeen, value);
+        updateTouchUi();
+      } else if (name === '/YAPL/TouchGoal/seqNum' && typeof value === 'number') {
+        state.touch.remoteSeqSeen = Math.max(state.touch.remoteSeqSeen, value);
+      } else if (name === '/YAPL/TouchGoal/cancelSeq' && typeof value === 'number') {
+        state.touch.remoteCancelSeqSeen = Math.max(state.touch.remoteCancelSeqSeen, value);
+      }
+    }
+  });
+
+  function setTouchCoordSystem(frame, userLocked = true) {
+    const normalized = frame === 'BLUE_WALL' ? 'BLUE_WALL' : 'CENTER_RED';
+    if (userLocked) state.touch.coordSystemLocked = true;
+    const changed = state.touch.coordSystem !== normalized;
+    state.touch.coordSystem = normalized;
+    state.touch.liveRobotPose = getLiveRobotPoseCenterRed();
+    const sel = document.getElementById('touchCoordSystemSelect');
+    if (sel && sel.value !== normalized) sel.value = normalized;
+    updateTouchUi();
+    if (changed && state.workspaceView === 'touch') draw();
+  }
+
+  function getTouchHeadingKnobCanvasPos(pose) {
+    const p = fieldToCanvas(pose.x, pose.y);
+    const rad = headingToCanvas(pose.headingDeg);
+    return {
+      px: p.cx,
+      py: p.cy,
+      hx: p.cx + Math.cos(rad) * TOUCH_HEADING_STEM_PX,
+      hy: p.cy + Math.sin(rad) * TOUCH_HEADING_STEM_PX
+    };
+  }
+
+  function handleTouchPointerDown(cx, cy, pointerId) {
+    const t = state.touch;
+    if (t.stagedPose) {
+      const k = getTouchHeadingKnobCanvasPos(t.stagedPose);
+      if (Math.hypot(cx - k.hx, cy - k.hy) <= TOUCH_HEADING_KNOB_HIT_PX) {
+        t.dragGesture = { mode: 'heading', pointerId, startCx: cx, startCy: cy, draggingHeading: true };
+        draw();
+        return;
+      }
+    }
+
+    const raw = canvasToFieldRaw(cx, cy);
+    const clampedX = clamp(raw.x, -MAX_X, MAX_X);
+    const clampedY = clamp(raw.y, -MAX_Y, MAX_Y);
+    let defaultHeading = t.stagedPose ? t.stagedPose.headingDeg : 0;
+    if (!t.stagedPose && t.liveRobotPose) {
+      const dx = clampedX - t.liveRobotPose.x;
+      const dy = clampedY - t.liveRobotPose.y;
+      if (Math.hypot(dx, dy) > 0.25) {
+        defaultHeading = Math.round(Math.atan2(dy, dx) * 180 / Math.PI);
+      }
+    }
+    t.stagedPose = {
+      x: Number(clampedX.toFixed(2)),
+      y: Number(clampedY.toFixed(2)),
+      headingDeg: wrapDeg(defaultHeading)
+    };
+    t.dragGesture = { mode: 'placeOrHeading', pointerId, startCx: cx, startCy: cy, draggingHeading: false };
+    updateTouchUi();
+    draw();
+  }
+
+  function handleTouchPointerMove(cx, cy, pointerId) {
+    const t = state.touch;
+    if (!t.dragGesture || !t.stagedPose || t.dragGesture.pointerId !== pointerId) return;
+    if (t.dragGesture.mode === 'placeOrHeading' && !t.dragGesture.draggingHeading) {
+      if (Math.hypot(cx - t.dragGesture.startCx, cy - t.dragGesture.startCy) < TOUCH_DRAG_THRESHOLD_PX) {
+        return;
+      }
+      t.dragGesture.draggingHeading = true;
+    }
+    const raw = canvasToFieldRaw(cx, cy);
+    const dx = raw.x - t.stagedPose.x;
+    const dy = raw.y - t.stagedPose.y;
+    if (Math.hypot(dx, dy) > 0.05) {
+      t.stagedPose.headingDeg = Math.round(Math.atan2(dy, dx) * 180 / Math.PI);
+      updateTouchUi();
+      draw();
+    }
+  }
+
+  function drawTouchRobotOutline(pose, pxPerM, opts) {
+    const p = fieldToCanvas(pose.x, pose.y);
+    const rLen = state.robot.len * pxPerM;
+    const rWid = state.robot.wid * pxPerM;
+    ctx.save();
+    ctx.translate(p.cx, p.cy);
+    ctx.rotate(headingToCanvas(pose.headingDeg));
+    if (opts.dashed) ctx.setLineDash([6, 4]);
+    ctx.fillStyle = opts.fill;
+    ctx.strokeStyle = opts.stroke;
+    ctx.lineWidth = opts.lineWidth || 2.5;
+    ctx.fillRect(-rLen / 2, -rWid / 2, rLen, rWid);
+    ctx.strokeRect(-rLen / 2, -rWid / 2, rLen, rWid);
+    ctx.setLineDash([]);
+    ctx.fillStyle = opts.chevron || '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(rLen * 0.38, 0);
+    ctx.lineTo(rLen * 0.08, -7);
+    ctx.lineTo(rLen * 0.08, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    if (opts.label) {
+      ctx.fillStyle = opts.labelColor || '#e6edf3';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.label, p.cx, p.cy - rWid / 2 - 7);
+    }
+  }
+
+  function drawTouchOverlay(pxPerM) {
+    const t = state.touch;
+
+    // Preview Theta* route from live robot pose to staged pose
+    if (t.previewRoute && t.liveRobotPose && t.stagedPose && isPointInFieldBounds(t.stagedPose.x, t.stagedPose.y)) {
+      const previewPts = runThetaStar(t.liveRobotPose, t.stagedPose);
+      if (previewPts.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        previewPts.forEach((pt, idx) => {
+          const cp = fieldToCanvas(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(cp.cx, cp.cy); else ctx.lineTo(cp.cx, cp.cy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Live Robot Pose (from NT4 /YAPL/CurrentPose)
+    if (t.liveRobotPose) {
+      drawTouchRobotOutline(t.liveRobotPose, pxPerM, {
+        fill: 'rgba(56, 189, 248, 0.28)',
+        stroke: '#38bdf8',
+        lineWidth: 2.5,
+        chevron: '#e0f2fe',
+        label: 'ROBOT',
+        labelColor: '#7dd3fc'
+      });
+    }
+
+    // Last Sent Goal marker
+    if (t.sentPose) {
+      const sp = fieldToCanvas(t.sentPose.x, t.sentPose.y);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sp.cx, sp.cy, 22, 0, Math.PI * 2);
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#86efac';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`SENT #${t.sentPose.seqNum}`, sp.cx, sp.cy + 34);
+    }
+
+    // Staged Tap-to-Go Target + Large Touch Heading Handle
+    if (t.stagedPose) {
+      const pose = t.stagedPose;
+      const inBounds = isPointInFieldBounds(pose.x, pose.y);
+      const clipHit = inBounds ? checkFootprintClip(pose, false) : 'Out of Bounds';
+      const accent = !inBounds ? '#f43f5e' : (clipHit ? '#f59e0b' : '#22c55e');
+
+      drawTouchRobotOutline(pose, pxPerM, {
+        fill: !inBounds ? 'rgba(244, 63, 94, 0.24)' : (clipHit ? 'rgba(245, 158, 11, 0.22)' : 'rgba(34, 197, 94, 0.24)'),
+        stroke: accent,
+        lineWidth: 2.5,
+        dashed: true,
+        chevron: '#ffffff'
+      });
+
+      const k = getTouchHeadingKnobCanvasPos(pose);
+
+      // Outer touch ring
+      ctx.beginPath();
+      ctx.arc(k.px, k.py, 17, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(13, 17, 23, 0.55)';
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Heading stem
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(k.px, k.py);
+      ctx.lineTo(k.hx, k.hy);
+      ctx.stroke();
+
+      // Large touch-friendly heading grab knob
+      const draggingH = Boolean(t.dragGesture && t.dragGesture.draggingHeading);
+      if (draggingH) {
+        ctx.beginPath();
+        ctx.arc(k.hx, k.hy, 20, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(k.hx, k.hy, 11, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.strokeStyle = '#0d1117';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Center dot
+      ctx.beginPath();
+      ctx.arc(k.px, k.py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Heading degree badge near knob (displayed in selected coordinate frame)
+      const rad = headingToCanvas(pose.headingDeg);
+      const lx = k.hx + Math.cos(rad) * 24;
+      const ly = k.hy + Math.sin(rad) * 24;
+      const dispHeading = Math.round(centerRedToTouchFrame(pose).headingDeg);
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '700 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${dispHeading} deg`, lx, ly + 4);
+    }
+  }
+
+  function updateTouchUi() {
+    const t = state.touch;
+    const url = buildNt4Url(t.host, t.port);
+    document.getElementById('touchWsUrlPreview').textContent = url;
+    document.getElementById('touchPoseFrameHead').textContent = `Staged Target Pose (${t.coordSystem})`;
+
+    const badge = document.getElementById('touchConnBadge');
+    const badgeText = document.getElementById('touchConnBadgeText');
+    const retrySec = t.reconnectDelayMs !== null ? ` (retry ${(t.reconnectDelayMs / 1000).toFixed(1)}s)` : '';
+    const labels = {
+      disconnected: 'Disconnected' + retrySec,
+      connecting: 'Connecting...',
+      connected: 'NT4 Connected',
+      error: 'Connection Error' + retrySec
+    };
+    badge.className = 'conn-pill ' + (t.connState === 'disconnected' ? '' : t.connState);
+    badgeText.textContent = labels[t.connState] || t.connState;
+
+    const connected = t.connState === 'connected';
+    const reconnecting = t.connState === 'connecting' || t.reconnectDelayMs !== null;
+    const quickBtn = document.getElementById('touchQuickConnectBtn');
+    quickBtn.textContent = connected ? 'Disconnect' : (reconnecting ? 'Cancel Connect' : 'Connect NT4');
+    quickBtn.className = 'btn ' + (connected ? 'danger' : 'primary');
+
+    document.getElementById('touchConnectBtn').disabled = connected;
+    document.getElementById('touchDisconnectBtn').disabled = t.connState === 'disconnected' && !reconnecting;
+
+    if (t.rttMs === null) {
+      document.getElementById('touchRttReadout').textContent = 'RTT: --';
+    }
+
+    const poseMain = document.getElementById('touchPoseMain');
+    const poseSub = document.getElementById('touchPoseSub');
+    const boundsBadge = document.getElementById('touchBoundsBadge');
+    const sendBtn = document.getElementById('touchSendBtn');
+    const cancelBtn = document.getElementById('touchCancelBtn');
+
+    let validTarget = false;
+    if (t.stagedPose) {
+      const { x, y, headingDeg } = t.stagedPose;
+      const inBounds = isPointInFieldBounds(x, y);
+      const clipHit = inBounds ? checkFootprintClip(t.stagedPose, false) : null;
+      validTarget = inBounds && Number.isFinite(headingDeg);
+      const disp = centerRedToTouchFrame(t.stagedPose);
+
+      if (document.activeElement !== document.getElementById('touchXInput')) {
+        document.getElementById('touchXInput').value = disp.x.toFixed(2);
+      }
+      if (document.activeElement !== document.getElementById('touchYInput')) {
+        document.getElementById('touchYInput').value = disp.y.toFixed(2);
+      }
+      if (document.activeElement !== document.getElementById('touchYawInput')) {
+        document.getElementById('touchYawInput').value = String(Math.round(disp.headingDeg));
+      }
+
+      poseMain.textContent = `Target (${t.coordSystem}): X ${disp.x.toFixed(2)} m · Y ${disp.y.toFixed(2)} m · Yaw ${Math.round(disp.headingDeg)} deg`;
+      if (!inBounds) {
+        poseSub.textContent = 'Target is outside field bounds and cannot be sent.';
+        boundsBadge.textContent = 'Out of Bounds';
+        boundsBadge.className = 'badge-warn';
+      } else if (clipHit) {
+        poseSub.textContent = `Warning: bumper overlaps ${clipHit} (robot pathfinder will snap or reject).`;
+        boundsBadge.textContent = 'Clips ' + clipHit;
+        boundsBadge.className = 'badge-warn';
+      } else {
+        poseSub.textContent = connected
+          ? 'Press SEND GOAL to drive robot, or drag yellow knob to adjust heading.'
+          : 'Connect to NT4 robot server to enable Send Goal / Cancel.';
+        boundsBadge.textContent = 'In Bounds';
+        boundsBadge.className = 'badge-ok';
+      }
+    } else {
+      poseMain.textContent = 'Tap field to stage a target pose';
+      poseSub.textContent = 'Tap to place · Drag to aim heading · Robot will not move until you press Send Goal';
+      boundsBadge.textContent = 'No Target';
+      boundsBadge.className = '';
+    }
+
+    sendBtn.disabled = !(connected && validTarget);
+    cancelBtn.disabled = !connected;
+
+    document.getElementById('touchRobotState').textContent = t.robotState;
+    document.getElementById('touchGoalStatus').textContent = t.goalStatus;
+    document.getElementById('touchSeqReadout').textContent = `${t.seqNum} / ${t.ackSeq}`;
+    document.getElementById('touchCancelSeqReadout').textContent = `${t.cancelSeq} / ${t.ackCancelSeq}`;
+    document.getElementById('touchRobotPoseReadout').textContent = t.liveRobotPoseRaw
+      ? `${t.liveRobotPoseRaw.x.toFixed(2)}, ${t.liveRobotPoseRaw.y.toFixed(2)} @ ${Math.round(t.liveRobotPoseRaw.headingDeg)}d`
+      : '--';
+    document.getElementById('touchDistReadout').textContent =
+      t.distToGoal !== null && Number.isFinite(t.distToGoal) ? `${t.distToGoal.toFixed(2)} m` : '--';
+  }
+
+  function setWorkspaceView(view) {
+    state.workspaceView = view === 'touch' ? 'touch' : 'editor';
+    const isTouch = state.workspaceView === 'touch';
+    if (isTouch) stopPlayback();
+
+    document.getElementById('viewEditorBtn').classList.toggle('active', !isTouch);
+    document.getElementById('viewEditorBtn').setAttribute('aria-selected', String(!isTouch));
+    document.getElementById('viewTouchBtn').classList.toggle('active', isTouch);
+    document.getElementById('viewTouchBtn').setAttribute('aria-selected', String(isTouch));
+
+    document.getElementById('brandSub').textContent = isTouch
+      ? 'Driver Station Tap-to-Go · NT4 /YAPL/TouchGoal'
+      : 'FRC 2026/2027 REBUILT · Theta* Path Editor';
+
+    document.querySelectorAll('[data-editor-only]').forEach(el => el.classList.toggle('hidden', isTouch));
+    document.querySelectorAll('[data-touch-only]').forEach(el => el.classList.toggle('hidden', !isTouch));
+    document.querySelectorAll('[data-editor-tab]').forEach(el => {
+      if (isTouch) {
+        el.classList.add('hidden');
+      } else {
+        el.classList.toggle('hidden', el.id !== 'tab-' + state.activeEditorTab);
+      }
+    });
+
+    if (isTouch) {
+      canvasHint.textContent = 'Tap anywhere on the field to stage a pose. Drag while pressing or drag the yellow knob to aim heading.';
+      buildNavGrid();
+      updateTouchUi();
+    } else {
+      setMode(state.mode);
+    }
+    resizeCanvas();
+  }
+
+  document.getElementById('viewEditorBtn').addEventListener('click', () => setWorkspaceView('editor'));
+  document.getElementById('viewTouchBtn').addEventListener('click', () => setWorkspaceView('touch'));
+
+  document.getElementById('touchFlipViewBtn').addEventListener('click', () => {
+    state.touch.flipView = !state.touch.flipView;
+    const btn = document.getElementById('touchFlipViewBtn');
+    btn.textContent = state.touch.flipView ? 'DS View: Red Left' : 'DS View: Blue Left';
+    btn.className = 'btn ' + (state.touch.flipView ? 'red-active' : 'blue-active');
+    draw();
+  });
+
+  document.getElementById('touchHostInput').addEventListener('input', (e) => {
+    state.touch.host = e.target.value;
+    updateTouchUi();
+  });
+  document.getElementById('touchPortInput').addEventListener('input', (e) => {
+    state.touch.port = Number(e.target.value) || 5810;
+    updateTouchUi();
+  });
+  document.getElementById('touchAutoReconnect').addEventListener('change', (e) => {
+    state.touch.autoReconnect = e.target.checked;
+    if (!state.touch.autoReconnect) {
+      nt4Client.cancelReconnect();
+      updateTouchUi();
+    }
+  });
+  document.getElementById('touchCoordSystemSelect').addEventListener('change', (e) => {
+    setTouchCoordSystem(e.target.value, true);
+  });
+  document.getElementById('touchPreviewRouteToggle').addEventListener('change', (e) => {
+    state.touch.previewRoute = e.target.checked;
+    draw();
+  });
+
+  function connectTouchNt4() {
+    const url = buildNt4Url(state.touch.host, state.touch.port);
+    nt4Client.connect(url, false);
+    showToast('Connecting to ' + url);
+  }
+
+  document.getElementById('touchConnectBtn').addEventListener('click', connectTouchNt4);
+  document.getElementById('touchDisconnectBtn').addEventListener('click', () => {
+    nt4Client.disconnect(true);
+    showToast('Disconnected from NT4');
+  });
+  document.getElementById('touchQuickConnectBtn').addEventListener('click', () => {
+    if (state.touch.connState === 'connected' || state.touch.connState === 'connecting' || state.touch.reconnectDelayMs !== null) {
+      nt4Client.disconnect(true);
+      showToast('Disconnected from NT4');
+    } else {
+      connectTouchNt4();
+    }
+  });
+
+  ['touchXInput', 'touchYInput', 'touchYawInput'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      const x = Number(document.getElementById('touchXInput').value);
+      const y = Number(document.getElementById('touchYInput').value);
+      const yaw = Number(document.getElementById('touchYawInput').value);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(yaw)) return;
+      const centerRed = touchFrameToCenterRed({ x, y, headingDeg: yaw });
+      state.touch.stagedPose = {
+        x: Number(centerRed.x.toFixed(3)),
+        y: Number(centerRed.y.toFixed(3)),
+        headingDeg: wrapDeg(centerRed.headingDeg)
+      };
+      updateTouchUi();
+      draw();
+    });
+  });
+
+  document.querySelectorAll('[data-touch-yaw]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state.touch.stagedPose) {
+        state.touch.stagedPose = { x: 0, y: 0, headingDeg: 0 };
+      }
+      const frameHeading = wrapDeg(Number(btn.getAttribute('data-touch-yaw')));
+      state.touch.stagedPose.headingDeg = state.touch.coordSystem === 'BLUE_WALL'
+        ? wrapDeg(frameHeading + 180)
+        : frameHeading;
+      updateTouchUi();
+      draw();
+    });
+  });
+
+  document.querySelectorAll('[data-touch-yaw-delta]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state.touch.stagedPose) {
+        state.touch.stagedPose = { x: 0, y: 0, headingDeg: 0 };
+      }
+      const delta = Number(btn.getAttribute('data-touch-yaw-delta'));
+      state.touch.stagedPose.headingDeg = wrapDeg(state.touch.stagedPose.headingDeg + delta);
+      updateTouchUi();
+      draw();
+    });
+  });
+
+  function sendStagedTouchGoal() {
+    const t = state.touch;
+    if (!nt4Client.isConnected()) {
+      showToast('Not connected to NT4 server');
+      return;
+    }
+    if (!t.stagedPose || !isPointInFieldBounds(t.stagedPose.x, t.stagedPose.y)) {
+      showToast('Target pose is outside field bounds');
+      return;
+    }
+    const nextSeq = Math.max(t.seqNum, t.remoteSeqSeen) + 1;
+    const out = centerRedToTouchFrame(t.stagedPose);
+    const ok = nt4Client.sendGoal(
+      Number(out.x.toFixed(4)),
+      Number(out.y.toFixed(4)),
+      Number(out.headingDeg.toFixed(2)),
+      nextSeq
+    );
+    if (ok) {
+      t.seqNum = nextSeq;
+      t.sentPose = { ...t.stagedPose, seqNum: nextSeq };
+      updateTouchUi();
+      draw();
+      showToast(`Sent Goal #${nextSeq} (${t.coordSystem}): (${out.x.toFixed(2)}, ${out.y.toFixed(2)}) @ ${Math.round(out.headingDeg)} deg`);
+    }
+  }
+
+  function sendTouchCancel() {
+    const t = state.touch;
+    if (!nt4Client.isConnected()) {
+      showToast('Not connected to NT4 server');
+      return;
+    }
+    const nextCancel = Math.max(t.cancelSeq, t.remoteCancelSeqSeen) + 1;
+    const ok = nt4Client.sendCancel(nextCancel);
+    if (ok) {
+      t.cancelSeq = nextCancel;
+      t.sentPose = null;
+      updateTouchUi();
+      draw();
+      showToast(`Sent Cancel #${nextCancel}`);
+    }
+  }
+
+  document.getElementById('touchSendBtn').addEventListener('click', sendStagedTouchGoal);
+  document.getElementById('touchCancelBtn').addEventListener('click', sendTouchCancel);
+
+  window.addEventListener('keydown', (e) => {
+    if (state.workspaceView === 'touch' && e.key === 'Escape' && nt4Client.isConnected()) {
+      sendTouchCancel();
+    }
+  });
+
+  // Boot (supports ?mode=touch&robot=<host>&port=5810&frame=CENTER_RED|BLUE_WALL)
   loadPreset('auto2pass');
-  resizeCanvas();
+  const bootParams = new URLSearchParams(window.location.search);
+  if (bootParams.has('robot')) {
+    state.touch.host = bootParams.get('robot');
+    document.getElementById('touchHostInput').value = state.touch.host;
+  }
+  if (bootParams.has('port')) {
+    const p = Number(bootParams.get('port'));
+    if (Number.isFinite(p) && p >= 1 && p <= 65535) {
+      state.touch.port = Math.round(p);
+      document.getElementById('touchPortInput').value = String(state.touch.port);
+    }
+  }
+  if (bootParams.has('frame')) {
+    const f = String(bootParams.get('frame')).toUpperCase();
+    if (f === 'CENTER_RED' || f === 'BLUE_WALL') {
+      setTouchCoordSystem(f, true);
+    }
+  }
+  if (bootParams.get('mode') === 'touch') {
+    setWorkspaceView('touch');
+  } else {
+    updateTouchUi();
+    resizeCanvas();
+  }
 })();
 </script>
 </body>

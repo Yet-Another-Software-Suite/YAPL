@@ -72,6 +72,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#clearRotationOverride()" tabindex="0">clearRotationOverride()</a></li>
 <li><a href="#setDynamicObstacles(java.util.List)" tabindex="0">setDynamicObstacles(List)</a></li>
 <li><a href="#startPathfindToPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" tabindex="0">startPathfindToPose(Pose2d, ChassisVelocities, Pose2d, MotionConstraints)</a></li>
+<li><a href="#startPathfindToFieldPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" tabindex="0">startPathfindToFieldPose(Pose2d, ChassisVelocities, Pose2d, MotionConstraints)</a></li>
 <li><a href="#startDriveToPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" tabindex="0">startDriveToPose(Pose2d, Pose2d, MotionConstraints)</a></li>
 <li><a href="#startFollowTrajectory(org.wpilib.math.geometry.Pose2d,yapl.core.trajectory.TrajectorySource,yapl.core.MotionConstraints)" tabindex="0">startFollowTrajectory(Pose2d, TrajectorySource, MotionConstraints)</a></li>
 <li><a href="#cancel()" tabindex="0">cancel()</a></li>
@@ -195,37 +196,45 @@ use the same <a href="FieldCoordinateSystem.html" title="enum class in yapl.core
  <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startPathfindToPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">startPathfindToPose</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startPathfindToFieldPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">startPathfindToFieldPose</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
+ org.wpilib.math.kinematics.ChassisVelocities&nbsp;currentFieldSpeeds,
+ org.wpilib.math.geometry.Pose2d&nbsp;fieldGoal,
+ <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Plans a path to an exact field-frame pose without alliance flipping and starts following it.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#startPathfindToPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">startPathfindToPose</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
  org.wpilib.math.kinematics.ChassisVelocities&nbsp;currentFieldSpeeds,
  org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Plans a path and starts following it.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.wpilib.math.kinematics.ChassisVelocities</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(org.wpilib.math.geometry.Pose2d,double)" class="member-name-link">update</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.wpilib.math.kinematics.ChassisVelocities</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(org.wpilib.math.geometry.Pose2d,double)" class="member-name-link">update</a><wbr>(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
  double&nbsp;dtSeconds)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateTelemetry()" class="member-name-link">updateTelemetry</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateTelemetry()" class="member-name-link">updateTelemetry</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Publishes telemetry to NT4 / <code>DataLog</code> and applies live-tuned <a href="MotionConstraints.html" title="class in yapl.core"><code>MotionConstraints</code></a>
 when verbosity is <a href="telemetry/TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#warmup()" class="member-name-link">warmup</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.html" title="class in yapl.core">MotionController</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withTelemetry(java.lang.String,yapl.core.telemetry.TelemetryVerbosity)" class="member-name-link">withTelemetry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tableName,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#warmup()" class="member-name-link">warmup</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.html" title="class in yapl.core">MotionController</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withTelemetry(java.lang.String,yapl.core.telemetry.TelemetryVerbosity)" class="member-name-link">withTelemetry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tableName,
  <a href="telemetry/TelemetryVerbosity.html" title="enum class in yapl.core.telemetry">TelemetryVerbosity</a>&nbsp;verbosity)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Configures YAMS-style NT4 telemetry publishing (and live tuning at <a href="telemetry/TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a>).</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.html" title="class in yapl.core">MotionController</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withTelemetry(java.lang.String,yapl.core.telemetry.TelemetryVerbosity,org.wpilib.datalog.DataLog)" class="member-name-link">withTelemetry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tableName,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="MotionController.html" title="class in yapl.core">MotionController</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withTelemetry(java.lang.String,yapl.core.telemetry.TelemetryVerbosity,org.wpilib.datalog.DataLog)" class="member-name-link">withTelemetry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tableName,
  <a href="telemetry/TelemetryVerbosity.html" title="enum class in yapl.core.telemetry">TelemetryVerbosity</a>&nbsp;verbosity,
  org.wpilib.datalog.DataLog&nbsp;dataLog)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Configures YAMS-style NT4 + WPILib <code>DataLog</code> telemetry publishing (and live tuning at
 <a href="telemetry/TelemetryVerbosity.html#HIGH"><code>TelemetryVerbosity.HIGH</code></a>).</div>
 </div>
@@ -355,6 +364,30 @@ when verbosity is <a href="telemetry/TelemetryVerbosity.html#HIGH"><code>Telemet
 <dd><code>currentFieldSpeeds</code> - measured field-relative velocities</dd>
 <dd><code>blueAllianceGoal</code> - goal for the Blue alliance, flipped when the robot is on Red</dd>
 <dd><code>constraints</code> - motion limits and tolerances</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="startPathfindToFieldPose(org.wpilib.math.geometry.Pose2d,org.wpilib.math.kinematics.ChassisVelocities,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)">
+<h3>startPathfindToFieldPose</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="MotionController.MotionState.html" title="enum class in yapl.core">MotionController.MotionState</a></span>&nbsp;<span class="element-name">startPathfindToFieldPose</span><wbr><span class="parameters">(org.wpilib.math.geometry.Pose2d&nbsp;currentPose,
+ org.wpilib.math.kinematics.ChassisVelocities&nbsp;currentFieldSpeeds,
+ org.wpilib.math.geometry.Pose2d&nbsp;fieldGoal,
+ <a href="MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</span></div>
+<div class="block">Plans a path to an exact field-frame pose without alliance flipping and starts following it.
+
+<p>Use this for driver-selected or dashboard-selected targets (such as Tap-to-Go) that are
+already expressed as physical coordinates in the controller's <a href="FieldCoordinateSystem.html" title="enum class in yapl.core"><code>FieldCoordinateSystem</code></a>.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>currentPose</code> - robot pose on the field</dd>
+<dd><code>currentFieldSpeeds</code> - measured field-relative velocities</dd>
+<dd><code>fieldGoal</code> - physical target pose in the controller's field coordinate system</dd>
+<dd><code>constraints</code> - motion limits and tolerances</dd>
+<dt>Returns:</dt>
+<dd>resulting controller state</dd>
 </dl>
 </div>
 </section>

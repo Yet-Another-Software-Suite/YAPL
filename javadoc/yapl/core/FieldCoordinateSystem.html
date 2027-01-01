@@ -82,7 +82,10 @@ loadScripts(document, 'script');</script>
 <li><a href="#flipRotation(org.wpilib.math.geometry.Rotation2d,yapl.core.AllianceFlipper.FlipMode)" tabindex="0">flipRotation(Rotation2d, AllianceFlipper.FlipMode)</a></li>
 <li><a href="#flipPose(org.wpilib.math.geometry.Pose2d,yapl.core.AllianceFlipper.FlipMode,double,double)" tabindex="0">flipPose(Pose2d, AllianceFlipper.FlipMode, double, double)</a></li>
 <li><a href="#minX(double)" tabindex="0">minX(double)</a></li>
+<li><a href="#maxX(double)" tabindex="0">maxX(double)</a></li>
 <li><a href="#minY(double)" tabindex="0">minY(double)</a></li>
+<li><a href="#maxY(double)" tabindex="0">maxY(double)</a></li>
+<li><a href="#isWithinBounds(double,double,double,double,double)" tabindex="0">isWithinBounds(double, double, double, double, double)</a></li>
 </ol>
 </li>
 </ol>
@@ -225,35 +228,55 @@ field, <code>+X</code> facing away from the Red alliance wall toward Blue, <code
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Flips a translation to the opposing alliance in this coordinate system.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#minX(double)" class="member-name-link">minX</a><wbr>(double&nbsp;fieldLengthMeters)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isWithinBounds(double,double,double,double,double)" class="member-name-link">isWithinBounds</a><wbr>(double&nbsp;xMeters,
+ double&nbsp;yMeters,
+ double&nbsp;fieldLengthMeters,
+ double&nbsp;fieldWidthMeters,
+ double&nbsp;marginMeters)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Returns the minimum X bound (in meters) for a field of length <code>fieldLengthMeters</code>.</div>
+<div class="block">Returns <code>true</code> if <code>(xMeters, yMeters)</code> is finite and lies inside the field bounds
+inset by <code>marginMeters</code> on every wall.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#minY(double)" class="member-name-link">minY</a><wbr>(double&nbsp;fieldWidthMeters)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#maxX(double)" class="member-name-link">maxX</a><wbr>(double&nbsp;fieldLengthMeters)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the maximum X bound (in meters) for a field of length <code>fieldLengthMeters</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#maxY(double)" class="member-name-link">maxY</a><wbr>(double&nbsp;fieldWidthMeters)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the maximum Y bound (in meters) for a field of width <code>fieldWidthMeters</code>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#minX(double)" class="member-name-link">minX</a><wbr>(double&nbsp;fieldLengthMeters)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the minimum X bound (in meters) for a field of length <code>fieldLengthMeters</code>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>double</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#minY(double)" class="member-name-link">minY</a><wbr>(double&nbsp;fieldWidthMeters)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the minimum Y bound (in meters) for a field of width <code>fieldWidthMeters</code>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resolveFileSystem(java.lang.Object,yapl.core.FieldCoordinateSystem)" class="member-name-link">resolveFileSystem</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;marker,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#resolveFileSystem(java.lang.Object,yapl.core.FieldCoordinateSystem)" class="member-name-link">resolveFileSystem</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;marker,
  <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>&nbsp;stated)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the coordinate system a JSON file was written in.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.wpilib.math.kinematics.ChassisVelocities</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotateFieldVelocities180(org.wpilib.math.kinematics.ChassisVelocities)" class="member-name-link">rotateFieldVelocities180</a><wbr>(org.wpilib.math.kinematics.ChassisVelocities&nbsp;velocities)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.wpilib.math.kinematics.ChassisVelocities</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#rotateFieldVelocities180(org.wpilib.math.kinematics.ChassisVelocities)" class="member-name-link">rotateFieldVelocities180</a><wbr>(org.wpilib.math.kinematics.ChassisVelocities&nbsp;velocities)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Converts field-relative velocities between <a href="#BLUE_WALL"><code>BLUE_WALL</code></a> and <a href="#CENTER_RED"><code>CENTER_RED</code></a>.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#valueOf(java.lang.String)" class="member-name-link">valueOf</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>[]</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FieldCoordinateSystem.html" title="enum class in yapl.core">FieldCoordinateSystem</a>[]</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </div>
@@ -490,11 +513,43 @@ not permitted.)</div>
 </section>
 </li>
 <li>
+<section class="detail" id="maxX(double)">
+<h3>maxX</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">maxX</span><wbr><span class="parameters">(double&nbsp;fieldLengthMeters)</span></div>
+<div class="block">Returns the maximum X bound (in meters) for a field of length <code>fieldLengthMeters</code>.</div>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="minY(double)">
 <h3>minY</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">minY</span><wbr><span class="parameters">(double&nbsp;fieldWidthMeters)</span></div>
 <div class="block">Returns the minimum Y bound (in meters) for a field of width <code>fieldWidthMeters</code>.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="maxY(double)">
+<h3>maxY</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">double</span>&nbsp;<span class="element-name">maxY</span><wbr><span class="parameters">(double&nbsp;fieldWidthMeters)</span></div>
+<div class="block">Returns the maximum Y bound (in meters) for a field of width <code>fieldWidthMeters</code>.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isWithinBounds(double,double,double,double,double)">
+<h3>isWithinBounds</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isWithinBounds</span><wbr><span class="parameters">(double&nbsp;xMeters,
+ double&nbsp;yMeters,
+ double&nbsp;fieldLengthMeters,
+ double&nbsp;fieldWidthMeters,
+ double&nbsp;marginMeters)</span></div>
+<div class="block">Returns <code>true</code> if <code>(xMeters, yMeters)</code> is finite and lies inside the field bounds
+inset by <code>marginMeters</code> on every wall.</div>
 </div>
 </section>
 </li>

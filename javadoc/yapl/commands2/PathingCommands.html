@@ -57,6 +57,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#pathfindToPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" tabindex="0">pathfindToPose(MotionController, DriveInterface, Subsystem, Pose2d, MotionConstraints)</a></li>
+<li><a href="#pathfindToFieldPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" tabindex="0">pathfindToFieldPose(MotionController, DriveInterface, Subsystem, Pose2d, MotionConstraints)</a></li>
 <li><a href="#driveToPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" tabindex="0">driveToPose(MotionController, DriveInterface, Subsystem, Pose2d, MotionConstraints)</a></li>
 <li><a href="#followTrajectory(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,yapl.core.trajectory.TrajectorySource,yapl.core.MotionConstraints)" tabindex="0">followTrajectory(MotionController, DriveInterface, Subsystem, TrajectorySource, MotionConstraints)</a></li>
 </ol>
@@ -110,12 +111,22 @@ CENTER_RED</code>.</div>
  <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.wpilib.command2.Command</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#pathfindToPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">pathfindToPose</a><wbr>(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#pathfindToFieldPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">pathfindToFieldPose</a><wbr>(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
+ <a href="../core/DriveInterface.html" title="class in yapl.core">DriveInterface</a>&nbsp;drive,
+ org.wpilib.command2.Subsystem&nbsp;driveSubsystem,
+ org.wpilib.math.geometry.Pose2d&nbsp;fieldGoal,
+ <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Plans a path to an exact physical field pose without alliance flipping (for example from a
+Driver Station Tap-to-Go target).</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static org.wpilib.command2.Command</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#pathfindToPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)" class="member-name-link">pathfindToPose</a><wbr>(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
  <a href="../core/DriveInterface.html" title="class in yapl.core">DriveInterface</a>&nbsp;drive,
  org.wpilib.command2.Subsystem&nbsp;driveSubsystem,
  org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -142,6 +153,20 @@ CENTER_RED</code>.</div>
  org.wpilib.command2.Subsystem&nbsp;driveSubsystem,
  org.wpilib.math.geometry.Pose2d&nbsp;blueAllianceGoal,
  <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="pathfindToFieldPose(yapl.core.MotionController,yapl.core.DriveInterface,org.wpilib.command2.Subsystem,org.wpilib.math.geometry.Pose2d,yapl.core.MotionConstraints)">
+<h3>pathfindToFieldPose</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">org.wpilib.command2.Command</span>&nbsp;<span class="element-name">pathfindToFieldPose</span><wbr><span class="parameters">(<a href="../core/MotionController.html" title="class in yapl.core">MotionController</a>&nbsp;controller,
+ <a href="../core/DriveInterface.html" title="class in yapl.core">DriveInterface</a>&nbsp;drive,
+ org.wpilib.command2.Subsystem&nbsp;driveSubsystem,
+ org.wpilib.math.geometry.Pose2d&nbsp;fieldGoal,
+ <a href="../core/MotionConstraints.html" title="class in yapl.core">MotionConstraints</a>&nbsp;constraints)</span></div>
+<div class="block">Plans a path to an exact physical field pose without alliance flipping (for example from a
+Driver Station Tap-to-Go target).</div>
 </div>
 </section>
 </li>

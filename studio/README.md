@@ -11,6 +11,7 @@ YAPL Studio is a path editor for YAPL. It is one HTML file with nothing to insta
 * Places events along the path by progress, distance left, time or position.
 * **Auto-Optimize** smooths the path and turns the robot to face the way it travels. **Undo** puts it back.
 * Reads your robot's size from your project's `src/main/deploy/` folder, in Chrome and Edge.
+* **Tap-to-Go (DS) mode:** switches the field canvas into a touch-friendly Driver Station controller over NT4 WebSockets (`ws://<robot>:5810/nt/yapl-touch`) with tap-to-set pose, drag-for-heading, live robot pose/route preview, and explicit **Send Goal** / **Cancel / Stop** controls publishing `/YAPL/TouchGoal/*`. Open `studio/index.html?mode=touch&robot=10.TE.AM.2` to launch directly in Tap-to-Go mode.
 
 ## What you can export
 
