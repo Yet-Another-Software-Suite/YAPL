@@ -161,8 +161,7 @@ class YaplEventMarkerOrderingTest {
   void aTimeBeyondTheDurationWaitsForThatTimeWhileProgressOneFiresAtTheEnd() {
     double durationSeconds = 2.0;
     EventTracker tracker =
-        new EventTracker(
-            List.of(PathEvent.atTime(3.0, "late"), PathEvent.atProgress(1.0, "end")));
+        new EventTracker(List.of(PathEvent.atTime(3.0, "late"), PathEvent.atProgress(1.0, "end")));
     List<String> fired = new ArrayList<>();
 
     // The follow command caps progress at 1, but not elapsed time.
