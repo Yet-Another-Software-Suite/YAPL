@@ -58,6 +58,7 @@ Poses, goals, obstacles, the pathfinder's grid and the flipper must all use the 
 ## Motion lifecycle
 
 * **`startPathfindToPose(Pose2d currentPose, ChassisVelocities currentFieldSpeeds, Pose2d blueAllianceGoal, MotionConstraints constraints)`** (`MotionState`): Plans a path once and starts following it. It does not plan again if the map changes.
+* **`startPathfindToFieldPose(Pose2d currentPose, ChassisVelocities currentFieldSpeeds, Pose2d fieldGoal, MotionConstraints constraints)`** (`MotionState`): Plans a path to an exact physical field-frame pose without alliance flipping (used by Driver Station Tap-to-Go).
 * **`startDriveToPose(Pose2d currentPose, Pose2d blueAllianceGoal, MotionConstraints constraints)`** (`MotionState`): Drives straight to the goal, without planning around walls.
 * **`startFollowTrajectory(Pose2d currentPose, TrajectorySource trajectory, MotionConstraints constraints)`** (`MotionState`): Starts following a trajectory by time.
 * **`update(Pose2d currentPose, double dtSeconds)`** (`ChassisVelocities`): Advances the FSM and returns field-relative speeds.

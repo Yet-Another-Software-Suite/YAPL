@@ -64,6 +64,50 @@ public final class PathingCommands {
         .named("YAPL Pathfind To Pose");
   }
 
+  /**
+   * Plans a path to an exact physical field pose without alliance flipping (for example from a
+   * Driver Station Tap-to-Go target).
+   */
+  public static Command pathfindToFieldPose(
+      MotionController controller,
+      DriveInterface drive,
+      Mechanism driveMechanism,
+      Pose2d fieldGoal,
+      MotionConstraints constraints) {
+    Objects.requireNonNull(controller, "controller must not be null");
+    Objects.requireNonNull(drive, "drive must not be null");
+    Objects.requireNonNull(driveMechanism, "driveMechanism must not be null");
+    Objects.requireNonNull(fieldGoal, "fieldGoal must not be null");
+    Objects.requireNonNull(constraints, "constraints must not be null");
+
+    return driveMechanism
+        .run(
+            coroutine -> {
+              double lastTime = Timer.getTimestamp();
+              controller.startPathfindToFieldPose(
+                  drive.poseSupplier().get(),
+                  drive.fieldSpeedsSupplier().get(),
+                  fieldGoal,
+                  constraints);
+              while (!controller.isFinished()) {
+                double now = Timer.getTimestamp();
+                double dt = Math.clamp(now - lastTime, 1e-3, 0.1);
+                lastTime = now;
+                drive
+                    .fieldSpeedsConsumer()
+                    .accept(controller.update(drive.poseSupplier().get(), dt));
+                coroutine.yield();
+              }
+              drive.stop();
+            })
+        .whenCanceled(
+            () -> {
+              controller.cancel();
+              drive.stop();
+            })
+        .named("YAPL Pathfind To Field Pose");
+  }
+
   public static Command driveToPose(
       MotionController controller,
       DriveInterface drive,

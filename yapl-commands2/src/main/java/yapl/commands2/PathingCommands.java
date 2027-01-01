@@ -60,6 +60,48 @@ public final class PathingCommands {
         driveSubsystem);
   }
 
+  /**
+   * Plans a path to an exact physical field pose without alliance flipping (for example from a
+   * Driver Station Tap-to-Go target).
+   */
+  public static Command pathfindToFieldPose(
+      MotionController controller,
+      DriveInterface drive,
+      Subsystem driveSubsystem,
+      Pose2d fieldGoal,
+      MotionConstraints constraints) {
+    Objects.requireNonNull(controller, "controller must not be null");
+    Objects.requireNonNull(drive, "drive must not be null");
+    Objects.requireNonNull(driveSubsystem, "driveSubsystem must not be null");
+    Objects.requireNonNull(fieldGoal, "fieldGoal must not be null");
+    Objects.requireNonNull(constraints, "constraints must not be null");
+
+    double[] lastTime = new double[1];
+    return new FunctionalCommand(
+        () -> {
+          lastTime[0] = Timer.getTimestamp();
+          controller.startPathfindToFieldPose(
+              drive.poseSupplier().get(),
+              drive.fieldSpeedsSupplier().get(),
+              fieldGoal,
+              constraints);
+        },
+        () -> {
+          double now = Timer.getTimestamp();
+          double dt = Math.clamp(now - lastTime[0], 1e-3, 0.1);
+          lastTime[0] = now;
+          drive.fieldSpeedsConsumer().accept(controller.update(drive.poseSupplier().get(), dt));
+        },
+        interrupted -> {
+          if (interrupted) {
+            controller.cancel();
+          }
+          drive.stop();
+        },
+        controller::isFinished,
+        driveSubsystem);
+  }
+
   public static Command driveToPose(
       MotionController controller,
       DriveInterface drive,

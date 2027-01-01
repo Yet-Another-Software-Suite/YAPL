@@ -41,6 +41,7 @@
 
 ### Added
 
+* Added Driver Station Tap-to-Go support: [`TouchGoalSubscriber`](../api-reference/java-reference/telemetry/touch-goal-subscriber.md) subscribes to `/YAPL/TouchGoal/*` (`x`, `y`, `headingDeg`, `seqNum`, `cancelSeq`) with monotonic sequence deduplication, field-bounds validation, and cancel priority; added unflipped field-pose pathfinding via [`MotionController.startPathfindToFieldPose(...)`](../api-reference/java-reference/core/motion-controller.md) and [`PathingCommands.pathfindToFieldPose(...)`](../api-reference/java-reference/commands/pathing-commands.md) (Commands v2 and v3); and added a touch-friendly **Tap-to-Go (DS)** mode in YAPL Studio (`studio/index.html`) over NT4 WebSockets (`ws://<robot>:5810/nt/yapl-touch`).
 * Added [`ChoreoTrajectory`](../api-reference/java-reference/trajectory/choreo-trajectory.md). It reads Choreo `.traj` files (schema version 3) into a WPILib `HolonomicTrajectory`, without ChoreoLib.
 * `AllianceFlipper.flip(...)` also takes `ChassisVelocities` and `ChassisAccelerations`.
 * Added the test suite `checkYaplConfigSync`. It checks that PathPlanner and Choreo project files describe the same robot as a [`PathingConfig`](../api-reference/java-reference/config/pathing-config.md).

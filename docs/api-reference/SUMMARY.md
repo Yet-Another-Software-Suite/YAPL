@@ -58,3 +58,4 @@
 * [Telemetry](java-reference/telemetry/README.md)
   * [PathingTelemetry](java-reference/telemetry/pathing-telemetry.md)
   * [TelemetryVerbosity](java-reference/telemetry/telemetry-verbosity.md)
+  * [TouchGoalSubscriber](java-reference/telemetry/touch-goal-subscriber.md)
