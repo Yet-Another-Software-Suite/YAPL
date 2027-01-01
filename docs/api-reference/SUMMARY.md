@@ -45,6 +45,7 @@
   * [ChoreoTrajectory](java-reference/trajectory/choreo-trajectory.md)
   * [TrajectorySource](java-reference/trajectory/trajectory-source.md)
   * [TrajectorySample](java-reference/trajectory/trajectory-sample.md)
+  * [YaplPathConstraintValidator](java-reference/trajectory/yapl-path-constraint-validator.md)
 * [Events](java-reference/events/README.md)
   * [PathEvent](java-reference/events/path-event.md)
   * [EventRegistry](java-reference/events/event-registry.md)

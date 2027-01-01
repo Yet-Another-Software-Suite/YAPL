@@ -41,7 +41,11 @@
 
 ### Added
 
+<<<<<<< ours
 * Added Driver Station Tap-to-Go support: [`TouchGoalSubscriber`](../api-reference/java-reference/telemetry/touch-goal-subscriber.md) subscribes to `/YAPL/TouchGoal/*` (`x`, `y`, `headingDeg`, `seqNum`, `cancelSeq`) with monotonic sequence deduplication, field-bounds validation, and cancel priority; added unflipped field-pose pathfinding via [`MotionController.startPathfindToFieldPose(...)`](../api-reference/java-reference/core/motion-controller.md) and [`PathingCommands.pathfindToFieldPose(...)`](../api-reference/java-reference/commands/pathing-commands.md) (Commands v2 and v3); and added a touch-friendly **Tap-to-Go (DS)** mode in YAPL Studio (`studio/index.html`) over NT4 WebSockets (`ws://<robot>:5810/nt/yapl-touch`).
+=======
+* Added [`YaplPathConstraintValidator`](../api-reference/java-reference/trajectory/yapl-path-constraint-validator.md). It checks a list of `TrajectorySample`s and returns every problem at once: no samples, timestamps that do not increase, `NaN` or infinite values, speed or acceleration over a limit, and poses outside the field.
+>>>>>>> theirs
 * Added [`ChoreoTrajectory`](../api-reference/java-reference/trajectory/choreo-trajectory.md). It reads Choreo `.traj` files (schema version 3) into a WPILib `HolonomicTrajectory`, without ChoreoLib.
 * `AllianceFlipper.flip(...)` also takes `ChassisVelocities` and `ChassisAccelerations`.
 * Added the test suite `checkYaplConfigSync`. It checks that PathPlanner and Choreo project files describe the same robot as a [`PathingConfig`](../api-reference/java-reference/config/pathing-config.md).
@@ -97,3 +101,5 @@
 
 * Initial 3-module YASS-style architecture (`yapl-core`, `yapl-commands2`, `yapl-commands3`) targeting WPILib `2027.0.0-alpha-8` and Java 25.
 * Added [`NavGridJsonLoader`](../api-reference/java-reference/nav/README.md), [`TrajectorySource`](../api-reference/java-reference/trajectory/README.md) and [`ExternalTrajectoryAdapters`](../api-reference/java-reference/trajectory/README.md), optional WPILib `DataLog` struct logging on [`PathingTelemetry`](../api-reference/java-reference/telemetry/README.md), split vendordep manifests with v2/v3 `conflictsWith`, and `.whenCanceled(...)` coroutine safety in [`PathingCommands`](../api-reference/java-reference/commands/pathing-commands.md).
+
+* Added [`YaplPathConstraintValidator`](../api-reference/java-reference/trajectory/yapl-path-constraint-validator.md). It checks a list of `TrajectorySample`s and returns every problem at once: no samples, timestamps that do not increase, `NaN` or infinite values, speed or acceleration over a limit, and poses outside the field.

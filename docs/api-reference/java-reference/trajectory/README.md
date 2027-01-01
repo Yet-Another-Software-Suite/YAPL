@@ -8,3 +8,4 @@ Paths, the settings for running them, and the file importer, in `yapl.core.traje
 * [ChoreoTrajectory](choreo-trajectory.md): reads a Choreo `.traj` file into a WPILib `HolonomicTrajectory`, with accelerations and event times.
 * [TrajectorySource](trajectory-source.md): minimal time-indexed trajectory interface consumed by `MotionController`.
 * [TrajectorySample](trajectory-sample.md): immutable timestamped pose and field-relative velocity sample.
+* [YaplPathConstraintValidator](yapl-path-constraint-validator.md): checks samples for timestamp order, finite values, speed and acceleration limits, and field bounds.
