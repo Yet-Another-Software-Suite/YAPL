@@ -161,9 +161,48 @@ public enum FieldCoordinateSystem {
     return this == CENTER_RED ? -0.5 * fieldLengthMeters : 0.0;
   }
 
+  /** Returns the maximum X bound (in meters) for a field of length {@code fieldLengthMeters}. */
+  public double maxX(double fieldLengthMeters) {
+    return this == CENTER_RED ? 0.5 * fieldLengthMeters : fieldLengthMeters;
+  }
+
   /** Returns the minimum Y bound (in meters) for a field of width {@code fieldWidthMeters}. */
   public double minY(double fieldWidthMeters) {
     return this == CENTER_RED ? -0.5 * fieldWidthMeters : 0.0;
+  }
+
+  /** Returns the maximum Y bound (in meters) for a field of width {@code fieldWidthMeters}. */
+  public double maxY(double fieldWidthMeters) {
+    return this == CENTER_RED ? 0.5 * fieldWidthMeters : fieldWidthMeters;
+  }
+
+  /**
+   * Returns {@code true} if {@code (xMeters, yMeters)} is finite and lies inside the field bounds
+   * inset by {@code marginMeters} on every wall.
+   */
+  public boolean isWithinBounds(
+      double xMeters,
+      double yMeters,
+      double fieldLengthMeters,
+      double fieldWidthMeters,
+      double marginMeters) {
+    requirePositiveField(fieldLengthMeters, fieldWidthMeters);
+    if (!Double.isFinite(marginMeters) || marginMeters < 0.0) {
+      throw new IllegalArgumentException("marginMeters must be finite and >= 0");
+    }
+    if (!Double.isFinite(xMeters) || !Double.isFinite(yMeters)) {
+      return false;
+    }
+    double loX = minX(fieldLengthMeters) + marginMeters;
+    double hiX = maxX(fieldLengthMeters) - marginMeters;
+    double loY = minY(fieldWidthMeters) + marginMeters;
+    double hiY = maxY(fieldWidthMeters) - marginMeters;
+    return loX <= hiX
+        && loY <= hiY
+        && xMeters >= loX
+        && xMeters <= hiX
+        && yMeters >= loY
+        && yMeters <= hiY;
   }
 
   private static void requirePositiveField(double lengthMeters, double widthMeters) {

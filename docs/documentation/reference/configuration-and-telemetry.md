@@ -61,6 +61,15 @@ At `HIGH`, under `YAPL/Tuning/`, you can change these while a path runs or betwe
 
 Each new path starts from the values in your code again. Copy the numbers you like into your `MotionConstraints`.
 
+## Driver Station Tap-to-Go keys
+
+When using [`TouchGoalSubscriber`](../../api-reference/java-reference/telemetry/touch-goal-subscriber.md) with YAPL Studio's **Tap-to-Go (DS)** mode (`ws://<robot>:5810/nt/yapl-touch`), goals arrive under `/YAPL/TouchGoal/`:
+
+* **`x`**, **`y`**, **`headingDeg`:** physical field target pose (meters and degrees, not alliance-flipped).
+* **`seqNum`:** monotonic integer counter incremented on each **Send Goal** press. Repeated or decreasing values are ignored.
+* **`cancelSeq`:** monotonic integer counter incremented on each **Cancel / Stop** press. Always takes priority over `seqNum`.
+* **`ackSeq`**, **`ackCancelSeq`**, **`status`**, **`coordinateSystem`:** robot acknowledgement counters (boot-synced to any pre-existing NT4 counters on startup so stale retained goals never fire), last `PollStatus`, and active `FieldCoordinateSystem` (`CENTER_RED` or `BLUE_WALL`).
+
 ## Troubleshooting
 
 ### The robot drives the wrong way

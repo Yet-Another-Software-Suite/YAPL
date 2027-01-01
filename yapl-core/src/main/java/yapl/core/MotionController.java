@@ -177,16 +177,41 @@ public final class MotionController {
     Objects.requireNonNull(currentPose, "currentPose must not be null");
     Objects.requireNonNull(currentFieldSpeeds, "currentFieldSpeeds must not be null");
     Objects.requireNonNull(blueAllianceGoal, "blueAllianceGoal must not be null");
+    Objects.requireNonNull(constraints, "constraints must not be null");
+    Pose2d resolvedGoal =
+        shouldFlipAlliance.getAsBoolean()
+            ? allianceFlipper.flip(blueAllianceGoal)
+            : blueAllianceGoal;
+    return startPathfindToFieldPose(currentPose, currentFieldSpeeds, resolvedGoal, constraints);
+  }
+
+  /**
+   * Plans a path to an exact field-frame pose without alliance flipping and starts following it.
+   *
+   * <p>Use this for driver-selected or dashboard-selected targets (such as Tap-to-Go) that are
+   * already expressed as physical coordinates in the controller's {@link FieldCoordinateSystem}.
+   *
+   * @param currentPose robot pose on the field
+   * @param currentFieldSpeeds measured field-relative velocities
+   * @param fieldGoal physical target pose in the controller's field coordinate system
+   * @param constraints motion limits and tolerances
+   * @return resulting controller state
+   */
+  public MotionState startPathfindToFieldPose(
+      Pose2d currentPose,
+      ChassisVelocities currentFieldSpeeds,
+      Pose2d fieldGoal,
+      MotionConstraints constraints) {
+    Objects.requireNonNull(currentPose, "currentPose must not be null");
+    Objects.requireNonNull(currentFieldSpeeds, "currentFieldSpeeds must not be null");
+    Objects.requireNonNull(fieldGoal, "fieldGoal must not be null");
     this.activeConstraints = Objects.requireNonNull(constraints, "constraints must not be null");
     if (this.telemetry != null) {
       this.activeConstraints = this.telemetry.applyTuningOverrides(activeConstraints);
     }
     this.lastCurrentPose = currentPose;
     this.activeTrajectory = null;
-    this.activeGoal =
-        shouldFlipAlliance.getAsBoolean()
-            ? allianceFlipper.flip(blueAllianceGoal)
-            : blueAllianceGoal;
+    this.activeGoal = fieldGoal;
     resetTracking(currentPose);
 
     double directDist = currentPose.getTranslation().getDistance(activeGoal.getTranslation());
