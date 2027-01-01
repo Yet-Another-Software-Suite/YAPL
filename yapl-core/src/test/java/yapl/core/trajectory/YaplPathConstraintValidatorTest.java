@@ -182,26 +182,17 @@ class YaplPathConstraintValidatorTest {
 
   @ParameterizedTest(name = "{0} = {1} is rejected")
   @MethodSource("nonFiniteFields")
-  void nonFiniteValueInAnyPoseOrVelocityFieldIsRejectedExactlyOnce(String field, double bad) {
-    List<TrajectorySample> path = new ArrayList<>(trapezoidPath());
-    int index = path.size() / 2;
-    path.set(index, withField(path.get(index), field, bad));
+  void nonFiniteValueInAnyPoseOrVelocityFieldIsRejectedAtConstruction(String field, double bad) {
+    TrajectorySample base = trapezoidPath().get(trapezoidPath().size() / 2);
 
-    ValidationReport report = YaplPathConstraintValidator.validate(path, ENVELOPE);
-
-    assertFalse(report.valid());
-    // Exactly one: the bad value must not also show up as a speed, accel or field violation.
-    assertEquals(1, report.violations().size(), report.violations()::toString);
-    String message = report.violations().get(0);
-    assertTrue(message.startsWith("sample " + index + " "), message);
-    assertTrue(message.contains("non-finite " + field), message);
+    assertThrows(IllegalArgumentException.class, () -> withField(base, field, bad));
   }
 
   @Test
-  void severalNonFiniteFieldsInOneSampleAreListedInOneMessage() {
-    List<TrajectorySample> path =
-        List.of(
-            sample(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+  void severalNonFiniteFieldsInOneSampleAreRejectedAtConstruction() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
             sample(
                 0.02,
                 Double.NaN,
@@ -210,17 +201,6 @@ class YaplPathConstraintValidatorTest {
                 Double.NaN,
                 0.0,
                 Double.NEGATIVE_INFINITY));
-
-    ValidationReport report = YaplPathConstraintValidator.validate(path, ENVELOPE);
-
-    assertEquals(1, report.violations().size(), report.violations()::toString);
-    String message = report.violations().get(0);
-    assertTrue(
-        message.contains("x=NaN")
-            && message.contains("y=Infinity")
-            && message.contains("vx=NaN")
-            && message.contains("omega=-Infinity"),
-        message);
   }
 
   // ---------------------------------------------------------------- speed and acceleration
