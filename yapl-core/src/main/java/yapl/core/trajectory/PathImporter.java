@@ -213,8 +213,8 @@ public final class PathImporter {
     }
     @SuppressWarnings("unchecked")
     Map<String, Object> obj = (Map<String, Object>) rawMap;
-    rejectUnsupportedSchema(obj);
     String name = readString(obj, "name").orElse(safeFallback);
+    PathPlannerAutoGraphGuard.requireLinear(obj, name);
     double cruiseSpeed = extractCruiseSpeed(obj, defaultCruiseSpeedMps);
     List<PathEvent> events = extractEvents(obj);
 
@@ -277,31 +277,6 @@ public final class PathImporter {
 
     throw new IllegalArgumentException(
         "Could not detect waypoints or trajectory samples in path JSON");
-  }
-
-  private static void rejectUnsupportedSchema(Map<String, Object> obj) {
-    boolean isYaplFormat = "yapl-path".equals(readString(obj, "format").orElse(""));
-    Optional<String> versionOpt = readString(obj, "version");
-    boolean hasDagFields =
-        obj.get("branches") != null
-            || obj.get("edges") != null
-            || obj.get("dag") != null
-            || obj.get("branchPoints") != null
-            || obj.get("nodes") instanceof List<?>;
-    if (!isYaplFormat && versionOpt.isPresent()) {
-      String version = versionOpt.get().trim();
-      if (version.equals("2027.1") || version.startsWith("2027.1.")) {
-        throw new IllegalArgumentException(
-            "Unsupported PathPlanner schema version \""
-                + version
-                + "\" (draft 2027.1 / branching DAG payloads are not supported by PathImporter)");
-      }
-    }
-    if (hasDagFields) {
-      throw new IllegalArgumentException(
-          "Unsupported branching DAG path schema (nodes/edges/branches): PathImporter only"
-              + " supports linear paths and trajectories");
-    }
   }
 
   /**
