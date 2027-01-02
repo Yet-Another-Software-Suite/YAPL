@@ -9,3 +9,4 @@ yapl.core.safety
 yapl.core.teaser
 yapl.core.telemetry
 yapl.core.trajectory
+yapl.verify
