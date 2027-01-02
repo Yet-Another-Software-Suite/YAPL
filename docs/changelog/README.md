@@ -46,6 +46,7 @@
 =======
 * Added [`YaplPathConstraintValidator`](../api-reference/java-reference/trajectory/yapl-path-constraint-validator.md). It checks a list of `TrajectorySample`s and returns every problem at once: no samples, timestamps that do not increase, `NaN` or infinite values, speed or acceleration over a limit, and poses outside the field.
 >>>>>>> theirs
+* `./gradlew runTeaserScenarios` simulates a robot that brakes for four corners and a goal. [`YaplTeaserExporter`](../api-reference/java-reference/teaser/yapl-teaser-exporter.md) saves the run for an offline MuJoCo renderer.
 * Added [`ChoreoTrajectory`](../api-reference/java-reference/trajectory/choreo-trajectory.md). It reads Choreo `.traj` files (schema version 3) into a WPILib `HolonomicTrajectory`, without ChoreoLib.
 * `AllianceFlipper.flip(...)` also takes `ChassisVelocities` and `ChassisAccelerations`.
 * Added the test suite `checkYaplConfigSync`. It checks that PathPlanner and Choreo project files describe the same robot as a [`PathingConfig`](../api-reference/java-reference/config/pathing-config.md).

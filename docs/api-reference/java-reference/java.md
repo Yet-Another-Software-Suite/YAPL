@@ -1,6 +1,6 @@
 # Java reference
 
-YAPL's Java API splits into nine areas. Core math, pathfinding, and control live in `yapl-core` with zero dependency on any command framework. Thin command factories live in `yapl-commands3` and `yapl-commands2`.
+YAPL's Java API splits into ten areas. Core math, pathfinding, and control live in `yapl-core` with zero dependency on any command framework. Thin command factories live in `yapl-commands3` and `yapl-commands2`.
 
 ## Package map
 
@@ -13,6 +13,7 @@ YAPL's Java API splits into nine areas. Core math, pathfinding, and control live
 * **[Events](events/README.md)** (`yapl.core.events`): [`PathEvent`](events/path-event.md), [`EventRegistry`](events/event-registry.md), and [`EventTracker`](events/event-tracker.md).
 * **[Configuration](config/README.md)** (`yapl.core.config`): [`PathingConfig`](config/pathing-config.md), [`RobotPhysicalSpec`](config/robot-physical-spec.md), [`MotionProfile`](config/motion-profile.md), [`PidGains`](config/pid-gains.md), and importers for YAGSL, YAMS, and CTRE.
 * **[Telemetry](telemetry/README.md)** (`yapl.core.telemetry`): [`PathingTelemetry`](telemetry/pathing-telemetry.md) and [`TelemetryVerbosity`](telemetry/telemetry-verbosity.md).
+* **[Teaser captures](teaser/README.md)** (`yapl.core.teaser`): [`YaplTeaserExporter`](teaser/yapl-teaser-exporter.md) and the showcase scene for videos.
 
 ## Units and conventions
 
