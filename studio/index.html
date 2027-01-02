@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YAPL Studio — FRC 2026/2027 REBUILT Path Editor</title>
+<title>YAPL Studio: FRC 2026/2027 REBUILT Path Editor</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -1896,7 +1896,7 @@
       ctx.translate(p.cx, p.cy);
       ctx.rotate(headingToCanvas(cur.headingDeg));
 
-      // Extended front intake (+X) — follows deployIntake/stowIntake/fireFuel events & flags obstacle clips
+      // Extended front intake (+X): follows deployIntake/stowIntake/fireFuel events & flags obstacle clips
       const curFrac = state.totalTime > 0 ? clamp(state.playTime / state.totalTime, 0, 1) : 0;
       const intakeOut = isIntakeDeployedAtFrac(curFrac);
       const curClip = checkFootprintClip(cur, intakeOut);
@@ -2386,7 +2386,7 @@
   // =========================================================================
   function buildYaplJson() {
     return JSON.stringify({
-      version: '2027.0.0-alpha8',
+      version: '2027.1.0-beta1',
       format: 'yapl-path',
       name: state.pathName,
       [FRAME_KEY]: 'CENTER_RED',

@@ -1,7 +1,7 @@
 {
   "fileName": "yapl_core.json",
   "name": "Yet Another Pathing Library (Core Pure-FSM)",
-  "version": "2027.1.0-alpha1",
+  "version": "2027.1.0-beta1",
   "wpilibVersion": "2027.1-1",
   "uuid": "7e1b9a20-4c6f-4d1e-9a81-3b7c0f2d1001",
   "mavenUrls": [
@@ -13,7 +13,7 @@
     {
       "groupId": "yapl",
       "artifactId": "yapl-core",
-      "version": "2027.1.0-alpha1"
+      "version": "2027.1.0-beta1"
     }
   ],
   "jniDependencies": [],
