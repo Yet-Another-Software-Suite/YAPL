@@ -10,3 +10,15 @@ tasks.register('checkYaplConfigSync', Test) {
         includeTags 'config-sync'
     }
 }
+
+tasks.register('runTeaserScenarios', JavaExec) {
+    group = 'Application'
+    description = 'Simulates the showcase scene and saves it in build/teaser-captures for an offline renderer.'
+    def captureDir = rootProject.layout.buildDirectory.dir('teaser-captures')
+    // The published dependencies leave out what WPILib brings on a robot, such as quickbuf.
+    classpath = sourceSets.main.output + configurations.testRuntimeClasspath
+    mainClass = 'yapl.core.teaser.PathingBrakingScenario'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    args captureDir.get().asFile.absolutePath
+    outputs.dir(captureDir.map { it.dir('yapl_pathing_braking') })
+}
