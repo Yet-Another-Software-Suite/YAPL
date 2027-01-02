@@ -6,5 +6,6 @@ yapl.core.control
 yapl.core.events
 yapl.core.nav
 yapl.core.safety
+yapl.core.teaser
 yapl.core.telemetry
 yapl.core.trajectory
